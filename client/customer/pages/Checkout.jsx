@@ -13,6 +13,7 @@ const panel = "rounded-2xl border border-solid border-[#21374b] bg-[#0b1928] p-5
 const money = value => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value);
 export default function Checkout() {
   const [params] = useSearchParams();
+  const requestedDelivery = params.get("delivery");
   const [delivery,setDelivery]=useState("home");
   const pickup = delivery === "pickup";
   const pickupZip = params.get("zip") || "";
@@ -28,6 +29,8 @@ export default function Checkout() {
   const [coupon, setCoupon] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState("");
   const [giftMessage, setGiftMessage] = useState("");
+  const [consents,setConsents]=useState({ageConfirmed:false,termsAccepted:false,privacyAcknowledged:false});
+  const allConsents=Object.values(consents).every(Boolean);
   const [error, setError] = useState("");
   const [quoteError, setQuoteError] = useState("");
   const [quoting, setQuoting] = useState(false);
@@ -63,12 +66,12 @@ export default function Checkout() {
     Promise.all([customerRequest("addresses", { method: "GET" }), customerRequest("/orders/checkout-config", { method: "GET" })]).then(([data, options]) => {
       if (cancelled) return;
       setAddresses(data.addresses); setConfig(options); setError("");
-      setDelivery(previous => options[previous==='home'?'homeEnabled':previous==='pickup'?'pickupEnabled':'localEnabled'] ? previous : options.homeEnabled ? 'home' : options.pickupEnabled ? 'pickup' : options.localEnabled ? 'local' : 'home');
+      setDelivery(previous => { const preferred=['home','pickup','local'].includes(requestedDelivery)?requestedDelivery:previous; return options[preferred==='home'?'homeEnabled':preferred==='pickup'?'pickupEnabled':'localEnabled'] ? preferred : options.homeEnabled ? 'home' : options.pickupEnabled ? 'pickup' : options.localEnabled ? 'local' : 'home'; });
       const defaultAddress = data.addresses.find(item => item.isDefault);
       if (defaultAddress) { setSelected(defaultAddress.id); setAddress({ ...defaultAddress, zipCode: defaultAddress.zipCode || defaultAddress.pincode }); }
     }).catch(err => { if (!cancelled) setError(err.message); });
     return () => { cancelled = true; };
-  }, [retry]);
+  }, [retry, requestedDelivery]);
   const cartVersion = JSON.stringify(cart?.items || []);
   useEffect(() => {
     let cancelled = false;
@@ -86,7 +89,7 @@ export default function Checkout() {
   }, [cart?.id, cartVersion, address.state, address.phone, appliedCoupon, config?.taxReady, revision, items.length, pickup, pickupZip, checkoutKey, delivery, address.zipCode, config?.pickupAddress?.state]);
   async function placeOrder(event) {
     event.preventDefault();
-    if (recoveryBlocked || submitting.current || !currentQuote || quoting || !codAvailable) return;
+    if (!allConsents || recoveryBlocked || submitting.current || !currentQuote || quoting || !codAvailable) return;
     submitting.current = true; setBusy(true); setError("");
     const cartId = cart.id;
     const complete = data => {
@@ -103,7 +106,7 @@ export default function Checkout() {
       try { sessionStorage.setItem("laylas_pending_cod_cart", cartId); } catch { /* Same-tab retries still work. */ }
       attempted = true;
       complete(await placeCodOrder({
-        cartId, paymentMethod: "cod", delivery, shippingAddress: address,
+        cartId, paymentMethod: "cod", delivery, shippingAddress: address, ...consents,
         expectedTotal: currentQuote.totals.total, couponCode: appliedCoupon || null, giftMessage,
       }));
     } catch (err) {
@@ -122,7 +125,7 @@ export default function Checkout() {
     <div className="mb-5 rounded-lg border border-solid border-[#805f28] bg-[#30250f] p-4 text-sm text-[#e6c67a]">Cash on delivery: place your order now and pay cash when it arrives. No online payment is collected.</div>
     {params.get("delivery") === "pickup" && !config?.pickupEnabled && <p role="status" className="text-sm text-[#e6c67a]">Pickup is unavailable. Please enter a home delivery address.</p>}
     {recoveryBlocked && <p role="status" className="text-sm text-[#9bb3c9]">Checking your previous order before allowing another submission...</p>}
-    <Link to="/cart" className="text-sm text-[#78ece8]">&larr; Back to cart</Link><h1 className="mb-2 text-4xl font-semibold">Checkout</h1><label className="my-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center">Delivery method<select value={delivery} disabled={busy} onChange={e=>{setDelivery(e.target.value);setQuote(null);}} className="w-full min-w-0 rounded border border-[#30495f] bg-[#081b2a] p-3 sm:w-auto">{config?.homeEnabled !== false && <option value="home">Home shipping</option>}{config?.pickupEnabled && <option value="pickup">Store pickup</option>}{config?.localEnabled && <option value="local">Local delivery</option>}</select></label>{config?.ageRequired && <p className="text-sm text-[#e6c67a]">Staff-approved age verification ({config.minimumAge}+) is required before ordering. Contact the store to complete verification.</p>}{pickup && <p className="text-sm">Pickup: {config?.pickupAddress?.address1}, {config?.pickupAddress?.city}, {config?.pickupAddress?.state} {config?.pickupAddress?.zipCode}. {config?.pickupInstructions}</p>}<p className="mb-8 text-sm text-[#9bb3c9]">Delivery details, order review, and confirmation.</p>
+    <Link to="/cart" className="text-sm text-[#78ece8]">&larr; Back to cart</Link><h1 className="mb-2 text-4xl font-semibold">Checkout</h1>{delivery==='local' && <p className="text-sm text-[#9bb3c9]">Local delivery: Ohio ZIP codes {config?.localZips?.join(', ')}. Enter your delivery address below.</p>}<label className="my-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center">Delivery method<select value={delivery} disabled={busy} onChange={e=>{setDelivery(e.target.value);setQuote(null);}} className="w-full min-w-0 rounded border border-[#30495f] bg-[#081b2a] p-3 sm:w-auto">{config?.homeEnabled !== false && <option value="home">Home shipping</option>}{config?.pickupEnabled && <option value="pickup">Store pickup</option>}{config?.localEnabled && <option value="local">Local delivery</option>}</select></label>{config?.ageRequired && <p className="text-sm text-[#e6c67a]">Staff-approved age verification ({config.minimumAge}+) is required before ordering. Contact the store to complete verification.</p>}{pickup && <p className="text-sm">Pickup: {config?.pickupAddress?.address1}, {config?.pickupAddress?.city}, {config?.pickupAddress?.state} {config?.pickupAddress?.zipCode}. {config?.pickupInstructions}</p>}<p className="mb-8 text-sm text-[#9bb3c9]">Delivery details, order review, and confirmation.</p>
     {(error || shoppingError) && <div role="alert" className="mb-5 rounded-xl bg-[#381d2a] p-4 text-sm text-[#ffb2c1]">{error || shoppingError} <button type="button" onClick={() => { setRetry(value => value + 1); syncShopping().catch(() => {}); }} className="ml-3 border-0 bg-transparent text-white underline">Retry</button></div>}
     {shoppingLoading ? <p role="status">Loading your cart...</p> : !items.length ? <div className={panel}><p>Your cart is empty.</p><Link to="/collections/all" className="text-[#78ece8]">Continue shopping</Link></div> : <form onSubmit={placeOrder} aria-busy={busy} className="grid items-start gap-6 lg:grid-cols-[1fr_390px]">
       <div className="space-y-6"><section className={panel}><h2 className="mt-0 text-xl">Contact</h2><p className="text-sm text-[#9bb3c9]">Signed in as {session.customer.email}</p></section>
@@ -146,7 +149,14 @@ export default function Checkout() {
         {!config ? <p role="status" className="text-sm text-[#9bb3c9]">Loading checkout options...</p> : (!config.taxReady || !codAvailable) ? <p role="alert" className="text-sm text-[#ffb2c1]">{config.message}</p> : !pickup && !address.state ? <p className="text-sm text-[#9bb3c9]">Select your state to calculate totals.</p> : quoting ? <p role="status" className="text-sm text-[#9bb3c9]">Calculating totals...</p> : null}
         {quoteError && <p role="alert" className="text-sm text-[#ffb2c1]">{quoteError} <button type="button" onClick={() => setRevision(value => value + 1)} className="border-0 bg-transparent text-white underline">Recalculate</button></p>}
         {currentQuote && <dl className="space-y-3 border-0 border-t border-solid border-[#21374b] pt-5 text-sm">{[["Subtotal",currentQuote.totals.subtotal],["Discount",-currentQuote.totals.discountAmount],["Shipping",currentQuote.totals.shippingAmount],[`Sales tax (${currentQuote.totals.taxRate}%)`,currentQuote.totals.taxAmount],["Total due on delivery",currentQuote.totals.total]].map(([label,value]) => <div key={label} className="flex justify-between gap-4"><dt className="text-[#9bb3c9]">{label}</dt><dd className="m-0 font-semibold">{money(value)}</dd></div>)}</dl>}
-        <button type="submit" disabled={recoveryBlocked || busy || quoting || !currentQuote || !config?.taxReady || !codAvailable} className="mt-5 w-full rounded-lg border-0 bg-[#57dfd8] px-5 py-3 font-semibold text-[#05232d] disabled:cursor-not-allowed disabled:opacity-40">{busy ? "Placing order..." : "Place COD order"}</button>
+        <fieldset disabled={busy} className="mt-5 space-y-3 rounded-lg border border-[#30495f] p-4 text-sm text-[#c4d4e1]">
+          <legend className="px-1">Required confirmations</legend>
+          <label className="flex items-start gap-3"><input type="checkbox" required checked={consents.ageConfirmed} onChange={event=>setConsents({...consents,ageConfirmed:event.target.checked})} className="mt-1 shrink-0 accent-[#57dfd8]"/><span>I confirm that I am 18+ and am making this purchase.</span></label>
+          <label className="flex items-start gap-3"><input type="checkbox" required checked={consents.termsAccepted} onChange={event=>setConsents({...consents,termsAccepted:event.target.checked})} className="mt-1 shrink-0 accent-[#57dfd8]"/><span>I agree to the <Link target="_blank" rel="noopener noreferrer" to="/policies/terms-of-service" className="text-[#78ece8] underline">Terms of Service</Link>.</span></label>
+          <label className="flex items-start gap-3"><input type="checkbox" required checked={consents.privacyAcknowledged} onChange={event=>setConsents({...consents,privacyAcknowledged:event.target.checked})} className="mt-1 shrink-0 accent-[#57dfd8]"/><span>I acknowledge the <Link target="_blank" rel="noopener noreferrer" to="/policies/privacy-policy" className="text-[#78ece8] underline">Privacy Policy</Link>.</span></label>
+          <p className="text-xs text-[#9bb3c9]">Tobacco and vape purchases require age 21+ and applicable verification. These declarations do not replace identity checks.</p>
+        </fieldset>
+        <button type="submit" disabled={!allConsents || recoveryBlocked || busy || quoting || !currentQuote || !config?.taxReady || !codAvailable} className="mt-5 w-full rounded-lg border-0 bg-[#57dfd8] px-5 py-3 font-semibold text-[#05232d] disabled:cursor-not-allowed disabled:opacity-40">{busy ? "Placing order..." : "Place COD order"}</button>
       </aside>
     </form>}
   </div></div>;

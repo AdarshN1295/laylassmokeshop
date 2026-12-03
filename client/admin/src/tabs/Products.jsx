@@ -98,7 +98,7 @@ const [products, setProducts] = useState([]);
   // to refresh the list, instead of duplicating the fetch in three places.
   async function loadProducts() {
     try {
-      const response = await api.get("/product/get/data");
+      const response = await api.get("/product/admin/data");
       setProducts(response.data.body);
     } catch (error) {
       console.error(error);

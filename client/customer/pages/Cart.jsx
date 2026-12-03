@@ -44,7 +44,6 @@ export default function Cart() {
     (sum, item) => sum + item.price * item.quantity,
     0,
   );
-  const shippingRemaining = Math.max(0, 75 - subtotal);
   function updateQuantity(key, value) {
     const item = items.find(item => item.key === key);
     changeCart(item.id, Math.max(1, Math.trunc(Number(value)) || 1), item.variant_id || 0);
@@ -202,33 +201,8 @@ export default function Cart() {
                 <Icon name="truck" className="mt-0.5 h-5 w-5 text-[#59dce5]" />
                 <div className="min-w-0 flex-1">
                   <p className="m-0 text-[12px] text-[#a9d0dc]">
-                    {shippingRemaining > 0 ? (
-                      <>
-                        Add{" "}
-                        <strong className="text-[#77e7e8]">
-                          {money(shippingRemaining)}
-                        </strong>{" "}
-                        more to reach the $75 free-shipping threshold.
-                      </>
-                    ) : (
-                      "You’ve reached the $75 free-shipping threshold."
-                    )}
+                    Review available delivery methods and the final total at checkout.
                   </p>
-                  <div
-                    className="mt-3 h-1 overflow-hidden rounded-full bg-[#193043]"
-                    role="progressbar"
-                    aria-label="Progress toward free shipping"
-                    aria-valuenow={Math.min(subtotal, 75)}
-                    aria-valuemin={0}
-                    aria-valuemax={75}
-                  >
-                    <div
-                      className="h-full rounded-full bg-[#37d5d9]"
-                      style={{
-                        width: `${Math.min((subtotal / 75) * 100, 100)}%`,
-                      }}
-                    />
-                  </div>
                   <p className="m-0 mt-2 text-[10px] text-[#67879e]">
                     Shipping eligibility and charges are confirmed at checkout.
                   </p>

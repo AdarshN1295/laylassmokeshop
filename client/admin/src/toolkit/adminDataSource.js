@@ -4,8 +4,12 @@
 import api from "../lib/api";
 
 export async function fetchOrders() {
-    const { data } = await api.get("/orders");
-    return data.orders || [];
+    const orders=[];
+    for(let page=1;;page++) {
+        const {data}=await api.get('/orders',{params:{page,limit:200}});
+        orders.push(...(data.orders||[]));
+        if(!data.totalPages || page>=data.totalPages) return orders;
+    }
 }
 
 export async function fetchCustomers() {
@@ -14,7 +18,7 @@ export async function fetchCustomers() {
 }
 
 export async function fetchProducts() {
-    const { data } = await api.get("/product/get/data");
+    const { data } = await api.get("/product/admin/data");
     return data.body || [];
 }
 

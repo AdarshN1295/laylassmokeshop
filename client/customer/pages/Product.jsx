@@ -66,7 +66,7 @@ const pageClasses = {
   "pd-flavor-label":
     "[@layer_r161]:inline-flex [@layer_r161]:items-center [@layer_r161]:[background:#283445] [@layer_r161]:[border-radius:15px] [@layer_r161]:[padding:3px_10px] [@layer_r161]:[font-size:12px] [@layer_r161]:[margin-top:12px] max-[650px]:[@layer_r1d5]:[font-size:13px]",
   "pd-rating":
-    "[@layer_r162]:flex [@layer_r162]:items-center [@layer_r162]:[gap:7px] [@layer_r162]:[margin-top:10px] [@layer_r163]:[&>span]:[font-size:23px] [@layer_r163]:[&>span]:[color:#ffca00] [@layer_r163]:[&>span]:[letter-spacing:-1px] [@layer_r163]:[&>span]:[line-height:1.3] [@layer_r164]:[&_button]:[border:0] [@layer_r164]:[&_button]:[background:none] [@layer_r164]:[&_button]:[color:#c6e5f4] [@layer_r164]:[&_button]:[font-size:13px] [@layer_r164]:[&_button]:[padding:0]",
+    "[@layer_r162]:flex [@layer_r162]:flex-wrap [@layer_r162]:items-center [@layer_r162]:[gap:7px] [@layer_r162]:[margin-top:10px] [@layer_r163]:[&>span]:[font-size:14px] [@layer_r163]:[&>span]:[color:#ffca00] [@layer_r163]:[&>span]:[letter-spacing:-1px] [@layer_r163]:[&>span]:[line-height:1.3] [@layer_r164]:[&_button]:[border:0] [@layer_r164]:[&_button]:[background:none] [@layer_r164]:[&_button]:[color:#c6e5f4] [@layer_r164]:[&_button]:[font-size:13px] [@layer_r164]:[&_button]:[padding:0]",
   "pd-price":
     "[@layer_r165]:block [@layer_r165]:[font-size:28px] [@layer_r165]:[line-height:1.3] [@layer_r165]:[color:var(--pd-cyan)] [@layer_r165]:[margin-top:5px] [@layer_r165]:font-bold",
   "pd-offer":
@@ -235,20 +235,8 @@ export default function Product() {
   const [selectedImageIndex, setImageIndex] = useState(0);
   const imageIndex = selectedImageIndex % gallery.length;
   const [delivery, setDelivery] = useState("home");
-  const [pickupZip, setPickupZip] = useState("");
-  const [verifiedZip, setVerifiedZip] = useState("");
-  const [pickupMessage, setPickupMessage] = useState("");
-  const [checkingZip, setCheckingZip] = useState(false);
-  async function checkPickup() {
-    setCheckingZip(true); setVerifiedZip(""); setPickupMessage("");
-    try {
-      const response = await fetch(`${API_BASE_URL}/orders/pickup-check?zipCode=${encodeURIComponent(pickupZip)}`);
-      const data = await response.json();
-      if (!response.ok || !data.success) throw new Error("Unable to check pickup availability");
-      if (data.available) setVerifiedZip(pickupZip);
-      setPickupMessage(`${data.message}${data.placeholder ? " (Demo ZIP: 43215; store configuration pending.)" : ""}`);
-    } catch (error) { setPickupMessage(error.message); } finally { setCheckingZip(false); }
-  }
+  const [deliveryOptions,setDeliveryOptions]=useState(null);
+  useEffect(()=>{const controller=new AbortController();fetch(`${API_BASE_URL}/orders/fulfillment-options`,{signal:controller.signal}).then(async response=>{const data=await response.json();if(!response.ok)throw new Error();if(!controller.signal.aborted)setDeliveryOptions(data);}).catch(()=>{});return()=>controller.abort();},[]);
   const [quantity, setQuantity] = useState(1);
   const [tab, setTab] = useState(0);
   const { wishlistIds: wishlist, count: cartCount, busy: shoppingBusy } = useShopping();
@@ -421,14 +409,14 @@ export default function Product() {
             <fieldset className={tw("pd-delivery")}>
               <legend>{cmsText("product-page", "pd-product-layout.text-6")}</legend>
               <div className={tw("pd-delivery-options")}>
-                {cmsList("product-page", "pd-product-layout-items-1").map(([value, icon, title, line1, line2]) => (
+                {[['home','truck','Home shipping','Eligible products across all 50 states','Restrictions may apply'],['local','truck','Local delivery','Approved Columbus ZIP codes','Eligibility checked at checkout'],['pickup','store','Store pickup','2498 Summit St, Columbus','OH 43202']].filter(([value])=>deliveryOptions?.[value==='home'?'homeEnabled':value==='local'?'localEnabled':'pickupEnabled']).map(([value, icon, title, line1, line2]) => (
                   <label
                     key={value}
                     className={tw(delivery === value ? "selected" : "")}
                   >
                     <input
                       type="radio"
-                      disabled={value === "pickup"}
+                      disabled={false}
                       name="delivery"
                       value={value}
                       checked={delivery === value}
@@ -448,7 +436,7 @@ export default function Product() {
               <Icon name={delivery === "home" ? "truck" : "store"} />
               <div>
                 <strong>
-                  {delivery === "home" ? "Home Delivery" : "Pickup from Store"}
+                  {delivery === "home" ? "Home Shipping" : delivery === "local" ? "Local Delivery" : "Pickup from Store"}
                 </strong>
                 <p>
                   {delivery === "home"
@@ -462,7 +450,7 @@ export default function Product() {
                 </p>
               </div>
             </div>
-            {delivery === "pickup" && <div className="my-4 rounded-lg border border-solid border-[#30495f] p-4"><label htmlFor="pickup-zip" className="mb-2 block text-sm">{cmsText("product-page", "pd-product-layout.text-7")}</label><div className="flex gap-3"><input id="pickup-zip" type="text" autoComplete="postal-code" maxLength={10} placeholder={cmsText("product-page", "pd-product-layout.text-8")} value={pickupZip} onChange={event => { setPickupZip(event.target.value); setVerifiedZip(""); setPickupMessage(""); }} className="min-w-0 flex-1 rounded border border-solid border-[#30495f] bg-[#071321] px-3 py-2 text-white" /><button type="button" disabled={checkingZip || !/^[0-9]{5}(-[0-9]{4})?$/.test(pickupZip)} onClick={checkPickup} className="rounded border-0 bg-[#57dfd8] px-4 text-[#05232d] disabled:opacity-40">{checkingZip ? "Checking..." : "Check ZIP"}</button></div><p role="status" className="text-xs text-[#9bb3c9]">{pickupMessage || "Temporary pickup checker: use demo ZIP 43215."}</p></div>}
+
             {variantState.error && <p role="alert">{variantState.error}. Reload to retry.</p>}
             {variants.length>0 && <label className="my-4 block">Choose an option<select value={selectedVariant?.id || ''} onChange={e=>{setChosenVariant(e.target.value);setQuantity(1);}} className="mt-2 block w-full rounded border border-[#30495f] bg-[#071321] p-3"><option value="">Select an option</option>{variants.map(v=><option key={v.id} value={v.id} disabled={v.available===false||(v.quantity!=null&&Number(v.quantity)<=0)}>{v.title} - ${Number(v.selling_price).toFixed(2)}</option>)}</select></label>}
             <label className={tw("pd-quantity-label")} htmlFor="pd-quantity">{cmsText("product-page", "pd-product-layout.text-9")}</label>
@@ -499,15 +487,15 @@ export default function Product() {
             </div>
             <button
               className={tw("pd-primary pd-add")}
-              disabled={!product.inStock || variantMissing}
+              disabled={!product.inStock || variantMissing || shoppingBusy}
               onClick={() => addToCart()}
             >
               <Icon name="cart" />{cmsText("product-page", "pd-product-layout.text-10")}</button>
             <button
               className={tw("pd-buy")}
-              disabled={!product.inStock || variantMissing || shoppingBusy || checkingZip || (delivery === "pickup" && verifiedZip !== pickupZip) || (delivery === "pickup" && !verifiedZip)}
+              disabled={!product.inStock || variantMissing || shoppingBusy}
               onClick={async () => {
-                try { await addCart(product.id, quantity, selectedVariant?.id || 0); navigate(`/checkout?delivery=${delivery}${delivery === "pickup" ? `&zip=${encodeURIComponent(verifiedZip)}` : ""}`); }
+                try { await addCart(product.id, quantity, selectedVariant?.id || 0); navigate(`/checkout?delivery=${delivery}`); }
                 catch (error) { setStatus(error.message); }
               }}
             >{cmsText("product-page", "pd-product-layout.text-11")}</button>
@@ -625,7 +613,7 @@ export default function Product() {
           {!productReviews.loading && !productReviews.error && !productReviews.total && <p>No reviews yet. Be the first to share your experience.</p>}
           <div className="grid gap-4 my-6 md:grid-cols-2">
             {productReviews.reviews.map(review => <article key={review.id} className="rounded-xl border border-[#2d405c] bg-[#0a1728] p-5 min-w-0">
-              <div aria-label={`${review.rating} out of 5 stars`} className="text-amber-400">{'\u2605'.repeat(review.rating)}{'\u2606'.repeat(5 - review.rating)}</div>
+              <div aria-label={`${review.rating} out of 5 stars`} className="text-sm leading-5 tracking-wide text-amber-400">{'\u2605'.repeat(review.rating)}{'\u2606'.repeat(5 - review.rating)}</div>
               <h3 className="font-semibold break-words">{review.title}</h3>
               <p className="whitespace-pre-wrap break-words">{review.message}</p>
               <small>{review.reviewer_name} / {new Date(review.created_at).toLocaleDateString()}</small>
@@ -673,7 +661,7 @@ export default function Product() {
                     alt={gallery[imageIndex].label}
                   />
                 ) : (
-                  <Placeholder label="Product images will be connected later" />
+                  <Placeholder label="No product image available" />
                 )}
               </div>
             ) : modal === "video" ? (

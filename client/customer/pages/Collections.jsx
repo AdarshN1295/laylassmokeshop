@@ -202,7 +202,7 @@ export default function Collections() {
   const [sort, setSort] = useState("best");
   const [view, setView] = useState("grid");
   const [page, setPage] = useState(1);
-  const { wishlistIds: wishlist, cartIds: cart } = useShopping();
+  const { wishlistIds: wishlist, cartIds: cart, busy: shoppingBusy } = useShopping();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const toggle = (group, value) => {
     setSelected((previous) => ({
@@ -526,7 +526,7 @@ export default function Collections() {
                   </div>
                   <button
                     className={tw("cl-add-cart")}
-                    disabled={!product.inStock}
+                    disabled={!product.inStock || shoppingBusy}
                     onClick={() => { addCart(product.id); }}
                   >
                     <Icon name="cart" />

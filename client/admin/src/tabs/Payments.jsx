@@ -1,3 +1,4 @@
+import { fetchOrders } from "../toolkit/adminDataSource";
 // Payments aren't a separate thing from orders in this store — there's no
 // payments table. Every payment fact (method, Razorpay ids, paid_at, the
 // gateway's own payment_details) already lives on the order row, so this
@@ -7,7 +8,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { CreditCard, Landmark, Smartphone, Wallet, RefreshCw, Loader2 } from "lucide-react";
 
-import api from "../lib/api";
 import OrderDetailPanel from "../toolkit/OrderDetailPanel";
 import CustomerDetailPanel from "../toolkit/CustomerDetailPanel";
 
@@ -51,7 +51,7 @@ export default function Payments() {
     setLoading(true);
     setError("");
     try {
-      const response = await api.get("/orders");
+      const response = { data: { orders: await fetchOrders() } };
       setOrders(response.data.orders || []);
     } catch (requestError) {
       setError(requestError.response?.data?.message || "Unable to load payments.");

@@ -134,7 +134,7 @@ export default function HomepageContentForm() {
 
   useEffect(() => {
     api
-      .get("/product/get/data")
+      .get("/product/admin/data")
       .then((response) => setProducts(response.data.body || []))
       .catch(() => setProducts([]));
 

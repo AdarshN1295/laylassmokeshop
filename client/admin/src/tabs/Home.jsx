@@ -106,16 +106,26 @@ export default function Home() {
   const [lowStockAlerts, setLowStockAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
+      setLoading(true); setLoadError(null);
+      const checked = async (label, request) => {
+        try { return await request(); }
+        catch(error) {
+          const status=error.response?.status;
+          const detail=error.response?.data?.message;
+          throw new Error(`${label} could not load${status ? ` (HTTP ${status})` : ''}. ${status===404 ? 'The backend may be running an older version. Restart or deploy the matching backend.' : status===401 ? 'Your admin session has expired. Sign in again.' : detail || 'Check that the backend is running and try again.'}`);
+        }
+      };
       try {
         const [o, c, p, alerts] = await Promise.all([
-          fetchOrders(),
-          fetchCustomers(),
-          fetchProducts(),
-          fetchLowStockAlerts(),
+          checked('Orders',fetchOrders),
+          checked('Customers',fetchCustomers),
+          checked('Products',fetchProducts),
+          checked('Stock alerts',fetchLowStockAlerts),
         ]);
         if (cancelled) return;
         setOrders(o);
@@ -124,7 +134,7 @@ export default function Home() {
         setLowStockAlerts(alerts);
       } catch (error) {
         console.error(error);
-        if (!cancelled) setLoadError("Couldn't load dashboard data. Please refresh and try again.");
+        if (!cancelled) setLoadError(error.message || "Unable to load dashboard data.");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -133,7 +143,7 @@ export default function Home() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [retry]);
 
   // Only 'confirmed' orders represent an actual sale — see isRealOrder.
   const realOrders = useMemo(() => orders.filter(isRealOrder), [orders]);
@@ -213,7 +223,7 @@ export default function Home() {
   }
 
   if (loadError) {
-    return <p className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</p>;
+    return <div role="alert" className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700"><p>{loadError}</p><button type="button" onClick={()=>setRetry(value=>value+1)} className="mt-3 rounded-lg border border-red-200 px-4 py-2 font-medium">Retry dashboard</button></div>;
   }
 
   return (

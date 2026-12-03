@@ -1,7 +1,7 @@
+import { fetchOrders } from "../toolkit/adminDataSource";
 import React, { useEffect, useMemo, useState } from "react";
 import { Search, RefreshCw, Eye } from "lucide-react";
 
-import api from "../lib/api";
 import OrderDetailPanel from "../toolkit/OrderDetailPanel";
 import CustomerDetailPanel from "../toolkit/CustomerDetailPanel";
 
@@ -42,7 +42,7 @@ export default function Orders() {
     setLoading(true);
     setError("");
     try {
-      const response = await api.get("/orders");
+      const response = { data: { orders: await fetchOrders() } };
       setOrders(response.data.orders || []);
     } catch (requestError) {
       setError(requestError.response?.data?.message || "Unable to load orders.");

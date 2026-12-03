@@ -2024,7 +2024,7 @@
               "id": "stock",
               "category": "Products",
               "question": "How can I check if a product is available?",
-              "answer": "Contact our team with the product name and preferred variant for current availability. The catalogâ€™s live stock information will be connected to our inventory system later."
+              "answer": "Product pages show current availability. Stock is checked again when you place your order."
             },
             {
               "id": "care",
@@ -2307,7 +2307,7 @@
               "key": "general.text-17",
               "label": "Small print - Review submission will be connected to the API l",
               "type": "text",
-              "default": "Review submission will be connected to the API later."
+              "default": "Reviews are published after approval."
             }
           ],
           "toggleable": false

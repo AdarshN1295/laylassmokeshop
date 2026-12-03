@@ -134,7 +134,7 @@ export default function AddDiscount({ discount, onCancel, onSave }) {
   useEffect(() => {
     async function loadProducts() {
       try {
-        const response = await api.get("/product/get/data");
+        const response = await api.get("/product/admin/data");
         setProducts(response.data.body || []);
       } catch (error) {
         console.error(error);

@@ -238,7 +238,7 @@ export default function Home() {
   const instagramImages = cmsList("homepage", "instagramImages");
 
   const { products, loading, error, retry } = useCatalog();
-  const { wishlistIds: wishlist, cartIds: cart } = useShopping();
+  const { wishlistIds: wishlist, cartIds: cart, busy: shoppingBusy } = useShopping();
   const [search, setSearch] = useState(false);
   const [query, setQuery] = useState("");
   return (
@@ -393,7 +393,7 @@ export default function Home() {
                   <strong className={tw("price")}>${price.toFixed(2)}</strong>
                   <button
                     className={tw("add-cart")}
-                    disabled={!item.inStock}
+                    disabled={!item.inStock || shoppingBusy}
                     onClick={() => { addCart(item.id); }}
                   >
                     <Icon name="cart" />

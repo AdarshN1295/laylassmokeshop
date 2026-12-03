@@ -21,7 +21,7 @@ export function normalizeProduct(row) {
     images, image: images[0] || null, stock,
     inStock: ![false, 0, "0"].includes(row.available) && (stock == null || stock > 0),
     category: row.tags?.[0] || "Other", type: row.tags?.[1] || row.tags?.[0] || "Other",
-    brand: row.vendor || "Other", rating: 0, reviews: 0,
+    brand: row.vendor || "Other", rating: Number(row.rating) || 0, reviews: Number(row.reviews) || 0,
     badge: row.product_flag || (Number(row.compare_price) > price ? "SALE" : ""),
   };
 }
