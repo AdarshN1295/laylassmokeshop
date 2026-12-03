@@ -18,3 +18,5 @@ deploy/
 /server/env
 /.responsive-chrome/
 /.publish-index*
+# Ignore local agent worktrees
+/.claude/worktrees/
