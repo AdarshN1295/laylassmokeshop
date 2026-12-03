@@ -1,0 +1,11 @@
+{
+  "name": "laylas-smoke-shop",
+  "private": true,
+  "scripts": {
+    "build": "npm install --prefix client/admin --include=dev && npm run build --prefix client/admin && npm install --prefix client/customer --include=dev && npm run build --prefix client/customer && node scripts/prepare-cloudflare.cjs",
+    "deploy": "npx wrangler deploy"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

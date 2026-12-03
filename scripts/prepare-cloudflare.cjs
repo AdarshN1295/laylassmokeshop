@@ -1,0 +1,10 @@
+const fs=require('node:fs');const path=require('node:path');
+const root=path.resolve(__dirname,'..');const target=path.join(root,'dist');
+if(path.dirname(target)!==root||path.basename(target)!=='dist')throw new Error('Unsafe output path');
+fs.rmSync(target,{recursive:true,force:true});
+const customer=path.join(root,'client/customer/dist');const admin=path.join(root,'client/admin/dist');
+for(const source of [customer,admin])if(!fs.existsSync(path.join(source,'index.html')))throw new Error('Build both frontends first');
+fs.cpSync(customer,target,{recursive:true});
+fs.cpSync(admin,path.join(target,'admin'),{recursive:true});
+fs.cpSync(admin,path.join(target,'api/admin-assets'),{recursive:true});
+console.log('Cloudflare frontend bundle ready: dist (customer + admin). Backend API requires a separate deployment.');

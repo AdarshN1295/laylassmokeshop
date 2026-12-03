@@ -18,5 +18,12 @@ deploy/
 /server/env
 /.responsive-chrome/
 /.publish-index*
-# Ignore local agent worktrees
+
+# Temporary agent worktrees must never be repository submodules
 /.claude/worktrees/
+
+# Cloudflare build output and local secrets
+/dist/
+/.wrangler/
+.dev.vars
+.dev.vars.*
