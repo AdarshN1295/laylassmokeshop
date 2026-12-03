@@ -1,0 +1,20 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+
+node_modules/
+client/*/node_modules/
+server/node_modules/
+
+client/*/dist/
+server/uploads/
+server/public/admin/
+server/public/customer/
+
+deploy/
+
+# Local credentials and disposable browser-test data
+/server/env
+/.responsive-chrome/
+/.publish-index*

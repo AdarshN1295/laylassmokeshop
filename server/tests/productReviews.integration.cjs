@@ -1,0 +1,46 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { randomUUID } = require('node:crypto');
+test('product review moderation, isolation and deletion', { skip: process.env.RUN_SHOPPING_DB_TEST !== '1' }, async () => {
+ const dbPath = require.resolve('../src/config/db'); const pool = require(dbPath); const db = await pool.connect(); let server;
+ const service = require('../src/services/reviewService');
+ await db.query('BEGIN');
+ require.cache[dbPath].exports = { query: (sql, params) => db.query(sql, params) };
+ try {
+  const a = randomUUID(), b = randomUUID();
+  for (const id of [a,b]) await db.query("INSERT INTO products(id,title,selling_price) VALUES($1,'Review test',10)", [id]);
+  const input = { productId:a, reviewerName:'Tester', title:'My experience', message:'A useful product review', rating:4, status:'approved' };
+  await assert.rejects(service.createReview(db,{...input,rating:6}), e => e.status === 400);
+  await assert.rejects(service.createReview(db,{...input,productId:randomUUID()}), e => e.status === 404);
+  await assert.rejects(service.createReview(db,{...input,title:'x'.repeat(151)}), e => e.status === 400);
+  const review = await service.createReview(db,input);
+  assert.equal(review.status,'pending'); assert.equal(review.product_id,a);
+  assert.equal((await service.listApprovedReviews(db,a)).length,0);
+  await service.updateReviewStatus(db,review.id,'approved');
+  assert.equal((await service.listApprovedReviews(db,a)).length,1);
+  assert.equal((await service.listApprovedReviews(db,b)).length,0);
+  assert.equal((await service.listReviews(db)).find(r=>r.id===review.id).product_title,'Review test');
+  const hidden=await service.updateReviewStatus(db,review.id,'hidden');
+  assert.equal(hidden.status,'hidden');
+  assert.ok((await service.listReviews(db)).some(row=>row.id===review.id&&row.status==='hidden'));
+  assert.equal((await service.listApprovedReviews(db,a)).length,0);
+  await service.updateReviewStatus(db,review.id,'approved');
+  assert.equal((await service.listApprovedReviews(db,a)).length,1);
+  await service.updateReviewStatus(db,review.id,'rejected');
+  assert.equal((await service.listApprovedReviews(db,a)).length,0);
+  await assert.rejects(service.updateReviewStatus(db,review.id,'invalid'), e=>e.status===400);
+  const express = require('express'); const app = express(); app.use(express.json()); app.use('/reviews', require('../src/routes/reviewRoutes'));
+  server = app.listen(0,'127.0.0.1'); await new Promise(resolve=>server.once('listening',resolve));
+  const call = async (path,method='GET',body) => { const response = await fetch(`http://127.0.0.1:${server.address().port}/reviews${path}`, {method,headers:{'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})}); return { status:response.status, data:await response.json() }; };
+  assert.equal((await call('/')).status,401);
+  assert.equal((await call(`/${review.id}/status`,'PATCH',{status:'approved'})).status,401);
+  assert.equal((await call(`/${review.id}`,'DELETE')).status,401);
+  assert.equal((await call('/public/list?productId='+a)).data.reviews.length,0);
+  const submitted = await call('/','POST',input); assert.equal(submitted.status,201); assert.equal(submitted.data.review.status,'pending');
+  await service.updateReviewStatus(db,submitted.data.review.id,'approved');
+  assert.equal((await call('/public/list?productId='+a)).data.reviews.length,1);
+  assert.equal((await call('/public/list?productId='+b)).data.reviews.length,0);
+  await service.deleteReview(db,review.id);
+  await assert.rejects(service.deleteReview(db,review.id),e=>e.status===404);
+ } finally { if(server) await new Promise(resolve=>server.close(resolve)); await db.query('ROLLBACK'); db.release(); await pool.end(); }
+});

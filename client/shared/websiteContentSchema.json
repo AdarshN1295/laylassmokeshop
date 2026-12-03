@@ -1,0 +1,2986 @@
+{
+  "version": 2,
+  "pages": {
+    "homepage": {
+      "title": "Home page",
+      "url": "/",
+      "groups": [
+        {
+          "id": "hero",
+          "title": "Hero banner",
+          "fields": [
+            {
+              "key": "hero.text-1",
+              "label": "Caption - Where",
+              "type": "text",
+              "default": "Where"
+            },
+            {
+              "key": "hero.text-2",
+              "label": "Main heading - TASTE TAKES",
+              "type": "text",
+              "default": "TASTE TAKES "
+            },
+            {
+              "key": "hero.text-3",
+              "label": "Highlighted text - FLIGHT",
+              "type": "text",
+              "default": "FLIGHT"
+            },
+            {
+              "key": "hero.text-4",
+              "label": "Subheading - Premium Vapes, Smoke Essentials & More",
+              "type": "text",
+              "default": "Premium Vapes, Smoke Essentials & More"
+            },
+            {
+              "key": "hero.text-5",
+              "label": "Highlighted text - Flavours that speak",
+              "type": "text",
+              "default": "Flavours that speak"
+            },
+            {
+              "key": "hero.text-6",
+              "label": "Paragraph - your vibe.",
+              "type": "text",
+              "default": " your vibe."
+            },
+            {
+              "key": "hero.url-7",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/collections/all"
+            },
+            {
+              "key": "hero.text-8",
+              "label": "Button label - Shop Collection",
+              "type": "text",
+              "default": "Shop Collection"
+            },
+            {
+              "key": "hero.url-9",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/pages/about-us"
+            },
+            {
+              "key": "hero.text-10",
+              "label": "Button label - Explore Our Story",
+              "type": "text",
+              "default": "Explore Our Story"
+            },
+            {
+              "key": "hero.text-11",
+              "label": "Text - Good",
+              "type": "text",
+              "default": "Good"
+            },
+            {
+              "key": "hero.text-12",
+              "label": "Text - Smoke",
+              "type": "text",
+              "default": "Smoke"
+            },
+            {
+              "key": "hero.text-13",
+              "label": "Text - Good",
+              "type": "text",
+              "default": "Good"
+            },
+            {
+              "key": "hero.text-14",
+              "label": "Text - Vibes",
+              "type": "text",
+              "default": "Vibes"
+            },
+            {
+              "key": "hero.text-15",
+              "label": "Text - PREMIUM",
+              "type": "text",
+              "default": "PREMIUM"
+            },
+            {
+              "key": "hero.text-16",
+              "label": "Emphasized text - QUALITY",
+              "type": "text",
+              "default": "QUALITY"
+            },
+            {
+              "key": "hero.text-17",
+              "label": "Text - ALWAYS",
+              "type": "text",
+              "default": "ALWAYS"
+            },
+            {
+              "key": "hero.image-18",
+              "label": "Background image",
+              "type": "image",
+              "default": {
+                "url": "/website-defaults/191ba84c-desktop-banner.png"
+              }
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "collections",
+          "title": "Category cards",
+          "fields": [
+            {
+              "key": "collections.text-1",
+              "label": "Heading - first part",
+              "type": "text",
+              "default": "DISCOVER"
+            },
+            {
+              "key": "collections.text-2",
+              "label": "Heading - highlighted part",
+              "type": "text",
+              "default": "YOUR EXPERIENCE"
+            },
+            {
+              "key": "collections.textarea-3",
+              "label": "Introductory text",
+              "type": "textarea",
+              "default": "From premium vapes to classic tobacco, everything you need in one place."
+            },
+            {
+              "key": "collections.url-4",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/collections/all"
+            },
+            {
+              "key": "collections.text-5",
+              "label": "Link label - View All Categories",
+              "type": "text",
+              "default": "View All Categories "
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "featured",
+          "title": "Featured banner",
+          "fields": [
+            {
+              "key": "featured.text-1",
+              "label": "Caption - âœ¦ FEATURED PRODUCT",
+              "type": "text",
+              "default": "âœ¦ FEATURED PRODUCT"
+            },
+            {
+              "key": "featured.text-2",
+              "label": "Section heading - Elevate Every",
+              "type": "text",
+              "default": "Elevate Every"
+            },
+            {
+              "key": "featured.text-3",
+              "label": "Section heading - Moment",
+              "type": "text",
+              "default": "Moment"
+            },
+            {
+              "key": "featured.text-4",
+              "label": "Paragraph - Designed for smooth hits, bold flavour",
+              "type": "text",
+              "default": "Designed for smooth hits, bold flavour"
+            },
+            {
+              "key": "featured.text-5",
+              "label": "Paragraph - and a premium experience you can feel.",
+              "type": "text",
+              "default": "and a premium experience you can feel."
+            },
+            {
+              "key": "featured.url-6",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/collections/all"
+            },
+            {
+              "key": "featured.text-7",
+              "label": "Button label - Shop Now",
+              "type": "text",
+              "default": "Shop Now"
+            },
+            {
+              "key": "featured.text-8",
+              "label": "Caption - Smooth.",
+              "type": "text",
+              "default": "Smooth."
+            },
+            {
+              "key": "featured.text-9",
+              "label": "Caption - Bold.",
+              "type": "text",
+              "default": "Bold."
+            },
+            {
+              "key": "featured.text-10",
+              "label": "Caption - Premium.",
+              "type": "text",
+              "default": "Premium."
+            },
+            {
+              "key": "featured.image-11",
+              "label": "Background image",
+              "type": "image",
+              "default": {
+                "url": "/website-defaults/205cc5d1-banner.png"
+              }
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "arrivals",
+          "title": "Product grid",
+          "fields": [
+            {
+              "key": "arrivals.text-1",
+              "label": "Heading - first part",
+              "type": "text",
+              "default": "NEW"
+            },
+            {
+              "key": "arrivals.text-2",
+              "label": "Heading - highlighted part",
+              "type": "text",
+              "default": "ARRIVALS"
+            },
+            {
+              "key": "arrivals.url-3",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/collections/all"
+            },
+            {
+              "key": "arrivals.text-4",
+              "label": "Link label - View All",
+              "type": "text",
+              "default": "View All "
+            },
+            {
+              "key": "arrivals.text-5",
+              "label": "Paragraph - Loading products?",
+              "type": "text",
+              "default": "Loading products?"
+            },
+            {
+              "key": "arrivals.text-6",
+              "label": "Button label - Retry",
+              "type": "text",
+              "default": "Retry"
+            },
+            {
+              "key": "arrivals.text-7",
+              "label": "Paragraph - No products match your search.",
+              "type": "text",
+              "default": "No products match your search."
+            },
+            {
+              "key": "arrivals.text-8",
+              "label": "Paragraph - products in your cart.",
+              "type": "text",
+              "default": " products in your cart."
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "story",
+          "title": "Lifestyle story",
+          "fields": [
+            {
+              "key": "story.text-1",
+              "label": "Caption - NOT JUST A PRODUCT.",
+              "type": "text",
+              "default": "NOT JUST A PRODUCT."
+            },
+            {
+              "key": "story.text-2",
+              "label": "Section heading - ITâ€™S A LIFESTYLE.",
+              "type": "text",
+              "default": "ITâ€™S A LIFESTYLE."
+            },
+            {
+              "key": "story.text-3",
+              "label": "Paragraph - We believe smoking is a lifestyle statement â€”",
+              "type": "text",
+              "default": "We believe smoking is a lifestyle statement â€”"
+            },
+            {
+              "key": "story.text-4",
+              "label": "Paragraph - a ritual, a moment, a way to express yourself.",
+              "type": "text",
+              "default": "a ritual, a moment, a way to express yourself."
+            },
+            {
+              "key": "story.text-5",
+              "label": "Paragraph - From premium vapes to timeless essentials,",
+              "type": "text",
+              "default": "From premium vapes to timeless essentials,"
+            },
+            {
+              "key": "story.text-6",
+              "label": "Paragraph - we curate products for those who value",
+              "type": "text",
+              "default": "we curate products for those who value"
+            },
+            {
+              "key": "story.text-7",
+              "label": "Paragraph - authenticity, quality and bold experiences.",
+              "type": "text",
+              "default": "authenticity, quality and bold experiences."
+            },
+            {
+              "key": "story.url-8",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/pages/about-us"
+            },
+            {
+              "key": "story.text-9",
+              "label": "Button label - Our Story",
+              "type": "text",
+              "default": "Our Story"
+            },
+            {
+              "key": "story.image-10",
+              "label": "Background image",
+              "type": "image",
+              "default": {
+                "url": "/website-defaults/8949ad9e-banner-2.png"
+              }
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "culture",
+          "title": "Blog / culture banner",
+          "fields": [
+            {
+              "key": "culture.text-1",
+              "label": "Caption - Good People",
+              "type": "text",
+              "default": "Good People"
+            },
+            {
+              "key": "culture.text-2",
+              "label": "Caption - Better Smoke",
+              "type": "text",
+              "default": "Better Smoke"
+            },
+            {
+              "key": "culture.image-3",
+              "label": "Background image",
+              "type": "image",
+              "default": {
+                "url": "/website-defaults/677010ed-blog-banner.png"
+              }
+            },
+            {
+              "key": "culture.text-4",
+              "label": "Section heading - THE",
+              "type": "text",
+              "default": "THE "
+            },
+            {
+              "key": "culture.text-5",
+              "label": "Highlighted text - SMOKE CULTURE",
+              "type": "text",
+              "default": "SMOKE CULTURE"
+            },
+            {
+              "key": "culture.text-6",
+              "label": "Paragraph - More than products â€” itâ€™s a community.",
+              "type": "text",
+              "default": "More than products â€” itâ€™s a community."
+            },
+            {
+              "key": "culture.text-7",
+              "label": "Paragraph - Stories, flavours, tips and trends from people",
+              "type": "text",
+              "default": "Stories, flavours, tips and trends from people"
+            },
+            {
+              "key": "culture.text-8",
+              "label": "Paragraph - who live the smoke culture every day.",
+              "type": "text",
+              "default": "who live the smoke culture every day."
+            },
+            {
+              "key": "culture.url-9",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/blogs"
+            },
+            {
+              "key": "culture.text-10",
+              "label": "Button label - Explore Blog",
+              "type": "text",
+              "default": "Explore Blog"
+            },
+            {
+              "key": "culture.url-11",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/blogs"
+            },
+            {
+              "key": "culture.text-12",
+              "label": "Link label - TIPS",
+              "type": "text",
+              "default": "TIPS"
+            },
+            {
+              "key": "culture.text-13",
+              "label": "Link label - STORIES",
+              "type": "text",
+              "default": "STORIES"
+            },
+            {
+              "key": "culture.text-14",
+              "label": "Link label - GUIDES",
+              "type": "text",
+              "default": "GUIDES"
+            },
+            {
+              "key": "culture.text-15",
+              "label": "Link label - & MORE",
+              "type": "text",
+              "default": "& MORE "
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "social-section",
+          "title": "Instagram gallery",
+          "fields": [
+            {
+              "key": "social-section.text-1",
+              "label": "Heading - first part",
+              "type": "text",
+              "default": "FOLLOW THE"
+            },
+            {
+              "key": "social-section.text-2",
+              "label": "Heading - highlighted part",
+              "type": "text",
+              "default": "SMOKE MOVEMENT"
+            },
+            {
+              "key": "social-section.textarea-3",
+              "label": "Introductory text",
+              "type": "textarea",
+              "default": "Real moments. Real people. Share your vibe with #SmokeShop."
+            },
+            {
+              "key": "social-section.url-4",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "https://www.instagram.com/"
+            },
+            {
+              "key": "social-section.text-5",
+              "label": "Link label - â—Ž Follow Us",
+              "type": "text",
+              "default": "â—Ž Follow Us"
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "store",
+          "title": "Store location",
+          "fields": [
+            {
+              "key": "store.text-1",
+              "label": "Section heading - VISIT",
+              "type": "text",
+              "default": "VISIT "
+            },
+            {
+              "key": "store.text-2",
+              "label": "Highlighted text - OUR STORE",
+              "type": "text",
+              "default": "OUR STORE"
+            },
+            {
+              "key": "store.text-3",
+              "label": "Subheading - Layla Smokeshop",
+              "type": "text",
+              "default": "Layla Smokeshop"
+            },
+            {
+              "key": "store.text-5",
+              "label": "Button label - Get Directions",
+              "type": "text",
+              "default": "Get Directions"
+            },
+            {
+              "key": "store.text-6",
+              "label": "Accessible title",
+              "type": "text",
+              "default": "Layla Smokeshop ? 2498 Summit St, Columbus, OH 43202"
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "general",
+          "title": "General",
+          "fields": [
+            {
+              "key": "general.text-1",
+              "label": "Input placeholder",
+              "type": "text",
+              "default": "Find your next favoriteâ€¦"
+            },
+            {
+              "key": "general.text-2",
+              "label": "Button label - Search",
+              "type": "text",
+              "default": "Search"
+            }
+          ],
+          "toggleable": false
+        }
+      ],
+      "lists": [
+        {
+          "key": "categories",
+          "label": "Categories",
+          "group": "collections",
+          "type": "array",
+          "item": {
+            "type": "tuple",
+            "fields": [
+              {
+                "type": "text",
+                "label": "Category name"
+              },
+              {
+                "type": "image",
+                "label": "Image / subcategories"
+              }
+            ]
+          },
+          "default": [
+            [
+              "Hookah",
+              "/website-defaults/7d318bff-Hookah.png"
+            ],
+            [
+              "Tobacco",
+              "/website-defaults/98e84e10-Tobacco.png"
+            ],
+            [
+              "Accessories",
+              "/website-defaults/37891872-Accessories.png"
+            ],
+            [
+              "Grinders",
+              "/website-defaults/59d24fed-Grinders.png"
+            ],
+            [
+              "Nicotine Pouches",
+              "/website-defaults/347979dc-Nicotine_Pouches.png"
+            ],
+            [
+              "Rolling Machines",
+              "/website-defaults/c3798488-Rolling_Machines.png"
+            ]
+          ]
+        },
+        {
+          "key": "photos",
+          "label": "Blog tile background",
+          "group": "culture",
+          "type": "object",
+          "fields": [
+            {
+              "name": "hero",
+              "type": "image",
+              "label": "Hero"
+            }
+          ],
+          "default": {
+            "hero": "https://images.pexels.com/photos/3545426/pexels-photo-3545426.jpeg?auto=compress&cs=tinysrgb&w=1600"
+          }
+        },
+        {
+          "key": "instagramImages",
+          "label": "InstagramImages",
+          "group": "social-section",
+          "type": "array",
+          "item": {
+            "type": "image",
+            "label": "InstagramImages"
+          },
+          "default": [
+            "/website-defaults/cb111032-insta.jpg",
+            "/website-defaults/6378dafc-insta1.jpg",
+            "/website-defaults/d40cba60-insta2.jpg",
+            "/website-defaults/f1f369db-insta3.jpg",
+            "/website-defaults/a2cd79fd-insta4.jpg",
+            "/website-defaults/8725d7c5-insta5.jpg",
+            "/website-defaults/b5eed57a-insta6.jpg",
+            "/website-defaults/88d253ce-insta7.jpg",
+            "/website-defaults/ca932bc0-insta8.jpg",
+            "/website-defaults/1499157f-insta9.jpg"
+          ]
+        },
+        {
+          "key": "hero-items-4",
+          "label": "Cards / links",
+          "group": "hero",
+          "type": "array",
+          "item": {
+            "type": "tuple",
+            "fields": [
+              {
+                "type": "text",
+                "label": "Icon style",
+                "readOnly": true,
+                "default": "truck"
+              },
+              {
+                "type": "text",
+                "label": "Description"
+              },
+              {
+                "type": "text",
+                "label": "Supporting text"
+              }
+            ]
+          },
+          "default": [
+            [
+              "truck",
+              "US Shopping",
+              "Explore our collections"
+            ],
+            [
+              "shield",
+              "Your Account",
+              "Save your favorites"
+            ],
+            [
+              "headset",
+              "Dedicated Support",
+              "We're here to help"
+            ],
+            [
+              "box",
+              "Store Policies",
+              "Review before ordering"
+            ]
+          ]
+        },
+        {
+          "key": "featured-items-5",
+          "label": "Cards / links",
+          "group": "featured",
+          "type": "array",
+          "item": {
+            "type": "tuple",
+            "fields": [
+              {
+                "type": "text",
+                "label": "Heading"
+              },
+              {
+                "type": "text",
+                "label": "Description"
+              }
+            ]
+          },
+          "default": [
+            [
+              "Rich Flavour",
+              "Advanced coil technology"
+            ],
+            [
+              "Long Lasting",
+              "Built for performance"
+            ],
+            [
+              "Premium Build",
+              "Quality you can feel"
+            ],
+            [
+              "Trusted by Thousands",
+              "A community that vapes better"
+            ]
+          ]
+        }
+      ]
+    },
+    "shop-page": {
+      "title": "Shop / collections",
+      "url": "/collections/all",
+      "groups": [
+        {
+          "id": "general",
+          "title": "General",
+          "fields": [
+            {
+              "key": "general.text-1",
+              "label": "Text - Category:",
+              "type": "text",
+              "default": "Category: "
+            },
+            {
+              "key": "general.text-2",
+              "label": "Button label - Clear filter",
+              "type": "text",
+              "default": "Clear filter"
+            },
+            {
+              "key": "general.text-3",
+              "label": "Input placeholder",
+              "type": "text",
+              "default": "Search productsâ€¦"
+            }
+          ],
+          "toggleable": false
+        },
+        {
+          "id": "cl-hero",
+          "title": "Shop banner",
+          "fields": [
+            {
+              "key": "cl-hero.url-1",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/"
+            },
+            {
+              "key": "cl-hero.text-2",
+              "label": "Link label - Home",
+              "type": "text",
+              "default": "Home"
+            },
+            {
+              "key": "cl-hero.text-3",
+              "label": "Caption - Products",
+              "type": "text",
+              "default": "Products"
+            },
+            {
+              "key": "cl-hero.text-4",
+              "label": "Main heading - PRO",
+              "type": "text",
+              "default": "PRO"
+            },
+            {
+              "key": "cl-hero.text-5",
+              "label": "Caption - DUCTS",
+              "type": "text",
+              "default": "DUCTS"
+            },
+            {
+              "key": "cl-hero.text-6",
+              "label": "Paragraph - Premium smoke essentials for every vibe.",
+              "type": "text",
+              "default": "Premium smoke essentials for every vibe."
+            },
+            {
+              "key": "cl-hero.text-7",
+              "label": "Text - Explore",
+              "type": "text",
+              "default": "Explore"
+            },
+            {
+              "key": "cl-hero.text-8",
+              "label": "Text - Discover",
+              "type": "text",
+              "default": "Discover"
+            },
+            {
+              "key": "cl-hero.text-9",
+              "label": "Text - Upgrade",
+              "type": "text",
+              "default": "Upgrade"
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "aside",
+          "title": "Aside",
+          "fields": [
+            {
+              "key": "aside.text-1",
+              "label": "Section heading - Filters",
+              "type": "text",
+              "default": "Filters"
+            },
+            {
+              "key": "aside.text-2",
+              "label": "Button label - Clear All",
+              "type": "text",
+              "default": "Clear All"
+            },
+            {
+              "key": "aside.text-3",
+              "label": "Accessible title",
+              "type": "text",
+              "default": "Availability"
+            },
+            {
+              "key": "aside.text-4",
+              "label": "Accessible title",
+              "type": "text",
+              "default": "Price"
+            },
+            {
+              "key": "aside.text-5",
+              "label": "Accessible title",
+              "type": "text",
+              "default": "Categories"
+            },
+            {
+              "key": "aside.text-6",
+              "label": "Accessible title",
+              "type": "text",
+              "default": "Brands"
+            },
+            {
+              "key": "aside.text-7",
+              "label": "Input placeholder",
+              "type": "text",
+              "default": "Search brandsâ€¦"
+            },
+            {
+              "key": "aside.text-8",
+              "label": "Accessible title",
+              "type": "text",
+              "default": "Product Type"
+            },
+            {
+              "key": "aside.text-9",
+              "label": "Accessible title",
+              "type": "text",
+              "default": "Rating"
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "cl-results",
+          "title": "Results",
+          "fields": [
+            {
+              "key": "cl-results.text-1",
+              "label": "Paragraph - Showing",
+              "type": "text",
+              "default": "Showing "
+            },
+            {
+              "key": "cl-results.text-2",
+              "label": "Paragraph - products",
+              "type": "text",
+              "default": " products"
+            },
+            {
+              "key": "cl-results.text-3",
+              "label": "Button label - Filters",
+              "type": "text",
+              "default": "Filters"
+            },
+            {
+              "key": "cl-results.text-4",
+              "label": "Caption - Sort by:",
+              "type": "text",
+              "default": "Sort by:"
+            },
+            {
+              "key": "cl-results.text-5",
+              "label": "Text - Best Selling",
+              "type": "text",
+              "default": "Best Selling"
+            },
+            {
+              "key": "cl-results.text-6",
+              "label": "Text - Newest",
+              "type": "text",
+              "default": "Newest"
+            },
+            {
+              "key": "cl-results.text-7",
+              "label": "Text - Price: Low to High",
+              "type": "text",
+              "default": "Price: Low to High"
+            },
+            {
+              "key": "cl-results.text-8",
+              "label": "Text - Price: High to Low",
+              "type": "text",
+              "default": "Price: High to Low"
+            },
+            {
+              "key": "cl-results.text-9",
+              "label": "Text - Name: Aâ€“Z",
+              "type": "text",
+              "default": "Name: Aâ€“Z"
+            },
+            {
+              "key": "cl-results.text-10",
+              "label": "Paragraph - Loading products?",
+              "type": "text",
+              "default": "Loading products?"
+            },
+            {
+              "key": "cl-results.text-11",
+              "label": "Button label - Retry",
+              "type": "text",
+              "default": "Retry"
+            },
+            {
+              "key": "cl-results.text-12",
+              "label": "Caption - Product image",
+              "type": "text",
+              "default": "Product image"
+            },
+            {
+              "key": "cl-results.text-13",
+              "label": "Caption - Delivery options at checkout",
+              "type": "text",
+              "default": "Delivery options at checkout"
+            },
+            {
+              "key": "cl-results.text-14",
+              "label": "Caption - Account shopping",
+              "type": "text",
+              "default": "Account shopping"
+            },
+            {
+              "key": "cl-results.text-15",
+              "label": "Section heading - No products found",
+              "type": "text",
+              "default": "No products found"
+            },
+            {
+              "key": "cl-results.text-16",
+              "label": "Paragraph - Try another search or clear your filters.",
+              "type": "text",
+              "default": "Try another search or clear your filters."
+            },
+            {
+              "key": "cl-results.text-17",
+              "label": "Button label - Clear filters",
+              "type": "text",
+              "default": "Clear filters"
+            },
+            {
+              "key": "cl-results.text-18",
+              "label": "Caption - products in your cart.",
+              "type": "text",
+              "default": " products in your cart. "
+            },
+            {
+              "key": "cl-results.text-19",
+              "label": "Caption - saved products.",
+              "type": "text",
+              "default": " saved products."
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "cl-newsletter",
+          "title": "Newsletter",
+          "fields": [
+            {
+              "key": "cl-newsletter.text-1",
+              "label": "Section heading - LETâ€™S GET IN",
+              "type": "text",
+              "default": "LETâ€™S GET IN "
+            },
+            {
+              "key": "cl-newsletter.text-2",
+              "label": "Caption - TOUCH",
+              "type": "text",
+              "default": "TOUCH"
+            },
+            {
+              "key": "cl-newsletter.text-3",
+              "label": "Paragraph - Sign up for our newsletter and receive 10% off y",
+              "type": "text",
+              "default": "Sign up for our newsletter and receive 10% off your first order."
+            },
+            {
+              "key": "cl-newsletter.text-4",
+              "label": "Input placeholder",
+              "type": "text",
+              "default": "Enter your email"
+            },
+            {
+              "key": "cl-newsletter.text-5",
+              "label": "Button label - SUBSCRIBE NOW",
+              "type": "text",
+              "default": "SUBSCRIBE NOW"
+            },
+            {
+              "key": "cl-newsletter.text-6",
+              "label": "Subheading - INFORMATION",
+              "type": "text",
+              "default": "INFORMATION"
+            },
+            {
+              "key": "cl-newsletter.text-7",
+              "label": "Subheading - OUR STORE",
+              "type": "text",
+              "default": "OUR STORE"
+            },
+            {
+              "key": "cl-newsletter.url-8",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "https://www.instagram.com/"
+            },
+            {
+              "key": "cl-newsletter.url-9",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "https://www.facebook.com/"
+            },
+            {
+              "key": "cl-newsletter.url-10",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "https://www.tiktok.com/"
+            },
+            {
+              "key": "cl-newsletter.url-11",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "https://www.youtube.com/"
+            }
+          ],
+          "toggleable": true
+        }
+      ],
+      "lists": [
+        {
+          "key": "aside-items-1",
+          "label": "Aside Items 1",
+          "group": "aside",
+          "type": "array",
+          "item": {
+            "type": "number",
+            "label": "Aside Items 1"
+          },
+          "default": [
+            0,
+            100,
+            250,
+            500
+          ]
+        },
+        {
+          "key": "aside-items-2",
+          "label": "Aside Items 2",
+          "group": "aside",
+          "type": "array",
+          "item": {
+            "type": "number",
+            "label": "Aside Items 2"
+          },
+          "default": [
+            5,
+            4,
+            3,
+            2,
+            1
+          ]
+        },
+        {
+          "key": "cl-newsletter-items-3",
+          "label": "Newsletter Items 3",
+          "group": "cl-newsletter",
+          "type": "array",
+          "item": {
+            "type": "text",
+            "label": "Newsletter Items 3"
+          },
+          "default": [
+            "Privacy Policy",
+            "Shipping Policy",
+            "Terms of Service",
+            "Age Verification Policy",
+            "Return, Refund & Cancellation Policy"
+          ]
+        }
+      ]
+    },
+    "about": {
+      "title": "About page",
+      "url": "/pages/about-us",
+      "groups": [
+        {
+          "id": "ab-hero",
+          "title": "Hero banner",
+          "fields": [
+            {
+              "key": "ab-hero.url-1",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/"
+            },
+            {
+              "key": "ab-hero.text-2",
+              "label": "Link label - Home",
+              "type": "text",
+              "default": "Home"
+            },
+            {
+              "key": "ab-hero.text-3",
+              "label": "Caption - About Us",
+              "type": "text",
+              "default": "About Us"
+            },
+            {
+              "key": "ab-hero.text-4",
+              "label": "Section heading - ABOUT US",
+              "type": "text",
+              "default": "ABOUT US"
+            },
+            {
+              "key": "ab-hero.text-5",
+              "label": "Main heading - MORE THAN A",
+              "type": "text",
+              "default": "MORE THAN A"
+            },
+            {
+              "key": "ab-hero.text-6",
+              "label": "Caption - SMOKE SHOP",
+              "type": "text",
+              "default": "SMOKE SHOP"
+            },
+            {
+              "key": "ab-hero.text-7",
+              "label": "Emphasized text - Good people. Good products. Good vibes.",
+              "type": "text",
+              "default": "Good people. Good products. Good vibes."
+            },
+            {
+              "key": "ab-hero.textarea-8",
+              "label": "Paragraph - Laylaâ€™s Smoke Shop is a local, independent smoke",
+              "type": "textarea",
+              "default": "Laylaâ€™s Smoke Shop is a local, independent smoke shop in Columbus, Ohio, built for people who appreciate quality flavors, great gear, and a welcoming community."
+            },
+            {
+              "key": "ab-hero.url-9",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "#ab-story"
+            },
+            {
+              "key": "ab-hero.text-10",
+              "label": "Button label - Our Story",
+              "type": "text",
+              "default": "Our Story"
+            },
+            {
+              "key": "ab-hero.image-11",
+              "label": "Background image",
+              "type": "image",
+              "default": {
+                "url": "/website-defaults/2b76d2cd-first-bg.png"
+              }
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "ab-story",
+          "title": "Our story",
+          "fields": [
+            {
+              "key": "ab-story.text-1",
+              "label": "Section heading - OUR STORY",
+              "type": "text",
+              "default": "OUR STORY"
+            },
+            {
+              "key": "ab-story.text-2",
+              "label": "Subheading - BUILT AROUND PEOPLE,",
+              "type": "text",
+              "default": "BUILT AROUND PEOPLE,"
+            },
+            {
+              "key": "ab-story.text-3",
+              "label": "Subheading - NOT JUST PRODUCTS.",
+              "type": "text",
+              "default": "NOT JUST PRODUCTS."
+            },
+            {
+              "key": "ab-story.textarea-4",
+              "label": "Paragraph - Laylaâ€™s started with a simple idea â€” to create a",
+              "type": "textarea",
+              "default": "Laylaâ€™s started with a simple idea â€” to create a space where everyone feels comfortable exploring, learning, and enjoying their vaping and smoking experience."
+            },
+            {
+              "key": "ab-story.textarea-5",
+              "label": "Paragraph - What began as a small local shop in Columbus has",
+              "type": "textarea",
+              "default": "What began as a small local shop in Columbus has grown into a trusted destination for premium vapes, tobacco, hookah, accessories, and more â€” both in-store and online."
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "ab-purpose",
+          "title": "Our purpose",
+          "fields": [
+            {
+              "key": "ab-purpose.text-1",
+              "label": "Section heading - OUR PURPOSE",
+              "type": "text",
+              "default": "OUR PURPOSE"
+            },
+            {
+              "key": "ab-purpose.text-2",
+              "label": "Subheading - A SPACE FOR EVERYONE",
+              "type": "text",
+              "default": "A SPACE FOR EVERYONE"
+            },
+            {
+              "key": "ab-purpose.text-3",
+              "label": "Subheading - WHO SHARES THE VIBE.",
+              "type": "text",
+              "default": "WHO SHARES THE VIBE."
+            },
+            {
+              "key": "ab-purpose.textarea-4",
+              "label": "Paragraph - We exist for the people who donâ€™t want boring or",
+              "type": "textarea",
+              "default": "We exist for the people who donâ€™t want boring or boxed-in experiences. Whether youâ€™re a first-time visitor or a long-time vaper, we want you to feel at ease, welcomed, and understood."
+            },
+            {
+              "key": "ab-purpose.textarea-5",
+              "label": "Paragraph - Laylaâ€™s is about more than products â€” itâ€™s about",
+              "type": "textarea",
+              "default": "Laylaâ€™s is about more than products â€” itâ€™s about community, self-expression, and creating moments that feel a little more you."
+            },
+            {
+              "key": "ab-purpose.url-6",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "#ab-values"
+            },
+            {
+              "key": "ab-purpose.text-7",
+              "label": "Button label - Our Values",
+              "type": "text",
+              "default": "Our Values"
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "ab-values",
+          "title": "What makes us different",
+          "fields": [
+            {
+              "key": "ab-values.text-1",
+              "label": "Section heading - WHAT MAKES US DIFFERENT",
+              "type": "text",
+              "default": "WHAT MAKES US DIFFERENT"
+            },
+            {
+              "key": "ab-values.text-2",
+              "label": "Paragraph - Itâ€™s the little things that make a big differenc",
+              "type": "text",
+              "default": "Itâ€™s the little things that make a big difference."
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "ab-store",
+          "title": "Visit our store",
+          "fields": [
+            {
+              "key": "ab-store.text-1",
+              "label": "Section heading - VISIT OUR STORE",
+              "type": "text",
+              "default": "VISIT OUR STORE"
+            },
+            {
+              "key": "ab-store.text-2",
+              "label": "Paragraph - Come say hi â€” weâ€™d love to meet you.",
+              "type": "text",
+              "default": "Come say hi â€” weâ€™d love to meet you."
+            },
+            {
+              "key": "ab-store.text-3",
+              "label": "Subheading - Laylaâ€™s Smoke Shop",
+              "type": "text",
+              "default": "Laylaâ€™s Smoke Shop"
+            },
+            {
+              "key": "ab-store.text-4",
+              "label": "Subheading - Columbus, Ohio, USA",
+              "type": "text",
+              "default": "Columbus, Ohio, USA"
+            },
+            {
+              "key": "ab-store.url-6",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/pages/contact"
+            },
+            {
+              "key": "ab-store.text-7",
+              "label": "Link label - Contact our team",
+              "type": "text",
+              "default": "Contact our team"
+            },
+            {
+              "key": "ab-store.text-8",
+              "label": "Button label - Get Directions",
+              "type": "text",
+              "default": "Get Directions"
+            },
+            {
+              "key": "ab-store.url-9",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/collections"
+            },
+            {
+              "key": "ab-store.text-10",
+              "label": "Button label - Shop Online",
+              "type": "text",
+              "default": "Shop Online"
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "images",
+          "title": "Images",
+          "fields": [],
+          "toggleable": false
+        },
+        {
+          "id": "general",
+          "title": "General",
+          "fields": [
+            {
+              "key": "general.text-1",
+              "label": "Input placeholder",
+              "type": "text",
+              "default": "Search productsâ€¦"
+            },
+            {
+              "key": "general.text-2",
+              "label": "Button label - Search",
+              "type": "text",
+              "default": "Search"
+            }
+          ],
+          "toggleable": false
+        }
+      ],
+      "lists": [
+        {
+          "key": "images",
+          "label": "Story, purpose and store images",
+          "group": "images",
+          "type": "object",
+          "fields": [
+            {
+              "name": "story",
+              "type": "image",
+              "label": "Story"
+            },
+            {
+              "name": "purpose",
+              "type": "image",
+              "label": "Purpose"
+            },
+            {
+              "name": "store",
+              "type": "image",
+              "label": "Store"
+            }
+          ],
+          "default": {
+            "story": "/website-defaults/456894e0-our-story.png",
+            "purpose": "/website-defaults/b22453e8-our-purpose.png",
+            "store": "/website-defaults/91e11a6d-store.png"
+          }
+        },
+        {
+          "key": "ab-story-items-2",
+          "label": "Cards / links",
+          "group": "ab-story",
+          "type": "array",
+          "item": {
+            "type": "tuple",
+            "fields": [
+              {
+                "type": "text",
+                "label": "Icon style",
+                "readOnly": true,
+                "default": "people"
+              },
+              {
+                "type": "text",
+                "label": "Description"
+              },
+              {
+                "type": "text",
+                "label": "Supporting text"
+              }
+            ]
+          },
+          "default": [
+            [
+              "people",
+              "THOUSANDS",
+              "of happy customers"
+            ],
+            [
+              "shield",
+              "PREMIUM",
+              "& trusted products"
+            ],
+            [
+              "store",
+              "LOCAL STORE",
+              "in Columbus, Ohio"
+            ]
+          ]
+        },
+        {
+          "key": "ab-values-items-3",
+          "label": "Cards / links",
+          "group": "ab-values",
+          "type": "array",
+          "item": {
+            "type": "tuple",
+            "fields": [
+              {
+                "type": "text",
+                "label": "Icon style",
+                "readOnly": true,
+                "default": "gem"
+              },
+              {
+                "type": "text",
+                "label": "Description"
+              },
+              {
+                "type": "text",
+                "label": "Supporting text"
+              }
+            ]
+          },
+          "default": [
+            [
+              "gem",
+              "PREMIUM SELECTION",
+              "Carefully curated vapes, smoking essentials & more."
+            ],
+            [
+              "people",
+              "REAL PEOPLE",
+              "Friendly, knowledgeable staff who actually care."
+            ],
+            [
+              "store",
+              "ONLINE & IN-STORE",
+              "Shop from home or visit our Columbus location."
+            ],
+            [
+              "badge",
+              "COMMUNITY FIRST",
+              "A local shop built around good vibes and good people."
+            ]
+          ]
+        }
+      ]
+    },
+    "contact-us": {
+      "title": "Contact page",
+      "url": "/pages/contact",
+      "groups": [
+        {
+          "id": "ct-hero",
+          "title": "Contact banner",
+          "fields": [
+            {
+              "key": "ct-hero.url-1",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/"
+            },
+            {
+              "key": "ct-hero.text-2",
+              "label": "Link label - Home",
+              "type": "text",
+              "default": "Home"
+            },
+            {
+              "key": "ct-hero.text-3",
+              "label": "Caption - Contact",
+              "type": "text",
+              "default": "Contact"
+            },
+            {
+              "key": "ct-hero.text-4",
+              "label": "Main heading - CONTACT US",
+              "type": "text",
+              "default": "CONTACT US"
+            },
+            {
+              "key": "ct-hero.text-5",
+              "label": "Section heading - Weâ€™re here for you.",
+              "type": "text",
+              "default": "Weâ€™re here for you."
+            },
+            {
+              "key": "ct-hero.text-6",
+              "label": "Paragraph - Have a question, need help with an order, or jus",
+              "type": "text",
+              "default": "Have a question, need help with an order, or just want to say hello? Our team is always happy to help."
+            },
+            {
+              "key": "ct-hero.text-7",
+              "label": "Paragraph - Reach out anytime â€” we usually respond within 24",
+              "type": "text",
+              "default": "Reach out anytime â€” we usually respond within 24 hours."
+            },
+            {
+              "key": "ct-hero.background",
+              "label": "Banner image",
+              "type": "image",
+              "default": {
+                "url": "/website-defaults/contact-banner.png"
+              }
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "ct-message-panel",
+          "title": "Message Panel",
+          "fields": [
+            {
+              "key": "ct-message-panel.text-1",
+              "label": "Section heading - SEND US A MESSAGE",
+              "type": "text",
+              "default": "SEND US A MESSAGE"
+            },
+            {
+              "key": "ct-message-panel.text-2",
+              "label": "Paragraph - Fill out the form below and weâ€™ll get back to yo",
+              "type": "text",
+              "default": "Fill out the form below and weâ€™ll get back to you as soon as possible."
+            },
+            {
+              "key": "ct-message-panel.text-3",
+              "label": "Caption - Your name (required)",
+              "type": "text",
+              "default": "Your name (required)"
+            },
+            {
+              "key": "ct-message-panel.text-4",
+              "label": "Input placeholder",
+              "type": "text",
+              "default": "Your Name *"
+            },
+            {
+              "key": "ct-message-panel.text-5",
+              "label": "Caption - Your email (required)",
+              "type": "text",
+              "default": "Your email (required)"
+            },
+            {
+              "key": "ct-message-panel.text-6",
+              "label": "Input placeholder",
+              "type": "text",
+              "default": "Your Email *"
+            },
+            {
+              "key": "ct-message-panel.text-7",
+              "label": "Caption - Subject (required)",
+              "type": "text",
+              "default": "Subject (required)"
+            },
+            {
+              "key": "ct-message-panel.text-8",
+              "label": "Text - Subject *",
+              "type": "text",
+              "default": "Subject *"
+            },
+            {
+              "key": "ct-message-panel.text-9",
+              "label": "Caption - Your message (required)",
+              "type": "text",
+              "default": "Your message (required)"
+            },
+            {
+              "key": "ct-message-panel.text-10",
+              "label": "Input placeholder",
+              "type": "text",
+              "default": "Your Message *"
+            },
+            {
+              "key": "ct-message-panel.text-11",
+              "label": "Caption - I agree to be contacted by the store about this ",
+              "type": "text",
+              "default": "I agree to be contacted by the store about this message."
+            },
+            {
+              "key": "ct-message-panel.text-12",
+              "label": "Button label - SEND MESSAGE",
+              "type": "text",
+              "default": "SEND MESSAGE"
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "ct-store",
+          "title": "Store information",
+          "fields": [
+            {
+              "key": "ct-store.text-1",
+              "label": "Section heading - STORE INFORMATION",
+              "type": "text",
+              "default": "STORE INFORMATION"
+            },
+            {
+              "key": "ct-store.text-2",
+              "label": "Paragraph - Visit us in person or get in touch through the d",
+              "type": "text",
+              "default": "Visit us in person or get in touch through the details below."
+            },
+            {
+              "key": "ct-store.text-3",
+              "label": "Caption - Phone:",
+              "type": "text",
+              "default": "Phone: "
+            },
+            {
+              "key": "ct-store.text-4",
+              "label": "Caption - Email:",
+              "type": "text",
+              "default": "Email: "
+            },
+            {
+              "key": "ct-store.text-5",
+              "label": "Subheading - FOLLOW US",
+              "type": "text",
+              "default": "FOLLOW US"
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "ct-hours-card",
+          "title": "Opening hours",
+          "fields": [
+            {
+              "key": "ct-hours-card.text-1",
+              "label": "Subheading - STORE HOURS",
+              "type": "text",
+              "default": "STORE HOURS"
+            }
+          ],
+          "toggleable": true
+        }
+      ],
+      "lists": [
+        {
+          "key": "ct-hero-items-1",
+          "label": "Cards / links",
+          "group": "ct-hero",
+          "type": "array",
+          "item": {
+            "type": "tuple",
+            "fields": [
+              {
+                "type": "text",
+                "label": "Icon style",
+                "readOnly": true,
+                "default": "headset"
+              },
+              {
+                "type": "text",
+                "label": "Description"
+              },
+              {
+                "type": "text",
+                "label": "Supporting text"
+              }
+            ]
+          },
+          "default": [
+            [
+              "headset",
+              "Friendly Support",
+              "Real People"
+            ],
+            [
+              "shield",
+              "Safe & Secure",
+              "Account Support"
+            ],
+            [
+              "heart",
+              "Here to Help You",
+              "& Good Vibes"
+            ]
+          ]
+        },
+        {
+          "key": "ct-message-panel-items-2",
+          "label": "Message Panel Items 2",
+          "group": "ct-message-panel",
+          "type": "array",
+          "item": {
+            "type": "text",
+            "label": "Message Panel Items 2"
+          },
+          "default": [
+            "General Inquiry",
+            "Order Support",
+            "Product Question",
+            "Shipping & Returns",
+            "Visit Our Store",
+            "Other"
+          ]
+        },
+        {
+          "key": "ct-store-items-3",
+          "label": "Cards / links",
+          "group": "ct-store",
+          "type": "array",
+          "item": {
+            "type": "tuple",
+            "fields": [
+              {
+                "type": "text",
+                "label": "Heading"
+              },
+              {
+                "type": "text",
+                "label": "Description"
+              },
+              {
+                "type": "url",
+                "label": "Supporting text"
+              }
+            ]
+          },
+          "default": [
+            [
+              "instagram",
+              "Instagram",
+              "https://www.instagram.com/"
+            ],
+            [
+              "facebook",
+              "Facebook",
+              "https://www.facebook.com/"
+            ],
+            [
+              "music",
+              "TikTok",
+              "https://www.tiktok.com/"
+            ],
+            [
+              "youtube",
+              "YouTube",
+              "https://www.youtube.com/"
+            ]
+          ]
+        }
+      ]
+    },
+    "faqs": {
+      "title": "FAQ page",
+      "url": "/faq",
+      "groups": [
+        {
+          "id": "section-2",
+          "title": "FAQ hero & search",
+          "fields": [
+            {
+              "key": "section-2.url-1",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/"
+            },
+            {
+              "key": "section-2.text-2",
+              "label": "Link label - Home",
+              "type": "text",
+              "default": "Home"
+            },
+            {
+              "key": "section-2.text-3",
+              "label": "Caption - FAQs",
+              "type": "text",
+              "default": "FAQs"
+            },
+            {
+              "key": "section-2.text-4",
+              "label": "Paragraph - A LITTLE HELP, A LOT OF GOOD VIBES.",
+              "type": "text",
+              "default": "A LITTLE HELP, A LOT OF GOOD VIBES."
+            },
+            {
+              "key": "section-2.text-5",
+              "label": "Main heading - Questions?",
+              "type": "text",
+              "default": "Questions? "
+            },
+            {
+              "key": "section-2.text-6",
+              "label": "Caption - Weâ€™re here.",
+              "type": "text",
+              "default": "Weâ€™re here."
+            },
+            {
+              "key": "section-2.text-7",
+              "label": "Paragraph - Find answers about orders, delivery, returns, an",
+              "type": "text",
+              "default": "Find answers about orders, delivery, returns, and our products. A few simple answers to keep things easy."
+            },
+            {
+              "key": "section-2.text-8",
+              "label": "Caption - Search frequently asked questions",
+              "type": "text",
+              "default": "Search frequently asked questions"
+            },
+            {
+              "key": "section-2.text-9",
+              "label": "Input placeholder",
+              "type": "text",
+              "default": "Search a question or keywordâ€¦"
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "section-3",
+          "title": "Questions, answers & contact prompt",
+          "fields": [
+            {
+              "key": "section-3.text-1",
+              "label": "Subheading - No matching answers",
+              "type": "text",
+              "default": "No matching answers"
+            },
+            {
+              "key": "section-3.text-2",
+              "label": "Paragraph - Try a different keyword or explore all questions",
+              "type": "text",
+              "default": "Try a different keyword or explore all questions."
+            },
+            {
+              "key": "section-3.text-3",
+              "label": "Button label - Clear filters",
+              "type": "text",
+              "default": "Clear filters"
+            },
+            {
+              "key": "section-3.text-4",
+              "label": "Subheading - Still have a question?",
+              "type": "text",
+              "default": "Still have a question?"
+            },
+            {
+              "key": "section-3.text-5",
+              "label": "Paragraph - Our team is happy to help. Just say hello.",
+              "type": "text",
+              "default": "Our team is happy to help. Just say hello."
+            },
+            {
+              "key": "section-3.url-6",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/contact"
+            },
+            {
+              "key": "section-3.text-7",
+              "label": "Link label - Contact us",
+              "type": "text",
+              "default": "Contact us"
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "aside",
+          "title": "Question category labels",
+          "fields": [
+            {
+              "key": "aside.text-1",
+              "label": "Section heading - BROWSE BY TOPIC",
+              "type": "text",
+              "default": "BROWSE BY TOPIC"
+            }
+          ],
+          "toggleable": true
+        }
+      ],
+      "lists": [
+        {
+          "key": "questions",
+          "label": "Questions",
+          "group": "section-3",
+          "type": "array",
+          "item": {
+            "type": "object",
+            "label": "Entry",
+            "fields": [
+              {
+                "name": "id",
+                "type": "text",
+                "label": "Id",
+                "readOnly": true
+              },
+              {
+                "name": "category",
+                "type": "text",
+                "label": "Category"
+              },
+              {
+                "name": "question",
+                "type": "text",
+                "label": "Question"
+              },
+              {
+                "name": "answer",
+                "type": "textarea",
+                "label": "Answer"
+              }
+            ]
+          },
+          "default": [
+            {
+              "id": "order",
+              "category": "Orders",
+              "question": "How do I place an order?",
+              "answer": "Explore our collections and choose a product to see its details. Online checkout is being connected, so please contact our team if you need help placing an order in the meantime."
+            },
+            {
+              "id": "track",
+              "category": "Orders",
+              "question": "Where can I find my order updates?",
+              "answer": "Keep your order number and confirmation email handy when contacting us. Our team can help with order questions; account tracking will be available when our online ordering system is connected."
+            },
+            {
+              "id": "change",
+              "category": "Orders",
+              "question": "Can I change or cancel an order?",
+              "answer": "Contact us with your order number and the change you need. Weâ€™ll check the orderâ€™s status and explain which options are available before making any changes."
+            },
+            {
+              "id": "delivery",
+              "category": "Delivery",
+              "question": "How long does delivery take?",
+              "answer": "Delivery timing depends on your address, the selected service, and product availability. Please contact us for the current estimate. Confirmed shipping options and delivery estimates will appear at checkout when online ordering is available."
+            },
+            {
+              "id": "pickup",
+              "category": "Delivery",
+              "question": "Can I pick up my order in store?",
+              "answer": "Contact our store to check whether your items are available for collection. Please wait for confirmation from the team before making the trip."
+            },
+            {
+              "id": "return",
+              "category": "Returns",
+              "question": "How do I ask about a return?",
+              "answer": "Send our team your order number, the item name, and a short explanation of the issue. Weâ€™ll explain the applicable return conditions and next steps. Keep the item and its packaging until you hear from us."
+            },
+            {
+              "id": "damaged",
+              "category": "Returns",
+              "question": "What if an item arrives damaged or incorrect?",
+              "answer": "Contact us with your order number and photos of the item and packaging. Keep everything you received so the team can review the issue and help with the next steps."
+            },
+            {
+              "id": "choose",
+              "category": "Products",
+              "question": "Can you help me choose a product?",
+              "answer": "Of course. Tell us what youâ€™re looking for and any questions you have about the available products. Our team can explain product details and help you explore the selection."
+            },
+            {
+              "id": "stock",
+              "category": "Products",
+              "question": "How can I check if a product is available?",
+              "answer": "Contact our team with the product name and preferred variant for current availability. The catalogâ€™s live stock information will be connected to our inventory system later."
+            },
+            {
+              "id": "care",
+              "category": "Products",
+              "question": "Where can I find device instructions?",
+              "answer": "Start with the manufacturerâ€™s instructions included with your device. If you need help finding product documentation or understanding a productâ€™s features, contact us with the model name."
+            }
+          ]
+        }
+      ]
+    },
+    "blogs": {
+      "title": "Blog page",
+      "url": "/blogs",
+      "groups": [
+        {
+          "id": "bl-hero",
+          "title": "Blog banner",
+          "fields": [
+            {
+              "key": "bl-hero.text-1",
+              "label": "Main heading - LAYLAâ€™S BLOGS",
+              "type": "text",
+              "default": "LAYLAâ€™S BLOGS"
+            },
+            {
+              "key": "bl-hero.text-2",
+              "label": "Section heading - Stories. Guides. Tips. A Community That Shares t",
+              "type": "text",
+              "default": "Stories. Guides. Tips. A Community That Shares the Vibe."
+            },
+            {
+              "key": "bl-hero.text-3",
+              "label": "Paragraph - Explore expert tips, product guides, lifestyle s",
+              "type": "text",
+              "default": "Explore expert tips, product guides, lifestyle stories and everything"
+            },
+            {
+              "key": "bl-hero.text-4",
+              "label": "Paragraph - about the smoke culture â€” written for our commun",
+              "type": "text",
+              "default": " about the smoke culture â€” written for our community, by our team."
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "bl-featured",
+          "title": "Featured article",
+          "fields": [
+            {
+              "key": "bl-featured.text-1",
+              "label": "Caption - min read",
+              "type": "text",
+              "default": " min read"
+            },
+            {
+              "key": "bl-featured.text-2",
+              "label": "Button label - Read Article",
+              "type": "text",
+              "default": "Read Article"
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "bl-articles",
+          "title": "Articles",
+          "fields": [
+            {
+              "key": "bl-articles.text-1",
+              "label": "Input placeholder",
+              "type": "text",
+              "default": "Search articlesâ€¦"
+            },
+            {
+              "key": "bl-articles.text-2",
+              "label": "Caption - min read",
+              "type": "text",
+              "default": " min read"
+            },
+            {
+              "key": "bl-articles.text-3",
+              "label": "Button label - Read Article",
+              "type": "text",
+              "default": "Read Article"
+            },
+            {
+              "key": "bl-articles.text-4",
+              "label": "Section heading - No articles found",
+              "type": "text",
+              "default": "No articles found"
+            },
+            {
+              "key": "bl-articles.text-5",
+              "label": "Paragraph - Try another search or explore all categories.",
+              "type": "text",
+              "default": "Try another search or explore all categories."
+            },
+            {
+              "key": "bl-articles.text-6",
+              "label": "Button label - Clear filters",
+              "type": "text",
+              "default": "Clear filters"
+            },
+            {
+              "key": "bl-articles.text-7",
+              "label": "Caption - articles found. Page",
+              "type": "text",
+              "default": " articles found. Page "
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "bl-newsletter",
+          "title": "Newsletter",
+          "fields": [
+            {
+              "key": "bl-newsletter.text-1",
+              "label": "Section heading - STAY IN THE LOOP",
+              "type": "text",
+              "default": "STAY IN THE LOOP"
+            },
+            {
+              "key": "bl-newsletter.text-2",
+              "label": "Paragraph - Get the latest blog posts, product drops, and ex",
+              "type": "text",
+              "default": "Get the latest blog posts, product drops, and exclusive offers."
+            },
+            {
+              "key": "bl-newsletter.text-3",
+              "label": "Input placeholder",
+              "type": "text",
+              "default": "Enter your email"
+            },
+            {
+              "key": "bl-newsletter.text-4",
+              "label": "Button label - SUBSCRIBE NOW",
+              "type": "text",
+              "default": "SUBSCRIBE NOW"
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "general",
+          "title": "General",
+          "fields": [
+            {
+              "key": "general.text-1",
+              "label": "Paragraph - min read",
+              "type": "text",
+              "default": " min read"
+            },
+            {
+              "key": "general.text-3",
+              "label": "Caption - Article image",
+              "type": "text",
+              "default": "Article image"
+            },
+            {
+              "key": "general.text-4",
+              "label": "Caption - â˜… FEATURED ARTICLE",
+              "type": "text",
+              "default": "â˜… FEATURED ARTICLE"
+            }
+          ],
+          "toggleable": false
+        }
+      ],
+      "lists": [],
+      "note": "Page headings and newsletter copy are edited here. Published articles are managed in the Blogs tab."
+    },
+    "product-page": {
+      "title": "Product page layout",
+      "url": "/product",
+      "groups": [
+        {
+          "id": "general",
+          "title": "General",
+          "fields": [
+            {
+              "key": "general.text-1",
+              "label": "Text - Loading product?",
+              "type": "text",
+              "default": "Loading product?"
+            },
+            {
+              "key": "general.text-2",
+              "label": "Button label - Retry",
+              "type": "text",
+              "default": "Retry"
+            },
+            {
+              "key": "general.text-3",
+              "label": "Main heading - Product not found",
+              "type": "text",
+              "default": "Product not found"
+            },
+            {
+              "key": "general.url-4",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/collections"
+            },
+            {
+              "key": "general.text-5",
+              "label": "Link label - Browse products",
+              "type": "text",
+              "default": "Browse products"
+            },
+            {
+              "key": "general.url-6",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/"
+            },
+            {
+              "key": "general.text-7",
+              "label": "Link label - Home",
+              "type": "text",
+              "default": "Home"
+            },
+            {
+              "key": "general.url-8",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/collections"
+            },
+            {
+              "key": "general.text-9",
+              "label": "Link label - Products",
+              "type": "text",
+              "default": "Products"
+            },
+            {
+              "key": "general.text-10",
+              "label": "Caption - Al Fakher Crown Bar 8000",
+              "type": "text",
+              "default": "Al Fakher Crown Bar 8000"
+            },
+            {
+              "key": "general.text-11",
+              "label": "Paragraph - Product video will be available when media is co",
+              "type": "text",
+              "default": "Product video will be available when media is connected."
+            },
+            {
+              "key": "general.text-12",
+              "label": "Field label - Rating",
+              "type": "text",
+              "default": "Rating"
+            },
+            {
+              "key": "general.text-13",
+              "label": "Text - stars",
+              "type": "text",
+              "default": " stars"
+            },
+            {
+              "key": "general.text-14",
+              "label": "Field label - Your name",
+              "type": "text",
+              "default": "Your name"
+            },
+            {
+              "key": "general.text-15",
+              "label": "Field label - Your review",
+              "type": "text",
+              "default": "Your review"
+            },
+            {
+              "key": "general.text-16",
+              "label": "Button label - Submit review",
+              "type": "text",
+              "default": "Submit review"
+            },
+            {
+              "key": "general.text-17",
+              "label": "Small print - Review submission will be connected to the API l",
+              "type": "text",
+              "default": "Review submission will be connected to the API later."
+            }
+          ],
+          "toggleable": false
+        },
+        {
+          "id": "pd-product-layout",
+          "title": "Product Layout",
+          "fields": [
+            {
+              "key": "pd-product-layout.text-1",
+              "label": "Caption - Real Product Images",
+              "type": "text",
+              "default": "Real Product Images"
+            },
+            {
+              "key": "pd-product-layout.text-2",
+              "label": "Button label - Zoom View",
+              "type": "text",
+              "default": "Zoom View"
+            },
+            {
+              "key": "pd-product-layout.text-3",
+              "label": "Button label - Watch Video",
+              "type": "text",
+              "default": "Watch Video"
+            },
+            {
+              "key": "pd-product-layout.text-4",
+              "label": "Caption - Best Seller",
+              "type": "text",
+              "default": "Best Seller"
+            },
+            {
+              "key": "pd-product-layout.text-5",
+              "label": "Button label - (0 reviews)",
+              "type": "text",
+              "default": "(0 reviews)"
+            },
+            {
+              "key": "pd-product-layout.text-6",
+              "label": "Text - HOW WOULD YOU LIKE TO GET IT?",
+              "type": "text",
+              "default": "HOW WOULD YOU LIKE TO GET IT?"
+            },
+            {
+              "key": "pd-product-layout.text-7",
+              "label": "Field label - Check pickup availability by ZIP code",
+              "type": "text",
+              "default": "Check pickup availability by ZIP code"
+            },
+            {
+              "key": "pd-product-layout.text-8",
+              "label": "Input placeholder",
+              "type": "text",
+              "default": "Enter US ZIP code"
+            },
+            {
+              "key": "pd-product-layout.text-9",
+              "label": "Field label - Quantity",
+              "type": "text",
+              "default": "Quantity"
+            },
+            {
+              "key": "pd-product-layout.text-10",
+              "label": "Button label - ADD TO CART",
+              "type": "text",
+              "default": "ADD TO CART"
+            },
+            {
+              "key": "pd-product-layout.text-11",
+              "label": "Button label - BUY IT NOW",
+              "type": "text",
+              "default": "BUY IT NOW"
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "pd-details-section",
+          "title": "Details Section",
+          "fields": [],
+          "toggleable": true
+        },
+        {
+          "id": "pd-related",
+          "title": "Related products",
+          "fields": [
+            {
+              "key": "pd-related.text-1",
+              "label": "Section heading - YOU MAY ALSO LIKE",
+              "type": "text",
+              "default": "YOU MAY ALSO LIKE"
+            },
+            {
+              "key": "pd-related.url-2",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/collections"
+            },
+            {
+              "key": "pd-related.text-3",
+              "label": "Link label - View All",
+              "type": "text",
+              "default": "View All"
+            },
+            {
+              "key": "pd-related.text-4",
+              "label": "Button label - Add to Cart",
+              "type": "text",
+              "default": "Add to Cart"
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "pd-reviews",
+          "title": "Reviews",
+          "fields": [
+            {
+              "key": "pd-reviews.text-1",
+              "label": "Section heading - CUSTOMER REVIEWS",
+              "type": "text",
+              "default": "CUSTOMER REVIEWS"
+            },
+            {
+              "key": "pd-reviews.text-2",
+              "label": "Paragraph - Be the first to write a review",
+              "type": "text",
+              "default": "Be the first to write a review"
+            },
+            {
+              "key": "pd-reviews.text-3",
+              "label": "Button label - Write a review",
+              "type": "text",
+              "default": "Write a review"
+            }
+          ],
+          "toggleable": true
+        }
+      ],
+      "lists": [
+        {
+          "key": "pd-product-layout-items-1",
+          "label": "Cards / links",
+          "group": "pd-product-layout",
+          "type": "array",
+          "item": {
+            "type": "tuple",
+            "fields": [
+              {
+                "type": "text",
+                "label": "Delivery option ID",
+                "readOnly": true,
+                "default": "home"
+              },
+              {
+                "type": "text",
+                "label": "Icon style",
+                "readOnly": true,
+                "default": "truck"
+              },
+              {
+                "type": "text",
+                "label": "Supporting text"
+              },
+              {
+                "type": "text",
+                "label": "Supporting text"
+              },
+              {
+                "type": "text",
+                "label": "Supporting text"
+              }
+            ]
+          },
+          "default": [
+            [
+              "home",
+              "truck",
+              "Home Delivery",
+              "Delivery options at checkout",
+              "Shipping estimated at checkout"
+            ],
+            [
+              "pickup",
+              "store",
+              "Pickup from Store",
+              "Currently unavailable",
+              "Choose home delivery"
+            ]
+          ],
+          "fixed": true
+        },
+        {
+          "key": "pd-product-layout-items-2",
+          "label": "Cards / links",
+          "group": "pd-product-layout",
+          "type": "array",
+          "item": {
+            "type": "tuple",
+            "fields": [
+              {
+                "type": "text",
+                "label": "Icon style",
+                "readOnly": true,
+                "default": "shield"
+              },
+              {
+                "type": "text",
+                "label": "Description"
+              },
+              {
+                "type": "text",
+                "label": "Supporting text"
+              }
+            ]
+          },
+          "default": [
+            [
+              "shield",
+              "Secure Checkout",
+              "100% Safe & Secure"
+            ],
+            [
+              "box",
+              "Easy Returns",
+              "Hassle Free"
+            ],
+            [
+              "headset",
+              "Dedicated Support",
+              "Weâ€™re here to help"
+            ]
+          ]
+        }
+      ],
+      "note": "Product names, descriptions, images, image text and flags are managed in Products. This editor controls shared product-page labels."
+    },
+    "utility": {
+      "title": "Header, footer & store details",
+      "url": "/",
+      "groups": [
+        {
+          "id": "header",
+          "title": "Header navigation",
+          "fields": [
+            {
+              "key": "header.text-1",
+              "label": "Caption - Discover your next favorite at Layla's Smoke Sho",
+              "type": "text",
+              "default": "Discover your next favorite at Layla's Smoke Shop"
+            },
+            {
+              "key": "header.url-2",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/pages/contact"
+            },
+            {
+              "key": "header.text-3",
+              "label": "Link label - Need help?",
+              "type": "text",
+              "default": "Need help?"
+            },
+            {
+              "key": "header.url-4",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/"
+            },
+            {
+              "key": "header.image-5",
+              "label": "Image",
+              "type": "image",
+              "default": {
+                "url": "/logo.avif"
+              }
+            },
+            {
+              "key": "header.text-6",
+              "label": "Image description",
+              "type": "text",
+              "default": "Layla's Smoke Shop"
+            },
+            {
+              "key": "header.text-7",
+              "label": "Button label - Categories",
+              "type": "text",
+              "default": "Categories "
+            },
+            {
+              "key": "header.text-8",
+              "label": "Paragraph - Find your essentials",
+              "type": "text",
+              "default": "Find your essentials"
+            },
+            {
+              "key": "header.text-9",
+              "label": "Input placeholder",
+              "type": "text",
+              "default": "Find a category..."
+            },
+            {
+              "key": "header.text-10",
+              "label": "Caption - →",
+              "type": "text",
+              "default": "→"
+            },
+            {
+              "key": "header.text-11",
+              "label": "Paragraph - No matching categories. Try another search.",
+              "type": "text",
+              "default": "No matching categories. Try another search."
+            },
+            {
+              "key": "header.url-12",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/collections/all"
+            },
+            {
+              "key": "header.text-13",
+              "label": "Link label - Explore all products →",
+              "type": "text",
+              "default": "Explore all products →"
+            },
+            {
+              "key": "header.url-14",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/collections/all"
+            },
+            {
+              "key": "header.text-15",
+              "label": "Button label - Retry",
+              "type": "text",
+              "default": "Retry"
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "footer",
+          "title": "Footer links",
+          "fields": [
+            {
+              "key": "footer.url-1",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/"
+            },
+            {
+              "key": "footer.text-3",
+              "label": "Image description",
+              "type": "text",
+              "default": "Layla's Smoke Shop"
+            },
+            {
+              "key": "footer.text-4",
+              "label": "Paragraph - Explore our collection of vapes, rolling essenti",
+              "type": "text",
+              "default": "Explore our collection of vapes, rolling essentials, tobacco, and accessories."
+            },
+            {
+              "key": "footer.text-5",
+              "label": "Caption - ©",
+              "type": "text",
+              "default": "© "
+            },
+            {
+              "key": "footer.text-6",
+              "label": "Caption - Layla's Smoke Shop. All rights reserved.",
+              "type": "text",
+              "default": " Layla's Smoke Shop. All rights reserved."
+            },
+            {
+              "key": "footer.url-7",
+              "label": "Button / link destination",
+              "type": "url",
+              "default": "/pages/contact"
+            },
+            {
+              "key": "footer.text-8",
+              "label": "Link label - Need help? Contact our team",
+              "type": "text",
+              "default": "Need help? Contact our team"
+            },
+            {
+              "key": "footer.newsletter-title",
+              "label": "Newsletter heading",
+              "type": "text",
+              "default": "News & offers"
+            },
+            {
+              "key": "footer.newsletter-placeholder",
+              "label": "Newsletter email placeholder",
+              "type": "text",
+              "default": "Your email address"
+            },
+            {
+              "key": "footer.newsletter-button",
+              "label": "Newsletter button label",
+              "type": "text",
+              "default": "Subscribe"
+            }
+          ],
+          "toggleable": true
+        },
+        {
+          "id": "store-details",
+          "title": "Store name, contact details & opening hours",
+          "fields": [],
+          "toggleable": false
+        }
+      ],
+      "lists": [
+        {
+          "key": "links",
+          "label": "Links",
+          "group": "header",
+          "type": "array",
+          "item": {
+            "type": "tuple",
+            "fields": [
+              {
+                "type": "text",
+                "label": "Link label"
+              },
+              {
+                "type": "url",
+                "label": "Destination"
+              }
+            ]
+          },
+          "default": [
+            [
+              "Home",
+              "/"
+            ],
+            [
+              "Shop All",
+              "/collections/all"
+            ],
+            [
+              "Categories",
+              "/collections"
+            ],
+            [
+              "Blogs",
+              "/blogs/laylas-blogs"
+            ],
+            [
+              "About",
+              "/pages/about-us"
+            ],
+            [
+              "Contact",
+              "/pages/contact"
+            ]
+          ]
+        },
+        {
+          "key": "categories",
+          "label": "Categories",
+          "group": "header",
+          "type": "array",
+          "item": {
+            "type": "tuple",
+            "fields": [
+              {
+                "type": "text",
+                "label": "Category name"
+              },
+              {
+                "type": "array",
+                "label": "Image / subcategories",
+                "item": {
+                  "type": "text",
+                  "label": "Image / subcategories"
+                }
+              }
+            ]
+          },
+          "default": [
+            [
+              "Vapes",
+              [
+                "Disposable Vapes",
+                "510 Batteries",
+                "Puffco",
+                "Electric Nectar Collector / Dab Pen / Dab Rig"
+              ]
+            ],
+            [
+              "Rolling Essentials",
+              [
+                "Wraps",
+                "RAW",
+                "Rolling Machines",
+                "Rolling Tray"
+              ]
+            ],
+            [
+              "Tobacco",
+              [
+                "Cigarettes",
+                "Pipe Tobacco",
+                "Cigarette Tubes"
+              ]
+            ],
+            [
+              "Accessories",
+              [
+                "Grinder",
+                "Candles",
+                "Torch",
+                "Scale"
+              ]
+            ],
+            [
+              "Others",
+              [
+                "Detox",
+                "Glass & Handpipe",
+                "Hookah & Accessories",
+                "Cigars",
+                "Butane & Nicotine Pouches"
+              ]
+            ]
+          ]
+        },
+        {
+          "key": "footer-items-3",
+          "label": "Cards / links",
+          "group": "footer",
+          "type": "array",
+          "item": {
+            "type": "tuple",
+            "fields": [
+              {
+                "type": "text",
+                "label": "Heading"
+              },
+              {
+                "type": "array",
+                "label": "Description",
+                "item": {
+                  "type": "tuple",
+                  "fields": [
+                    {
+                      "type": "text",
+                      "label": "Label"
+                    },
+                    {
+                      "type": "url",
+                      "label": "Destination"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "default": [
+            [
+              "Shop",
+              [
+                [
+                  "Shop All",
+                  "/collections/all"
+                ],
+                [
+                  "Vapes",
+                  "/collections/all?category=Vapes"
+                ],
+                [
+                  "Rolling Essentials",
+                  "/collections/all?category=Rolling"
+                ],
+                [
+                  "Tobacco",
+                  "/collections/all?category=Tobacco"
+                ],
+                [
+                  "Accessories",
+                  "/collections/all?category=Accessories"
+                ]
+              ]
+            ],
+            [
+              "Explore",
+              [
+                [
+                  "About Us",
+                  "/pages/about-us"
+                ],
+                [
+                  "Blogs",
+                  "/blogs/laylas-blogs"
+                ],
+                [
+                  "FAQs",
+                  "/faq"
+                ],
+                [
+                  "Contact Us",
+                  "/pages/contact"
+                ]
+              ]
+            ],
+            [
+              "Your Account",
+              [
+                [
+                  "My Account",
+                  "/account"
+                ],
+                [
+                  "Your Orders",
+                  "/account"
+                ],
+                [
+                  "Cart",
+                  "/cart"
+                ],
+                [
+                  "Wishlist",
+                  "/wishlist"
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "key": "storeDetails",
+          "label": "Shared store information",
+          "group": "store-details",
+          "type": "object",
+          "fields": [
+            {
+              "name": "name",
+              "label": "Name",
+              "type": "text"
+            },
+            {
+              "name": "address",
+              "label": "Address",
+              "type": "text"
+            },
+            {
+              "name": "phone",
+              "label": "Phone",
+              "type": "text"
+            },
+            {
+              "name": "email",
+              "label": "Email",
+              "type": "text"
+            },
+            {
+              "name": "hours",
+              "label": "Hours",
+              "type": "text"
+            }
+          ],
+          "default": {
+            "name": "Layla's Smoke Shop",
+            "address": "2498 Summit St, Columbus, OH 43202, USA",
+            "phone": "",
+            "email": "",
+            "hours": "Every day: 9 AM - 12 AM"
+          }
+        }
+      ]
+    }
+  }
+}

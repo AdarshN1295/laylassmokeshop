@@ -1,0 +1,870 @@
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Caveat:wght@400;500;600;700&display=swap");
+
+/* Use Tailwind utilities without resetting the existing browser defaults. */
+@layer theme, base, components, utilities;
+@layer utilities.r0, utilities.r1, utilities.r8i, utilities.r2, utilities.r3, utilities.rd, utilities.re, utilities.rh, utilities.ri, utilities.rn, utilities.rp, utilities.rs, utilities.ru, utilities.rv, utilities.rw, utilities.rx, utilities.ry, utilities.r13, utilities.r14, utilities.r19, utilities.r1f, utilities.r1g, utilities.r1h, utilities.r1i, utilities.r1o, utilities.r1q, utilities.r1r, utilities.r1s, utilities.r1v, utilities.r1w, utilities.r1x, utilities.r1y, utilities.r21, utilities.r23, utilities.r2p, utilities.r2q, utilities.r2r, utilities.r2u, utilities.r33, utilities.r34, utilities.r37, utilities.r3a, utilities.r3c, utilities.r3e, utilities.r3f, utilities.r3i, utilities.r3m, utilities.r3n, utilities.r3o, utilities.r3t, utilities.r3v, utilities.r3w, utilities.r3y, utilities.r3z, utilities.r40, utilities.r44, utilities.r47, utilities.r48, utilities.r49, utilities.r4b, utilities.r4c, utilities.r4e, utilities.r4g, utilities.r4j, utilities.r4k, utilities.r4l, utilities.r4n, utilities.r4q, utilities.r4r, utilities.r4s, utilities.r4y, utilities.r53, utilities.r54, utilities.r56, utilities.r58, utilities.r59, utilities.r5b, utilities.r5c, utilities.r5d, utilities.r5f, utilities.r5g, utilities.r5k, utilities.r5l, utilities.r5n, utilities.r5o, utilities.r5p, utilities.r5q, utilities.r5x, utilities.r5y, utilities.r5z, utilities.r60, utilities.r61, utilities.r62, utilities.r63, utilities.r64, utilities.r65, utilities.r67, utilities.r68, utilities.r69, utilities.r6a, utilities.r6b, utilities.r6c, utilities.r6e, utilities.r6f, utilities.r6i, utilities.r6j, utilities.r6l, utilities.r6n, utilities.r6p, utilities.r6u, utilities.r6v, utilities.r6w, utilities.r6x, utilities.r6y, utilities.r71, utilities.r72, utilities.r73, utilities.r74, utilities.r7a, utilities.r7d, utilities.r7e, utilities.r7l, utilities.r7o, utilities.r7p, utilities.r7q, utilities.r7r, utilities.r7s, utilities.r7w, utilities.r7x, utilities.r7z, utilities.r80, utilities.r82, utilities.r83, utilities.r84, utilities.r88, utilities.r89, utilities.r8a, utilities.r8c, utilities.r8j, utilities.r8k, utilities.r8l, utilities.r91, utilities.r92, utilities.r96, utilities.r97, utilities.r9e, utilities.r9h, utilities.r9k, utilities.r9m, utilities.r9n, utilities.r9o, utilities.r9t, utilities.r9y, utilities.r9z, utilities.ra0, utilities.ra1, utilities.ra4, utilities.ra5, utilities.rab, utilities.rag, utilities.rah, utilities.rai, utilities.ral, utilities.rap, utilities.raq, utilities.rav, utilities.ray, utilities.rb1, utilities.rb2, utilities.rb5, utilities.rb6, utilities.rb7, utilities.rb9, utilities.rbb, utilities.rbe, utilities.rbg, utilities.rbk, utilities.rbm, utilities.rbp, utilities.rbs, utilities.rbv, utilities.rby, utilities.rc4, utilities.rca, utilities.rce, utilities.rcf, utilities.rcr, utilities.rcs, utilities.rct, utilities.rcx, utilities.rd2, utilities.rd3, utilities.rd4, utilities.rd6, utilities.rd7, utilities.rd8, utilities.rd9, utilities.rdb, utilities.rdc, utilities.rdd, utilities.rdf, utilities.rdh, utilities.rdi, utilities.rdj, utilities.rdl, utilities.rdm, utilities.rdn, utilities.rdo, utilities.rdq, utilities.rdr, utilities.rdu, utilities.rdw, utilities.rdy, utilities.re0, utilities.re2, utilities.re8, utilities.reb, utilities.rec, utilities.ref, utilities.reg, utilities.rei, utilities.rej, utilities.rek, utilities.ren, utilities.rep, utilities.rer, utilities.reu, utilities.rev, utilities.rex, utilities.rey, utilities.rf0, utilities.rf2, utilities.rf6, utilities.rf9, utilities.rfe, utilities.rff, utilities.rfg, utilities.rfi, utilities.rfl, utilities.rfm, utilities.rfo, utilities.rfq, utilities.rfw, utilities.rfy, utilities.rg3, utilities.rg4, utilities.rg5, utilities.rgg, utilities.rgh, utilities.rgm, utilities.rgn, utilities.rgv, utilities.rgz, utilities.rh1, utilities.rh3, utilities.rh4, utilities.rh5, utilities.rha, utilities.rhb, utilities.rhd, utilities.rhj, utilities.rhm, utilities.rho, utilities.rhp, utilities.rhr, utilities.rhu, utilities.rhv, utilities.ri0, utilities.ri8, utilities.rib, utilities.rig, utilities.rih, utilities.rii, utilities.rik, utilities.rin, utilities.riq, utilities.rir, utilities.rit, utilities.rix, utilities.riz, utilities.rj0, utilities.rj2, utilities.rj3, utilities.rj5, utilities.rj8, utilities.rj9, utilities.rji, utilities.rjl, utilities.rjm, utilities.rju, utilities.rjx, utilities.rk0, utilities.rk1, utilities.rk3, utilities.rk5, utilities.rk7, utilities.rka, utilities.rkb, utilities.rke, utilities.rki, utilities.rkk, utilities.rkm, utilities.rkn, utilities.rkp, utilities.rkq, utilities.rks, utilities.rkw, utilities.rkx, utilities.rl0, utilities.rl3, utilities.rl4, utilities.rl7, utilities.rl9, utilities.rlg, utilities.rli, utilities.rlj, utilities.rlk, utilities.rll, utilities.rlo, utilities.rlp, utilities.rlq, utilities.rlr, utilities.rlw, utilities.rm0, utilities.rm4, utilities.rm8, utilities.rmc, utilities.rme, utilities.rmh, utilities.rmi, utilities.rmn, utilities.rmr, utilities.rmt, utilities.rmu, utilities.rmv, utilities.rmz, utilities.rn1, utilities.rn2, utilities.rn5, utilities.rn6, utilities.rn9, utilities.rnb, utilities.rne, utilities.rno, utilities.rnp, utilities.rnq, utilities.rns, utilities.rnu, utilities.rnx, utilities.ro0, utilities.ro1, utilities.ro4, utilities.roa, utilities.roc, utilities.roh, utilities.roj, utilities.ron, utilities.roo, utilities.rop, utilities.rp2, utilities.rp3, utilities.rp6, utilities.rp7, utilities.rpe, utilities.rpg, utilities.rpi, utilities.rpj, utilities.rpk, utilities.rpn, utilities.rpq, utilities.rpr, utilities.rps, utilities.rpt, utilities.rpx, utilities.rq3, utilities.rq4, utilities.rq5, utilities.rq6, utilities.rq7, utilities.rq8, utilities.rqj, utilities.rqm, utilities.rqq, utilities.rqu, utilities.rqx, utilities.rqy, utilities.rr7, utilities.rrf, utilities.rrl, utilities.rrm, utilities.rrn, utilities.rrp, utilities.rrs, utilities.rrt, utilities.rru, utilities.rrw, utilities.rs0, utilities.rs5, utilities.rs6, utilities.rs7, utilities.rs8, utilities.rs9, utilities.rsd, utilities.rse, utilities.rsh, utilities.rsi, utilities.rsk, utilities.rso, utilities.rss, utilities.rst, utilities.rsu, utilities.rsv, utilities.rsw, utilities.rsx, utilities.rt2, utilities.rt3, utilities.rt8, utilities.rtd, utilities.rtg, utilities.rtj, utilities.rtk, utilities.rtm, utilities.rtq, utilities.rts, utilities.rtt, utilities.rtu, utilities.rty, utilities.rtz, utilities.ru0, utilities.ru1, utilities.ru2, utilities.ru3, utilities.ru8, utilities.rua, utilities.ruc, utilities.rue, utilities.ruf, utilities.rum, utilities.rur, utilities.rus, utilities.rut, utilities.ruu, utilities.ruv, utilities.ruw, utilities.rux, utilities.rv0, utilities.rv5, utilities.rv6, utilities.rv7, utilities.rv8, utilities.rv9, utilities.rvd, utilities.rve, utilities.rvk, utilities.rvm, utilities.rvn, utilities.rvo, utilities.rvz, utilities.rw0, utilities.rw4, utilities.rw5, utilities.rwi, utilities.rwm, utilities.rwo, utilities.rwt, utilities.rwu, utilities.rwv, utilities.rww, utilities.rwx, utilities.rwy, utilities.rwz, utilities.rx0, utilities.rx5, utilities.rx6, utilities.rx7, utilities.rx8, utilities.rx9, utilities.rxa, utilities.rxf, utilities.rxi, utilities.rxj, utilities.rxk, utilities.rxo, utilities.rxt, utilities.rxu, utilities.rxw, utilities.ry0, utilities.ry5, utilities.ryd, utilities.ryl, utilities.rym, utilities.ryx, utilities.ryz, utilities.rz0, utilities.rz3, utilities.rz8, utilities.rzb, utilities.rzd, utilities.rzf, utilities.rzg, utilities.rzh, utilities.rzk, utilities.rzo, utilities.rzq, utilities.rzs, utilities.rzu, utilities.rzw, utilities.r100, utilities.r102, utilities.r103, utilities.r105, utilities.r106, utilities.r107, utilities.r10f, utilities.r10k, utilities.r10q, utilities.r10s, utilities.r10t, utilities.r10x, utilities.r10y, utilities.r113, utilities.r114, utilities.r116, utilities.r117, utilities.r11c, utilities.r11d, utilities.r11g, utilities.r11p, utilities.r11q, utilities.r11r, utilities.r11u, utilities.r122, utilities.r124, utilities.r128, utilities.r129, utilities.r12b, utilities.r12f, utilities.r12g, utilities.r12i, utilities.r12j, utilities.r12k, utilities.r12p, utilities.r12q, utilities.r12u, utilities.r12v, utilities.r12w, utilities.r12x, utilities.r12z, utilities.r130, utilities.r131, utilities.r136, utilities.r137, utilities.r138, utilities.r13d, utilities.r13e, utilities.r13j, utilities.r13m, utilities.r13q, utilities.r13r, utilities.r13u, utilities.r13w, utilities.r13x, utilities.r13y, utilities.r14b, utilities.r14c, utilities.r14g, utilities.r14h, utilities.r14m, utilities.r14q, utilities.r14s, utilities.r14t, utilities.r14u, utilities.r14v, utilities.r153, utilities.r155, utilities.r158, utilities.r15a, utilities.r15b, utilities.r15c, utilities.r15e, utilities.r15f, utilities.r15g, utilities.r15m, utilities.r15s, utilities.r15t, utilities.r15u, utilities.r15x, utilities.r161, utilities.r162, utilities.r165, utilities.r166, utilities.r168, utilities.r16c, utilities.r16e, utilities.r16p, utilities.r16t, utilities.r16u, utilities.r170, utilities.r171, utilities.r173, utilities.r176, utilities.r177, utilities.r17d, utilities.r17e, utilities.r17h, utilities.r17i, utilities.r17o, utilities.r17p, utilities.r17q, utilities.r17v, utilities.r17z, utilities.r180, utilities.r185, utilities.r187, utilities.r189, utilities.r18a, utilities.r18b, utilities.r18c, utilities.r18f, utilities.r18i, utilities.r18k, utilities.r18p, utilities.r18q, utilities.r18u, utilities.r18y, utilities.r190, utilities.r192, utilities.r19b, utilities.r19c, utilities.r19d, utilities.r19j, utilities.r19n, utilities.r19o, utilities.r19q, utilities.r19s, utilities.r19u, utilities.r19v, utilities.r19w, utilities.r19x, utilities.r19y, utilities.r1a1, utilities.r1a4, utilities.r1a5, utilities.r1a7, utilities.r1af, utilities.r1aj, utilities.r1an, utilities.r1as, utilities.r1aw, utilities.r1ax, utilities.r1az, utilities.r1b5, utilities.r1b7, utilities.r1b8, utilities.r1b9, utilities.r1ba, utilities.r1bd, utilities.r1be, utilities.r1bi, utilities.r1bn, utilities.r1bs, utilities.r1bv, utilities.r1bw, utilities.r1c0, utilities.r1c1, utilities.r1c2, utilities.r1c4, utilities.r1c6, utilities.r1cc, utilities.r1cf, utilities.r1ci, utilities.r1cm, utilities.r1co, utilities.r1cp, utilities.r1cq, utilities.r1cr, utilities.r1cu, utilities.r1cv, utilities.r1cy, utilities.r1d5, utilities.r1d6, utilities.r1d7, utilities.r1dg, utilities.r1dj, utilities.r1dk, utilities.r1dl, utilities.r1dm, utilities.r1dn, utilities.r1dr, utilities.r1dt, utilities.r1du, utilities.r1dy, utilities.r1e0, utilities.r1e2, utilities.r1e3, utilities.r1e5, utilities.r1e6, utilities.r1e8, utilities.r1eb, utilities.r1ec, utilities.r1ed, utilities.r1ee, utilities.r1ef, utilities.r1eg, utilities.r1eh, utilities.r1ei, utilities.r1ek, utilities.r1el, utilities.r1em, utilities.r1en, utilities.r1eq, utilities.r1eu, utilities.r1ez, utilities.r1f6, utilities.r1f8, utilities.r1fd, utilities.r1fh, utilities.r1fi, utilities.r1fk, utilities.r1fq, utilities.r1fs, utilities.r1ft, utilities.r1fu, utilities.r4, utilities.r5, utilities.r6, utilities.r7, utilities.r8, utilities.r9, utilities.ra, utilities.rb, utilities.rc, utilities.rf, utilities.rg, utilities.rj, utilities.rk, utilities.ro, utilities.rq, utilities.rt, utilities.r10, utilities.r11, utilities.r12, utilities.r16, utilities.r1a, utilities.r1b, utilities.r1c, utilities.r1d, utilities.r1e, utilities.r1n, utilities.r1p, utilities.r1u, utilities.r1z, utilities.r20, utilities.r2s, utilities.r2t, utilities.r2x, utilities.r2y, utilities.r2z, utilities.r30, utilities.r31, utilities.r3b, utilities.r3d, utilities.r3h, utilities.r3j, utilities.r3l, utilities.r3p, utilities.r3q, utilities.r3s, utilities.r3u, utilities.r3x, utilities.r41, utilities.r43, utilities.r45, utilities.r4a, utilities.r4d, utilities.r4f, utilities.r4h, utilities.r4i, utilities.r4m, utilities.r4o, utilities.r4v, utilities.r4w, utilities.r4z, utilities.r50, utilities.r52, utilities.r55, utilities.r5a, utilities.r5e, utilities.r5h, utilities.r5i, utilities.r5m, utilities.r5r, utilities.r5u, utilities.r5v, utilities.r5w, utilities.r66, utilities.r6d, utilities.r6g, utilities.r6h, utilities.r6k, utilities.r6m, utilities.r6o, utilities.r6q, utilities.r6s, utilities.r6t, utilities.r6z, utilities.r70, utilities.r75, utilities.r78, utilities.r7b, utilities.r7c, utilities.r7h, utilities.r7i, utilities.r7j, utilities.r7n, utilities.r7t, utilities.r7v, utilities.r7y, utilities.r81, utilities.r85, utilities.r86, utilities.r8f, utilities.r8g, utilities.r8m, utilities.r8n, utilities.r8o, utilities.r8p, utilities.r8q, utilities.r8r, utilities.r8s, utilities.r8t, utilities.r8u, utilities.r8v, utilities.r93, utilities.r94, utilities.r95, utilities.r98, utilities.r99, utilities.r9a, utilities.r9f, utilities.r9g, utilities.r9i, utilities.r9l, utilities.r9p, utilities.r9q, utilities.r9s, utilities.r9u, utilities.r9v, utilities.ra2, utilities.ra3, utilities.ra7, utilities.rac, utilities.raj, utilities.ram, utilities.ran, utilities.rar, utilities.ras, utilities.rat, utilities.raw, utilities.rax, utilities.raz, utilities.rb0, utilities.rb3, utilities.rba, utilities.rbc, utilities.rbd, utilities.rbh, utilities.rbl, utilities.rbn, utilities.rbo, utilities.rbq, utilities.rbr, utilities.rbu, utilities.rbw, utilities.rbx, utilities.rbz, utilities.rcb, utilities.rcc, utilities.rcd, utilities.rcg, utilities.rci, utilities.rcj, utilities.rck, utilities.rcm, utilities.rcq, utilities.rcv, utilities.rcy, utilities.rd5, utilities.rda, utilities.rde, utilities.rdg, utilities.rdk, utilities.rdp, utilities.rdt, utilities.rdx, utilities.rdz, utilities.re1, utilities.re3, utilities.re6, utilities.re7, utilities.re9, utilities.rea, utilities.red, utilities.ree, utilities.rel, utilities.rem, utilities.reo, utilities.req, utilities.res, utilities.rew, utilities.rez, utilities.rf1, utilities.rf4, utilities.rf5, utilities.rfh, utilities.rfj, utilities.rfk, utilities.rfn, utilities.rfr, utilities.rfs, utilities.rft, utilities.rfu, utilities.rg6, utilities.rg7, utilities.rg8, utilities.rg9, utilities.rga, utilities.rgb, utilities.rgc, utilities.rgd, utilities.rge, utilities.rgi, utilities.rgj, utilities.rgl, utilities.rgo, utilities.rgp, utilities.rgq, utilities.rgw, utilities.rgx, utilities.rh0, utilities.rh2, utilities.rh6, utilities.rhf, utilities.rhh, utilities.rhi, utilities.rhk, utilities.rhq, utilities.rhs, utilities.rht, utilities.rhy, utilities.rhz, utilities.ri1, utilities.ri2, utilities.ri3, utilities.ri4, utilities.ric, utilities.rid, utilities.rie, utilities.rif, utilities.rij, utilities.ril, utilities.rim, utilities.ris, utilities.riu, utilities.riw, utilities.riy, utilities.rj1, utilities.rj6, utilities.rja, utilities.rjb, utilities.rjc, utilities.rjd, utilities.rjf, utilities.rjg, utilities.rjh, utilities.rjj, utilities.rjp, utilities.rjy, utilities.rjz, utilities.rk2, utilities.rk4, utilities.rk6, utilities.rk8, utilities.rk9, utilities.rkc, utilities.rkd, utilities.rkf, utilities.rkg, utilities.rkh, utilities.rkl, utilities.rkr, utilities.rkt, utilities.rku, utilities.rkv, utilities.rky, utilities.rkz, utilities.rl1, utilities.rl2, utilities.rl5, utilities.rl6, utilities.rl8, utilities.rla, utilities.rlb, utilities.rlc, utilities.rld, utilities.rle, utilities.rlf, utilities.rlm, utilities.rlu, utilities.rlx, utilities.rly, utilities.rm1, utilities.rm5, utilities.rm6, utilities.rm7, utilities.rma, utilities.rmf, utilities.rmg, utilities.rmj, utilities.rmk, utilities.rmo, utilities.rmp, utilities.rmq, utilities.rmw, utilities.rmx, utilities.rn0, utilities.rn3, utilities.rn7, utilities.rn8, utilities.rna, utilities.rnc, utilities.rnd, utilities.rni, utilities.rnr, utilities.rnt, utilities.rnv, utilities.rnw, utilities.rnz, utilities.ro5, utilities.ro6, utilities.ro7, utilities.ro8, utilities.ro9, utilities.rob, utilities.rod, utilities.roe, utilities.rog, utilities.rol, utilities.rom, utilities.roq, utilities.ror, utilities.ros, utilities.rot, utilities.rou, utilities.rov, utilities.row, utilities.rox, utilities.roy, utilities.roz, utilities.rp0, utilities.rp4, utilities.rp5, utilities.rp8, utilities.rp9, utilities.rpa, utilities.rpf, utilities.rph, utilities.rpl, utilities.rpm, utilities.rpo, utilities.rpp, utilities.rpu, utilities.rpv, utilities.rpw, utilities.rpy, utilities.rpz, utilities.rq0, utilities.rq1, utilities.rq2, utilities.rq9, utilities.rqa, utilities.rqb, utilities.rqc, utilities.rqg, utilities.rqi, utilities.rqk, utilities.rql, utilities.rqn, utilities.rqr, utilities.rqz, utilities.rr1, utilities.rr2, utilities.rr3, utilities.rr4, utilities.rr5, utilities.rr8, utilities.rra, utilities.rrd, utilities.rre, utilities.rrg, utilities.rrh, utilities.rri, utilities.rrj, utilities.rro, utilities.rrq, utilities.rrr, utilities.rrv, utilities.rrx, utilities.rry, utilities.rrz, utilities.rs1, utilities.rs2, utilities.rs3, utilities.rs4, utilities.rsa, utilities.rsb, utilities.rsc, utilities.rsg, utilities.rsj, utilities.rsl, utilities.rsm, utilities.rsn, utilities.rsp, utilities.rsq, utilities.rsr, utilities.rsy, utilities.rsz, utilities.rt0, utilities.rt1, utilities.rt4, utilities.rt5, utilities.rt6, utilities.rt9, utilities.rta, utilities.rtb, utilities.rtc, utilities.rte, utilities.rtf, utilities.rth, utilities.rtl, utilities.rtn, utilities.rto, utilities.rtp, utilities.rtr, utilities.rtv, utilities.rtw, utilities.rtx, utilities.ru4, utilities.ru5, utilities.ru6, utilities.ru7, utilities.ru9, utilities.rub, utilities.rug, utilities.ruh, utilities.rui, utilities.ruj, utilities.ruk, utilities.run, utilities.ruo, utilities.rup, utilities.ruq, utilities.ruy, utilities.ruz, utilities.rv1, utilities.rv2, utilities.rv3, utilities.rv4, utilities.rva, utilities.rvb, utilities.rvc, utilities.rvf, utilities.rvg, utilities.rvi, utilities.rvl, utilities.rvp, utilities.rvq, utilities.rvr, utilities.rvs, utilities.rvt, utilities.rvu, utilities.rvv, utilities.rvw, utilities.rvx, utilities.rw1, utilities.rw2, utilities.rw3, utilities.rw6, utilities.rwb, utilities.rwc, utilities.rwj, utilities.rwk, utilities.rwn, utilities.rwp, utilities.rwq, utilities.rwr, utilities.rws, utilities.rx1, utilities.rx2, utilities.rx3, utilities.rxc, utilities.rxd, utilities.rxe, utilities.rxg, utilities.rxl, utilities.rxp, utilities.rxq, utilities.rxy, utilities.rxz, utilities.ry1, utilities.ry6, utilities.rya, utilities.rye, utilities.ryf, utilities.ryg, utilities.ryh, utilities.ryk, utilities.rys, utilities.ryu, utilities.ryw, utilities.ryy, utilities.rz1, utilities.rz2, utilities.rz4, utilities.rz5, utilities.rz6, utilities.rz9, utilities.rzc, utilities.rze, utilities.rzi, utilities.rzj, utilities.rzl, utilities.rzm, utilities.rzr, utilities.rzt, utilities.rzv, utilities.rzy, utilities.rzz, utilities.r104, utilities.r108, utilities.r109, utilities.r10c, utilities.r10d, utilities.r10g, utilities.r10i, utilities.r10l, utilities.r10o, utilities.r10p, utilities.r10r, utilities.r10u, utilities.r10v, utilities.r10w, utilities.r10z, utilities.r110, utilities.r115, utilities.r118, utilities.r119, utilities.r11e, utilities.r11f, utilities.r11l, utilities.r11n, utilities.r11s, utilities.r11t, utilities.r11v, utilities.r11y, utilities.r121, utilities.r123, utilities.r125, utilities.r126, utilities.r127, utilities.r12d, utilities.r12e, utilities.r12h, utilities.r12m, utilities.r12n, utilities.r12r, utilities.r12s, utilities.r12y, utilities.r132, utilities.r133, utilities.r134, utilities.r135, utilities.r13a, utilities.r13b, utilities.r13f, utilities.r13g, utilities.r13k, utilities.r13v, utilities.r13z, utilities.r140, utilities.r141, utilities.r142, utilities.r143, utilities.r144, utilities.r145, utilities.r146, utilities.r147, utilities.r148, utilities.r149, utilities.r14d, utilities.r14e, utilities.r14f, utilities.r14i, utilities.r14j, utilities.r14k, utilities.r14n, utilities.r14o, utilities.r14r, utilities.r14w, utilities.r150, utilities.r152, utilities.r154, utilities.r156, utilities.r157, utilities.r159, utilities.r15d, utilities.r15h, utilities.r15i, utilities.r15j, utilities.r15k, utilities.r15n, utilities.r15p, utilities.r15q, utilities.r15r, utilities.r15v, utilities.r15y, utilities.r163, utilities.r164, utilities.r167, utilities.r169, utilities.r16a, utilities.r16b, utilities.r16d, utilities.r16f, utilities.r16h, utilities.r16l, utilities.r16n, utilities.r16o, utilities.r16q, utilities.r16r, utilities.r16s, utilities.r16v, utilities.r16x, utilities.r172, utilities.r178, utilities.r179, utilities.r17a, utilities.r17b, utilities.r17c, utilities.r17f, utilities.r17j, utilities.r17k, utilities.r17l, utilities.r17m, utilities.r17r, utilities.r17s, utilities.r17t, utilities.r17u, utilities.r17w, utilities.r17x, utilities.r17y, utilities.r181, utilities.r182, utilities.r183, utilities.r186, utilities.r188, utilities.r18g, utilities.r18j, utilities.r18l, utilities.r18m, utilities.r18n, utilities.r18r, utilities.r18s, utilities.r18v, utilities.r18w, utilities.r18x, utilities.r18z, utilities.r191, utilities.r193, utilities.r194, utilities.r195, utilities.r196, utilities.r197, utilities.r199, utilities.r19a, utilities.r19e, utilities.r19f, utilities.r19h, utilities.r19i, utilities.r19k, utilities.r19l, utilities.r19m, utilities.r19p, utilities.r19r, utilities.r19t, utilities.r19z, utilities.r1a0, utilities.r1a2, utilities.r1a3, utilities.r1a6, utilities.r1a8, utilities.r1aa, utilities.r1ac, utilities.r1ad, utilities.r1ae, utilities.r1ag, utilities.r1ah, utilities.r1ai, utilities.r1ak, utilities.r1al, utilities.r1am, utilities.r1ao, utilities.r1ap, utilities.r1aq, utilities.r1ar, utilities.r1at, utilities.r1au, utilities.r1av, utilities.r1ay, utilities.r1b0, utilities.r1b1, utilities.r1b2, utilities.r1b3, utilities.r1b4, utilities.r1b6, utilities.r1bb, utilities.r1bf, utilities.r1bg, utilities.r1bh, utilities.r1bk, utilities.r1bl, utilities.r1bm, utilities.r1bo, utilities.r1bp, utilities.r1br, utilities.r1bt, utilities.r1bu, utilities.r1bx, utilities.r1by, utilities.r1bz, utilities.r1c3, utilities.r1c5, utilities.r1c7, utilities.r1c8, utilities.r1c9, utilities.r1ca, utilities.r1cb, utilities.r1cd, utilities.r1ce, utilities.r1cg, utilities.r1ch, utilities.r1cj, utilities.r1cn, utilities.r1cs, utilities.r1cw, utilities.r1cx, utilities.r1d0, utilities.r1d1, utilities.r1d2, utilities.r1d3, utilities.r1d4, utilities.r1d8, utilities.r1d9, utilities.r1db, utilities.r1dd, utilities.r1de, utilities.r1df, utilities.r1dh, utilities.r1di, utilities.r1do, utilities.r1dp, utilities.r1dq, utilities.r1ds, utilities.r1dv, utilities.r1dw, utilities.r1dx, utilities.r1e1, utilities.r1e4, utilities.r1e7, utilities.r1e9, utilities.r1ej, utilities.r1eo, utilities.r1ep, utilities.r1er, utilities.r1es, utilities.r1et, utilities.r1ew, utilities.r1ex, utilities.r1ey, utilities.r1f0, utilities.r1f2, utilities.r1f4, utilities.r1f5, utilities.r1f7, utilities.r1f9, utilities.r1fa, utilities.r1fb, utilities.r1fc, utilities.r1fe, utilities.r1ff, utilities.r1fg, utilities.r1fj, utilities.r1fl, utilities.r1fm, utilities.r1fn, utilities.r1fo, utilities.r1fp, utilities.r1fr, utilities.r1k, utilities.r1l, utilities.r1m, utilities.r3k, utilities.r42, utilities.r7u, utilities.r9b, utilities.r9r, utilities.ra8, utilities.ra9, utilities.rao, utilities.rch, utilities.rcl, utilities.rcn, utilities.rcw, utilities.rds, utilities.rfv, utilities.rfx, utilities.rgr, utilities.rhg, utilities.rj4, utilities.rje, utilities.rjq, utilities.rln, utilities.rlt, utilities.rn4, utilities.rnj, utilities.rof, utilities.rpb, utilities.rqd, utilities.rqe, utilities.rr9, utilities.rrb, utilities.rt7, utilities.rul, utilities.rvj, utilities.rw7, utilities.rw8, utilities.rw9, utilities.rwa, utilities.rwd, utilities.rxr, utilities.r11z, utilities.r120, utilities.r15w, utilities.r16k, utilities.r16y, utilities.r16z, utilities.r17n, utilities.r184, utilities.r18o, utilities.r19g, utilities.r1a9, utilities.r1bq, utilities.r1da, utilities.r1f1, utilities.rr, utilities.rz, utilities.r15, utilities.r17, utilities.r18, utilities.r1t, utilities.r22, utilities.r27, utilities.r2b, utilities.r2c, utilities.r2g, utilities.r2i, utilities.r2j, utilities.r2m, utilities.r2v, utilities.r2w, utilities.r32, utilities.r35, utilities.r36, utilities.r38, utilities.r3g, utilities.r3r, utilities.r46, utilities.r4p, utilities.r4t, utilities.r51, utilities.r57, utilities.r5j, utilities.r5t, utilities.r6r, utilities.r76, utilities.r79, utilities.r7f, utilities.r7g, utilities.r7k, utilities.r7m, utilities.r87, utilities.r8b, utilities.r8d, utilities.r9j, utilities.ra6, utilities.rau, utilities.rb4, utilities.rb8, utilities.rbf, utilities.rbi, utilities.rbt, utilities.rc5, utilities.rc6, utilities.rc7, utilities.rc8, utilities.rc9, utilities.rcu, utilities.re5, utilities.reh, utilities.ret, utilities.rf7, utilities.rfa, utilities.rfb, utilities.rfd, utilities.rfp, utilities.rfz, utilities.rg1, utilities.rg2, utilities.rgf, utilities.rgk, utilities.rgy, utilities.rh7, utilities.rh8, utilities.rh9, utilities.rhe, utilities.rhl, utilities.rhn, utilities.rhw, utilities.rhx, utilities.ri5, utilities.ri6, utilities.ri7, utilities.rio, utilities.rip, utilities.rjn, utilities.rjr, utilities.rjv, utilities.rjw, utilities.rkj, utilities.rko, utilities.rlh, utilities.rlz, utilities.rm3, utilities.rm9, utilities.rmb, utilities.rmd, utilities.rml, utilities.rmm, utilities.rmy, utilities.rng, utilities.rnm, utilities.rnn, utilities.rny, utilities.roi, utilities.rok, utilities.rp1, utilities.rqf, utilities.rqs, utilities.rqt, utilities.rqv, utilities.rqw, utilities.rsf, utilities.rud, utilities.rvh, utilities.rvy, utilities.rwl, utilities.rx4, utilities.rxh, utilities.rxs, utilities.rxv, utilities.rxx, utilities.ry2, utilities.ry3, utilities.ryb, utilities.ryn, utilities.rz7, utilities.rza, utilities.rzx, utilities.r10b, utilities.r111, utilities.r112, utilities.r11b, utilities.r11i, utilities.r11x, utilities.r12a, utilities.r12c, utilities.r12l, utilities.r139, utilities.r13h, utilities.r13n, utilities.r14a, utilities.r14p, utilities.r151, utilities.r174, utilities.r175, utilities.r17g, utilities.r18h, utilities.r18t, utilities.r198, utilities.r1bc, utilities.r1cl, utilities.r1ct, utilities.r1dz, utilities.r1ea, utilities.rm, utilities.r24, utilities.r25, utilities.r26, utilities.r28, utilities.r29, utilities.r2a, utilities.r2d, utilities.r2e, utilities.r2f, utilities.r2h, utilities.r2k, utilities.r2l, utilities.r2n, utilities.r2o, utilities.r39, utilities.r4u, utilities.r5s, utilities.r77, utilities.r8e, utilities.r8w, utilities.r8x, utilities.r8y, utilities.r8z, utilities.r90, utilities.r9w, utilities.r9x, utilities.rad, utilities.raf, utilities.rak, utilities.rbj, utilities.rc0, utilities.rc1, utilities.rc2, utilities.rc3, utilities.rcp, utilities.rcz, utilities.rd0, utilities.rd1, utilities.rdv, utilities.re4, utilities.rf3, utilities.rf8, utilities.rfc, utilities.rg0, utilities.rgt, utilities.rgu, utilities.rhc, utilities.ri9, utilities.ria, utilities.rj7, utilities.rjk, utilities.rjs, utilities.rjt, utilities.rls, utilities.rm2, utilities.rms, utilities.rnf, utilities.rnh, utilities.rnl, utilities.ro2, utilities.ro3, utilities.rqh, utilities.rqo, utilities.rr0, utilities.rr6, utilities.rrk, utilities.rti, utilities.rwh, utilities.rxb, utilities.rxm, utilities.rxn, utilities.ry7, utilities.ry8, utilities.ryc, utilities.ryi, utilities.ryj, utilities.ryq, utilities.ryv, utilities.r101, utilities.r10e, utilities.r10j, utilities.r10m, utilities.r11h, utilities.r11j, utilities.r11o, utilities.r11w, utilities.r12t, utilities.r13l, utilities.r13o, utilities.r13p, utilities.r13s, utilities.r13t, utilities.r14x, utilities.r14y, utilities.r14z, utilities.r15l, utilities.r15o, utilities.r15z, utilities.r160, utilities.r16g, utilities.r16i, utilities.r16m, utilities.r16w, utilities.r18d, utilities.r18e, utilities.r1ab, utilities.r1bj, utilities.r1ck, utilities.r1cz, utilities.r1dc, utilities.r1ev, utilities.r1f3, utilities.rl, utilities.r4x, utilities.r9c, utilities.r9d, utilities.raa, utilities.rae, utilities.rco, utilities.riv, utilities.rjo, utilities.rlv, utilities.rnk, utilities.rpd, utilities.rqp, utilities.rrc, utilities.rwe, utilities.rwg, utilities.ry9, utilities.ryo, utilities.ryp, utilities.ryr, utilities.ryt, utilities.rzp, utilities.r10h, utilities.r10n, utilities.r11k, utilities.r11m, utilities.r14l, utilities.r16j, utilities.rgs, utilities.rpc, utilities.rwf, utilities.ry4, utilities.rzn, utilities.r10a, utilities.r11a, utilities.r12o, utilities.r13c, utilities.r13i, utilities.r1j, utilities.r8h;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@source "../pages";
+
+@layer base {
+  body {
+    margin: 0;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Custom artwork, pseudo-elements, and typography rules shared by the pages. */
+@layer utilities {
+  /* Preserve specificity and source order across generated utility groups. */
+  @layer r0 {
+    body {
+      margin: 0;
+    }
+  }
+
+  @layer r1 {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  .ui-smoke-button {
+    color: #06313a !important;
+  }
+
+  .ui-smoke-button.ui-outline {
+    color: var(--cyan) !important;
+  }
+
+  @layer r1j {
+    .ui-smoke-home h2:not(.ui-feature h2):not(.ui-story h2) {
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 29px;
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+  }
+
+  .ui-text-link {
+    color: var(--cyan) !important;
+  }
+
+  @layer r1u {
+    .ui-category-card:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, #030405 1%, transparent 60%);
+      z-index: -1;
+    }
+  }
+
+  @layer r24 {
+    .ui-object-art.ui-vape:before {
+      content: "";
+      position: absolute;
+      left: 22px;
+      top: -30px;
+      width: 49px;
+      height: 40px;
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(90deg, #0b1017, #657078, #0b1017 75%);
+      border: 1px solid #8b94a6;
+    }
+  }
+
+  @layer r28 {
+    .ui-object-art.ui-hookah:before {
+      content: "";
+      position: absolute;
+      width: 74px;
+      height: 75px;
+      bottom: -20px;
+      left: -28px;
+      border-radius: 40% 40% 45% 45%;
+      background: linear-gradient(90deg, #171b21, #c98b48, #29242b);
+      border: 3px solid #b18956;
+    }
+  }
+
+  @layer r29 {
+    .ui-object-art.ui-hookah:after {
+      content: "";
+      position: absolute;
+      top: 20px;
+      left: -40px;
+      width: 100px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(#efbc72, #4b2c16);
+      box-shadow: 0 -24px 0 -2px #9c6536;
+    }
+  }
+
+  @layer r2d {
+    .ui-object-art.ui-grinder:before {
+      content: "";
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      top: -17px;
+      height: 44px;
+      border: 2px solid #777;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse,
+        #101214 30%,
+        #626368 34%,
+        #0a0b0d 43%,
+        #353638 80%
+      );
+    }
+  }
+
+  @layer r2e {
+    .ui-object-art.ui-wood:before {
+      content: "";
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      top: -17px;
+      height: 44px;
+      border: 2px solid #777;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse,
+        #101214 30%,
+        #626368 34%,
+        #0a0b0d 43%,
+        #353638 80%
+      );
+    }
+  }
+
+  @layer r2f {
+    .ui-object-art.ui-grinder:after {
+      content: "";
+      position: absolute;
+      top: 39px;
+      left: 0;
+      right: 0;
+      height: 28px;
+      background: linear-gradient(90deg, #42110e, #e92b23, #6e1812);
+    }
+  }
+
+  @layer r2h {
+    .ui-object-art.ui-wood:before {
+      background: repeating-linear-gradient(
+        10deg,
+        #d9ae78,
+        #d9ae78 3px,
+        #c49968 4px,
+        #e3bd87 7px
+      );
+      border-color: #e8bf8b;
+      transform: rotate(-19deg);
+      top: -32px;
+    }
+  }
+
+  @layer r2l {
+    .ui-object-art.ui-papers:before {
+      content: "CLASSIC ROLLING PAPERS";
+      position: absolute;
+      top: 16px;
+      left: 10px;
+      color: #684a2c;
+      font-size: 9px;
+      font-weight: bold;
+    }
+  }
+
+  @layer r2n {
+    .ui-object-art.ui-torch:before {
+      content: "";
+      position: absolute;
+      width: 75px;
+      height: 25px;
+      background: linear-gradient(#b287e0, #442469, #141c27);
+      left: -32px;
+      top: -10px;
+      border-radius: 6px;
+    }
+  }
+
+  @layer r2o {
+    .ui-object-art.ui-torch:after {
+      content: "";
+      position: absolute;
+      width: 64px;
+      height: 13px;
+      bottom: -6px;
+      left: -15px;
+      border-radius: 50%;
+      background: linear-gradient(#9666c5, #261039);
+    }
+  }
+
+  @layer r3p {
+    .ui-culture-photo:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #060b124d;
+    }
+  }
+
+  @layer r3q {
+    .ui-culture-tips:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #060b124d;
+    }
+  }
+
+  .ui-culture-tips {
+    color: #fff !important;
+  }
+
+  @layer r4x {
+    .ui-footer-grid > div > a:not(.ui-brand) {
+      display: block;
+      color: #a9b0b8;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+  }
+
+  .ui-sr-only {
+    position: absolute !important;
+  }
+
+  @media (max-width: 800px) {
+    .ui-section-heading h2 {
+      font-size: 25px !important;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .ui-section-heading h2 {
+      font-size: 23px !important;
+      letter-spacing: 1px !important;
+    }
+  }
+
+  @layer r8h {
+    @media (max-width: 480px) {
+      .ui-smoke-home h2:not(.ui-feature h2):not(.ui-story h2) {
+        font-size: 26px;
+      }
+    }
+  }
+
+  @layer r8i {
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-smoke-home * {
+      transition: none !important;
+    }
+  }
+
+  @layer r9d {
+    .ui-cl-header nav .ui-is-active:after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cl-cyan), transparent);
+    }
+  }
+
+  @layer ra8 {
+    .ui-cl-filter-group summary::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  @layer raa {
+    .ui-cl-filter-group:not([open]) summary > span {
+      transform: rotate(180deg);
+    }
+  }
+
+  @layer rae {
+    .ui-cl-checkbox input:checked:after {
+      content: "✓";
+      color: #05232b;
+      font-size: 13px;
+      font-weight: 700;
+    }
+  }
+
+  .ui-cl-price-caption {
+    margin-bottom: 15px !important;
+  }
+
+  @layer rao {
+    .ui-cl-brand-search input::placeholder {
+      color: #9ba9ba;
+    }
+  }
+
+  @layer rgs {
+    .ui-ab-header nav > a[aria-current="page"]:after {
+      position: absolute;
+      content: "";
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--ab-cyan);
+      box-shadow: 0 0 9px #00e9eb55;
+    }
+  }
+
+  @layer rh6 {
+    .ui-ab-hero-media:after {
+      position: absolute;
+      content: "";
+      inset: 0;
+      background:
+        linear-gradient(90deg, #030c17, transparent 45%),
+        linear-gradient(0deg, #06101c88, transparent 40%);
+      pointer-events: none;
+    }
+  }
+
+  .ui-ab-button {
+    color: #032734 !important;
+  }
+
+  .ui-ab-outline {
+    color: #5be5ef !important;
+  }
+
+  .ui-ab-store-intro {
+    margin-top: 8px !important;
+    margin-bottom: 16px !important;
+  }
+
+  @media (max-width: 850px) {
+    .ui-ab-section-copy {
+      padding: 27px !important;
+    }
+  }
+
+  @layer rma {
+    @media (max-width: 700px) {
+      .ui-ab-hero-media:after {
+        background: linear-gradient(90deg, #030c17, #030c1799 60%, transparent);
+      }
+    }
+  }
+
+  @media (max-width: 700px) {
+    .ui-ab-section-copy {
+      padding: 30px 5% !important;
+    }
+  }
+
+  @layer rnz {
+    @media (max-width: 420px) {
+      .ui-ab-hero-media:after {
+        background: #030c17a6;
+      }
+    }
+  }
+
+  @layer rpc {
+    .ui-ct-header nav > a[aria-current="page"]:after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--ct-cyan), transparent);
+    }
+  }
+
+  @layer rpl {
+    .ui-ct-hero-art:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #020b17, transparent 40%, #020b1755);
+    }
+  }
+
+  .ui-ct-subtitle {
+    margin-top: 5px !important;
+    margin-bottom: 23px !important;
+  }
+
+  @layer rqd {
+    .ui-ct-field input::placeholder {
+      color: #a3adbe;
+      opacity: 1;
+    }
+  }
+
+  @layer rqe {
+    .ui-ct-field textarea::placeholder {
+      color: #a3adbe;
+      opacity: 1;
+    }
+  }
+
+  @layer rqp {
+    .ui-ct-consent input:checked:after {
+      content: "✓";
+      font-size: 11px;
+      color: #002f36;
+      font-weight: 700;
+    }
+  }
+
+  @layer rqt {
+    .ui-ct-form-status:not(:empty) {
+      font-size: 12px;
+      color: #a1e8ed;
+      line-height: 1.5;
+      margin-top: 18px;
+      border-left: 2px solid var(--ct-cyan);
+      padding-left: 12px;
+    }
+  }
+
+  .ui-ct-store > .ui-ct-subtitle {
+    margin-bottom: 16px !important;
+  }
+
+  @layer rtr {
+    @media (max-width: 650px) {
+      .ui-ct-hero-art:after {
+        background: linear-gradient(90deg, #020b17, #020b17a0 55%, #020b1755);
+      }
+    }
+  }
+
+  @layer rw7 {
+    .ui-bl-logo > span:before {
+      position: absolute;
+      content: "";
+      height: 1px;
+      background: var(--bl-cyan);
+      width: 32px;
+      top: 20px;
+    }
+  }
+
+  @layer rw8 {
+    .ui-bl-logo > span:after {
+      position: absolute;
+      content: "";
+      height: 1px;
+      background: var(--bl-cyan);
+      width: 32px;
+      top: 20px;
+    }
+  }
+
+  @layer rw9 {
+    .ui-bl-logo > span:before {
+      right: 100%;
+      margin-right: 6px;
+    }
+  }
+
+  @layer rwa {
+    .ui-bl-logo > span:after {
+      left: 100%;
+      margin-left: 6px;
+    }
+  }
+
+  @layer rwf {
+    .ui-bl-header nav > a[aria-current="page"]:after {
+      content: "";
+      height: 2px;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bl-cyan);
+    }
+  }
+
+  @layer rwp {
+    .ui-bl-hero:after {
+      content: "";
+      position: absolute;
+      right: 5%;
+      top: 0;
+      bottom: 0;
+      width: 35%;
+      background: linear-gradient(
+        115deg,
+        transparent,
+        #004a6530 35%,
+        #55176325
+      );
+      pointer-events: none;
+    }
+  }
+
+  @layer rxb {
+    .ui-bl-article-meta > span:not(.ui-bl-badge) {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+      font-size: 12px;
+      color: #c1c9db;
+      white-space: nowrap;
+    }
+  }
+
+  .ui-bl-button {
+    color: #00252b !important;
+  }
+
+  @layer rxr {
+    .ui-bl-search input::placeholder {
+      color: #9ba9bf;
+    }
+  }
+
+  @layer ry4 {
+    .ui-bl-card-copy .ui-bl-article-meta > span:not(.ui-bl-badge) {
+      font-size: 11px;
+      gap: 8px;
+    }
+  }
+
+  @layer ryo {
+    .ui-bl-footer .ui-bl-logo > span:before {
+      width: 27px;
+    }
+  }
+
+  @layer ryp {
+    .ui-bl-footer .ui-bl-logo > span:after {
+      width: 27px;
+    }
+  }
+
+  @layer ryt {
+    .ui-bl-footer-grid > div > a:not(.ui-bl-logo) {
+      display: block;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #d5e0ef;
+    }
+  }
+
+  .ui-bl-store p {
+    display: flex !important;
+  }
+
+  .ui-bl-footer-grid > .ui-bl-store > a {
+    display: flex !important;
+  }
+
+  @layer rz4 {
+    .ui-bl-dialog::backdrop {
+      background: #010915ce;
+      backdrop-filter: blur(5px);
+    }
+  }
+
+  @layer rzn {
+    @media (max-width: 1200px) {
+      .ui-bl-card-copy .ui-bl-article-meta > span:not(.ui-bl-badge) {
+        font-size: 10px;
+        gap: 7px;
+      }
+    }
+  }
+
+  @layer r101 {
+    @media (max-width: 1000px) {
+      .ui-bl-article-meta > span:not(.ui-bl-badge) {
+        font-size: 11px;
+      }
+    }
+  }
+
+  @layer r10a {
+    @media (max-width: 1000px) {
+      .ui-bl-card-copy .ui-bl-article-meta > span:not(.ui-bl-badge) {
+        font-size: 9px;
+        gap: 5px;
+      }
+    }
+  }
+
+  @layer r10h {
+    @media (max-width: 1000px) {
+      .ui-bl-footer-grid > div > a:not(.ui-bl-logo) {
+        font-size: 11px;
+      }
+    }
+  }
+
+  @layer r11a {
+    @media (max-width: 800px) {
+      .ui-bl-card-copy .ui-bl-article-meta > span:not(.ui-bl-badge) {
+        font-size: 10px;
+      }
+    }
+  }
+
+  @layer r11m {
+    @media (max-width: 800px) {
+      .ui-bl-footer-grid > div > a:not(.ui-bl-logo) {
+        font-size: 12px;
+      }
+    }
+  }
+
+  @layer r11z {
+    @media (max-width: 650px) {
+      .ui-bl-logo > span:before {
+        width: 22px;
+      }
+    }
+  }
+
+  @layer r120 {
+    @media (max-width: 650px) {
+      .ui-bl-logo > span:after {
+        width: 22px;
+      }
+    }
+  }
+
+  @layer r12o {
+    @media (max-width: 650px) {
+      .ui-bl-card-copy .ui-bl-article-meta > span:not(.ui-bl-badge) {
+        font-size: 10px;
+      }
+    }
+  }
+
+  @layer r13c {
+    @media (max-width: 420px) {
+      .ui-bl-card-copy .ui-bl-article-meta > span:not(.ui-bl-badge) {
+        font-size: 11px;
+      }
+    }
+  }
+
+  @layer r13i {
+    @media (max-width: 420px) {
+      .ui-bl-featured .ui-bl-article-meta > span:not(.ui-bl-badge) {
+        font-size: 10px;
+        gap: 7px;
+      }
+    }
+  }
+
+  .ui-pd-stock {
+    margin-bottom: 20px !important;
+  }
+
+  @layer r16j {
+    .ui-pd-delivery-options input:checked:after {
+      content: "✓";
+      color: #003540;
+      font-weight: 700;
+      font-size: 14px;
+    }
+  }
+
+  @layer r16y {
+    .ui-pd-quantity input::-webkit-inner-spin-button {
+      appearance: none;
+      margin: 0;
+    }
+  }
+
+  @layer r16z {
+    .ui-pd-quantity input::-webkit-outer-spin-button {
+      appearance: none;
+      margin: 0;
+    }
+  }
+
+  .ui-pd-status {
+    margin-top: 12px !important;
+  }
+
+  @layer r18v {
+    .ui-pd-dialog::backdrop {
+      background: #010914cf;
+      backdrop-filter: blur(5px);
+    }
+  }
+
+  @media (max-width: 650px) {
+    .ui-pd-stock {
+      margin-bottom: 20px !important;
+    }
+  }
+}
+
+/* Keep gradient lettering clipped after Tailwind's background shorthand rules. */
+.ui-section-heading h2 em,
+.ui-culture h2 em,
+.ui-store h2 em,
+.ui-cl-hero h1 span,
+.ui-ab-gradient-heading,
+.ui-ab-hero h1 > span,
+.ui-ct-gradient,
+.ui-ct-hero h1,
+.ui-bl-hero h1,
+.ui-bl-newsletter h2,
+.ui-pd-title-row h1 > span,
+.ui-pd-section-heading h2,
+.ui-pd-review-inner h2 {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Gradient text for the 404 page; clipping follows the background shorthand. */
+.nf-error-number {
+  background: linear-gradient(
+    115deg,
+    #bd4be9 5%,
+    #947ce9 35%,
+    #47b5ed 62%,
+    #00dde2 85%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+
+/* Shared storefront accessibility and narrow-screen safeguards. */
+.layout-main-website { min-width: 0; background: #050e1b; }
+.layout-main-website *, .layout-main-website *::before, .layout-main-website *::after { box-sizing: border-box; }
+.layout-main-website :focus-visible { outline: 2px solid #57dfd8; outline-offset: 4px; }
+.layout-main-website [tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+.skip-to-content { position: fixed; top: 12px; left: 12px; z-index: 1000; padding: 12px 18px; border-radius: 8px; background: #57dfd8; color: #05232d; font: 600 16px/1.4 Arial,sans-serif; transform: translateY(-180%); }
+.skip-to-content:focus { transform: translateY(0); }
+.layout-main-website img, .layout-main-website video, .layout-main-website iframe { max-width: 100%; }
+.layout-main-website button:not(:disabled), .layout-main-website summary { cursor: pointer; }
+.layout-main-website button:disabled { cursor: not-allowed; }
+.store-header-actions > a, .store-header-actions > button { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 44px; }
+.layout-main-website dialog { max-width: min(92vw, 720px); max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 640px) {
+  .layout-main-website input:not([type="checkbox"]):not([type="radio"]), .layout-main-website select, .layout-main-website textarea { min-width: 0; max-width: 100%; font-size: 16px; }
+  .layout-main-website input[type="checkbox"], .layout-main-website input[type="radio"] { width: 20px; height: 20px; flex-shrink: 0; }
+  .layout-main-website button, .layout-main-website summary { min-height: 44px; }
+  .layout-main-website button[aria-label], .layout-main-website a[aria-label] { min-width: 36px; }
+  .layout-main-website footer a { display: inline-flex; align-items: center; min-height: 36px; }
+  .layout-main-website h1 { overflow-wrap: anywhere; }
+  .layout-main-website p, .layout-main-website address, .layout-main-website dd { overflow-wrap: break-word; }
+  .layout-main-website [class*="ui-pd-quantity"] { max-width: 100%; }
+  .layout-main-website [class*="ui-ab-hero-copy"], .layout-main-website [class*="ui-ct-hero-copy"] { max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .layout-main-website *, .layout-main-website *::before, .layout-main-website *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+@media (max-width: 380px) {
+  .store-header-actions { gap: 0; }
+  .store-header-actions > a, .store-header-actions > button { min-width: 34px; }
+  .layout-main-website [id="pickup-zip"] { width: 100%; }
+}
+@media (forced-colors: active) {
+  .layout-main-website :focus-visible { outline: 2px solid Highlight; }
+  .layout-main-website h1, .layout-main-website h2 { -webkit-text-fill-color: CanvasText; }
+}
+
+/* CMS visibility must override page display utilities. */
+[hidden] { display: none !important; }
+
+/* Keep long CMS content and nested responsive panels within their columns. */
+.layout-main-website :where(article, section, form, fieldset, main) { min-width: 0; }
+.layout-main-website :where(article, address) { overflow-wrap: anywhere; }
+.layout-main-website :where(article) table { display: block; max-width: 100%; overflow-x: auto; }
+.layout-main-website :where(article) pre { max-width: 100%; overflow-x: auto; }
+
+/* Layout review: preserve readable columns instead of hiding overflow. */
+.layout-main-website { min-height: 100dvh; }
+.layout-main-website :where(h1,h2,h3,h4,label,summary,a) { overflow-wrap: break-word; }
+.layout-main-website :where(fieldset) { min-inline-size: 0; }
+.layout-main-website :where(textarea) { resize: vertical; }
+.layout-main-website :where(input,select,textarea,button) { font-family: inherit; }
+.layout-main-website :where(select) { max-width: 100%; text-overflow: ellipsis; }
+.layout-main-website :where(dialog)::backdrop { background: rgb(1 9 20 / 75%); }
+.layout-main-website :where(dialog) { overscroll-behavior: contain; scrollbar-gutter: stable; }
+.layout-main-website :where(dialog) :where(form,label,input,select,textarea) { min-width: 0; }
+.layout-main-website :where(article) :where(pre,table) { overscroll-behavior-x: contain; }
+.layout-main-website :where(.ui-product-grid,.ui-cl-product-grid,.ui-bl-article-grid,.ui-ab-value-grid,.ui-ab-store-grid,.ui-pd-related-grid) > * { min-width: 0; }
+.layout-main-website :where(.ui-product-card,.ui-cl-product-card,.ui-bl-article-card) { min-width: 0; }
+.layout-main-website :where(.ui-cl-toolbar,.ui-bl-toolbar,.ui-button-row,.ui-ab-button-row) { flex-wrap: wrap; row-gap: 12px; }
+.layout-main-website :where(.ui-cl-pagination,.ui-bl-pagination) { flex-wrap: wrap; gap: 8px; }
+@media (max-width: 1023px) {
+  .layout-main-website .ui-pd-related-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 700px) {
+  .layout-main-website .ui-cl-filters.ui-is-open { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .layout-main-website .ui-cl-filter-group { min-width: 0; }
+  .layout-main-website .ui-cl-filter-group input[type="range"] { width: 100%; }
+  .layout-main-website .ui-cl-toolbar > p { flex-basis: 100%; }
+  .layout-main-website :where(.ui-cl-toolbar,.ui-bl-toolbar) select { min-width: 0; }
+}
+@media (max-width: 640px) {
+  .layout-main-website :where(dialog) { width: min(92vw,720px); max-height: calc(100dvh - 32px); padding: 24px 18px; }
+  .layout-main-website :where(.ui-pd-title-row) { flex-wrap: wrap; }
+  .layout-main-website :where(.ui-pd-title-row) h1 { min-width: 0; max-width: 100%; }
+  .layout-main-website .ui-pd-related-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .layout-main-website :where(.ui-ct-form-row) { grid-template-columns: minmax(0,1fr); }
+  .layout-main-website :where(.ui-button-row,.ui-ab-button-row) { gap: 12px; }
+  .layout-main-website :where(.ui-cl-search) input { width: 100%; min-width: 0; }
+  .layout-main-website :where(.ui-cl-search) { min-width: 0; }
+  .layout-main-website :where(article) pre { font-size: 12px; }
+}
+@media (max-width: 380px) {
+  .layout-main-website .ui-cl-filters.ui-is-open { grid-template-columns: minmax(0,1fr); }
+  .layout-main-website :where(.ui-product-grid,.ui-cl-product-grid,.ui-bl-article-grid,.ui-pd-related-grid) { grid-template-columns: minmax(0,1fr); }
+}
+
+/* Age confirmation uses its own styles outside the inert storefront. */
+.age-gate { box-sizing: border-box; width: min(500px,calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; padding: 38px; border: 1px solid #34536a; border-radius: 24px; color: #edf5fb; background: radial-gradient(ellipse at top left,#174b5060,transparent 65%),linear-gradient(140deg,#121a2e,#061725); box-shadow: 0 28px 100px #0009; font-family: Barlow,Arial,sans-serif; text-align: center; }
+.age-gate::backdrop { background: #020813e8; backdrop-filter: blur(7px); }
+.age-gate-badge { display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto 24px; border: 1px solid #57dfd880; border-radius: 50%; background: #57dfd810; color: #67e8e2; font-size: 28px; font-weight: 700; }
+.age-gate .age-gate-brand { color: #68e6df; font-size: 11px; letter-spacing: .2em; }
+.age-gate h1 { margin: 16px 0; font-size: clamp(26px,5vw,34px); line-height: 1.2; font-weight: 600; }
+.age-gate p { line-height: 1.65; color: #a9bed0; }
+.age-gate-actions { display: grid; gap: 12px; margin: 26px 0; }
+.age-gate button { min-height: 48px; width: 100%; padding: 12px 16px; border-radius: 10px; font: 600 15px/1.4 Barlow,Arial,sans-serif; cursor: pointer; }
+.age-gate-confirm { border: 1px solid #57dfd8; background: #57dfd8; color: #04202a; }
+.age-gate-confirm:hover { background: #8af4ed; }
+.age-gate-decline { border: 1px solid #3d5066; background: transparent; color: #d5e2ec; }
+.age-gate-decline:hover { background: #ffffff0a; }
+.age-gate .age-gate-note { margin: 22px 0 0; font-size: 12px; }
+.age-gate :focus-visible { outline: 2px solid #a78bea; outline-offset: 4px; }
+@media(max-width:480px) { .age-gate { padding: 28px 20px; border-radius: 18px; } }
+
+.age-gate-date { box-sizing: border-box; display: block; width: 100%; min-width: 0; min-height: 48px; border: 1px solid #3d5066; border-radius: 10px; padding: 12px; color: #edf5fb; background: #061725; color-scheme: dark; font: inherit; font-size: 16px; }
+.age-gate #age-gate-error { color: #ffb6c1; font-size: 14px; }

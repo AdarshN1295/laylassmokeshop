@@ -1,0 +1,32 @@
+{
+  "shipping": {
+    "hidden": false,
+    "heading": "Shipping Policy",
+    "content": "<h2>Delivery and store pickup</h2><p>Delivery availability depends on the product and destination. Store pickup is available only after eligibility and store availability are confirmed. A ZIP check alone does not reserve stock.</p><h2>Rates and timing</h2><p>The current checkout shows demonstration tax and shipping amounts. These are not final shipping quotes or delivery guarantees. Confirm shipping charges, available destinations, and delivery timing with our team before ordering.</p><h2>Order updates</h2><p>For an accepted order, contact us with your order number about a delay, address correction, or missing package. If we cannot meet a promised shipping time, we will request your agreement to a delay or offer cancellation and a refund for unshipped merchandise, as applicable.</p><h2>Questions</h2><p><a href=\"/pages/contact\">Contact our team</a> before placing an order if delivery arrangements are unclear.</p><p>Reference: <a href=\"https://www.ftc.gov/legal-library/browse/rules/mail-internet-or-telephone-order-merchandise-rule\">FTC online-order shipping rule</a>.</p>",
+    "draft": true
+  },
+  "returns": {
+    "hidden": false,
+    "heading": "Returns, Refunds & Cancellations",
+    "content": "<h2>Request help with an order</h2><p>Contact our team with your order number and a description of the problem. For damaged or incorrect items, retain the packaging and include photographs when contacting us.</p><h2>Before returning an item</h2><p>Please request return instructions before sending a product back. Eligibility depends on the product, condition, reason for return, and applicable consumer rights. A return request does not by itself confirm approval.</p><h2>Cancellations and refunds</h2><p>Contact us promptly to request cancellation. Orders already fulfilled may require a return review. For an approved refund, we will explain the amount, payment method, and expected processing time. The current payment-preview page does not collect payment or create an order.</p><h2>Details to confirm</h2><p>Return windows, exclusions, return-shipping charges, and refund-processing timelines need store approval before live online ordering begins. Nothing here limits rights provided by applicable law.</p>",
+    "draft": true
+  },
+  "privacy": {
+    "hidden": false,
+    "heading": "Privacy Policy",
+    "content": "<h2>Information used by this website</h2><p>When you use account features, we process your email address, login verification requests, session information, and the profile or address details you choose to provide. Saved carts, wishlists, and order information are associated with your account when you sign in.</p><h2>Why we use it</h2><p>We use this information to sign you in, maintain your account, remember shopping selections, respond to requests, and support order services. Login records may include IP addresses and browser information for session management and security.</p><h2>Cookies and browser storage</h2><p>Sign-in uses a session refresh cookie. Guest cart and wishlist identifiers are stored in your browser so selections can persist. Clearing browser storage may remove guest shopping selections.</p><h2>Service providers and requests</h2><p>Email delivery, hosting, and other configured services may process information needed to operate those services. No card information is collected by the current payment-preview page. Contact us about access, corrections, deletion, or other privacy questions.</p><h2>Before launch</h2><p>The store must confirm its legal contact details, service-provider list, retention periods, and any location-specific privacy rights before publishing a final policy.</p>",
+    "draft": true
+  },
+  "terms": {
+    "hidden": false,
+    "heading": "Terms of Service",
+    "content": "<h2>Using the store</h2><p>Use accurate information and keep your sign-in codes private. Do not misuse account features, interfere with the website, or access another person's account.</p><h2>Products and prices</h2><p>Displayed prices are in US dollars. Product availability, descriptions, and final charges must be confirmed for an accepted order. Temporary promotions and estimates should be verified with the store.</p><h2>Checkout preview</h2><p>The current checkout and payment-provider screens are previews. Continuing to the payment preview does not create an order or collect a payment. Tax, shipping, and pickup settings shown as demonstrations are not final commercial terms.</p><h2>Restricted products</h2><p>Purchases are subject to applicable age, product, and destination restrictions. Email OTP sign-in is not proof of age or eligibility to purchase restricted products.</p><h2>Questions</h2><p>Contact our team about products, policies, or order issues. Final legal business details and ordering terms require store approval before live ordering.</p>",
+    "draft": true
+  },
+  "age": {
+    "hidden": false,
+    "heading": "Age Verification Policy",
+    "content": "<h2>Age-restricted products</h2><p>Tobacco products, including e-cigarettes, may not be sold to people under 21 in the United States. Additional product and destination restrictions may apply.</p><h2>Identity checks</h2><p>Age and identity must be checked using an appropriate verification process before restricted sales are completed. Our current email sign-in and pickup ZIP checker do not verify age.</p><h2>Pickup and delivery</h2><p>Follow the store's identity-check instructions for pickup and any applicable carrier verification requirements for delivery. Contact our team to confirm the required documentation before visiting.</p><h2>Implementation status</h2><p>The production age-verification provider and fulfillment checks remain to be configured. This page does not indicate that automated verification is already active.</p><p>Reference: <a href=\"https://www.fda.gov/tobacco-products/retail-sales-tobacco-products/tobacco-21\">FDA Tobacco 21 information</a>.</p>",
+    "draft": true
+  }
+}

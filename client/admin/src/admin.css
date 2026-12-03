@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/* Shared admin palette mirrors the customer storefront's navy and cyan. */
+@theme {
+  --color-admin-canvas: #070d18;
+  --color-admin-panel: #101b2b;
+  --color-admin-accent: #00e7e8;
+  --color-admin-accent-hover: #54f4ef;
+  --color-gray-50: #132135;
+  --color-gray-100: #1b2d42;
+  --color-gray-200: #2a4058;
+  --color-gray-300: #7089a3;
+  --color-gray-400: #8ba1b8;
+  --color-gray-500: #9eafc3;
+  --color-gray-600: #b4c5d8;
+  --color-gray-700: #d1dce9;
+  --color-gray-800: #e3eaf3;
+  --color-gray-900: #f5f8fc;
+  --color-emerald-50: #07343e;
+  --color-emerald-100: #0c424c;
+  --color-emerald-200: #155a64;
+  --color-emerald-300: #21818a;
+  --color-emerald-500: #00bfc7;
+  --color-emerald-600: #20d5d6;
+  --color-emerald-700: #43e4df;
+  --color-emerald-800: #73eeea;
+  --color-emerald-900: #a4faf2;
+  --color-emerald-950: #06252e;
+  --color-amber-50: #332817;
+  --color-amber-100: #604825;
+  --color-amber-600: #f4bd65;
+  --color-amber-700: #f8cd86;
+  --color-amber-800: #ffdda6;
+  --color-red-50: #361c2b;
+  --color-red-100: #5b2a3c;
+  --color-red-300: #b95773;
+  --color-red-700: #ffa1b4;
+  --color-blue-50: #142d46;
+  --color-blue-700: #91cfff;
+}
+
+@layer base {
+  :root { color-scheme: dark; }
+  body {
+    margin: 0;
+    background: var(--color-admin-canvas);
+    color: var(--color-gray-900);
+    font-family: "Barlow", "Segoe UI", Arial, sans-serif;
+    background-image: radial-gradient(ellipse at 10% 0%, #34203f44, transparent 45%),
+      radial-gradient(ellipse at 90% 10%, #07445344, transparent 50%);
+  }
+  ::selection { background: #00e7e844; color: #f5f8fc; }
+  * { scrollbar-width: thin; scrollbar-color: #35506c #101b2b; }
+  button:not(:disabled), summary { cursor: pointer; }
+  input, textarea, select { accent-color: var(--color-admin-accent); }
+  option { background: var(--color-admin-panel); color: var(--color-gray-900); }
+  :focus-visible { outline: 2px solid var(--color-admin-accent); outline-offset: 3px; }
+}
+
+/* Primary actions stay legible across existing text-white utility classes. */
+.bg-admin-accent, .bg-admin-accent-hover {
+  color: #05232d;
+  box-shadow: 0 3px 16px #00e7e814;
+}
+.bg-admin-canvas {
+  background-image: radial-gradient(ellipse at 0% 0%, #35203f33, transparent 45%),
+    radial-gradient(ellipse at 95% 0%, #07445333, transparent 45%);
+}
+.recharts-default-tooltip {
+  background-color: #101b2b !important;
+  border: 1px solid #2a4058 !important;
+  border-radius: 12px;
+  color: #e3eaf3;
+  box-shadow: 0 12px 30px #0005;
+}
+.recharts-tooltip-label { color: #e3eaf3; }
+.recharts-tooltip-cursor { fill: #00e7e810; }
+input:-webkit-autofill {
+  -webkit-text-fill-color: #e3eaf3;
+  -webkit-box-shadow: 0 0 0 1000px #132135 inset;
+  caret-color: #00e7e8;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
+
+.contact-query-dialog::backdrop { background: #0009; }

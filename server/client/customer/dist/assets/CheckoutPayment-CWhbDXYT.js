@@ -1,0 +1,1 @@
+import{a as e,t}from"./jsx-runtime-CazNsDyP.js";var n=t();function r(){return(0,n.jsx)(e,{to:`/checkout`,replace:!0})}export{r as default};
