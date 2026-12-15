@@ -851,6 +851,8 @@
 
 /* Age confirmation uses its own styles outside the inert storefront. */
 .age-gate { box-sizing: border-box; width: min(500px,calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; padding: 38px; border: 1px solid #34536a; border-radius: 24px; color: #edf5fb; background: radial-gradient(ellipse at top left,#174b5060,transparent 65%),linear-gradient(140deg,#121a2e,#061725); box-shadow: 0 28px 100px #0009; font-family: Barlow,Arial,sans-serif; text-align: center; }
+.age-gate-logo { display: block; width: min(210px,70%); height: 76px; margin: 0 auto 14px; object-fit: contain; }
+.age-gate-denied { padding: 8px 0 4px; }
 .age-gate::backdrop { background: #020813e8; backdrop-filter: blur(7px); }
 .age-gate-badge { display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto 24px; border: 1px solid #57dfd880; border-radius: 50%; background: #57dfd810; color: #67e8e2; font-size: 28px; font-weight: 700; }
 .age-gate .age-gate-brand { color: #68e6df; font-size: 11px; letter-spacing: .2em; }
@@ -859,6 +861,7 @@
 .age-gate-actions { display: grid; gap: 12px; margin: 26px 0; }
 .age-gate button { min-height: 48px; width: 100%; padding: 12px 16px; border-radius: 10px; font: 600 15px/1.4 Barlow,Arial,sans-serif; cursor: pointer; }
 .age-gate-confirm { border: 1px solid #57dfd8; background: #57dfd8; color: #04202a; }
+.age-gate-confirm:disabled { cursor: not-allowed; opacity: .45; }
 .age-gate-confirm:hover { background: #8af4ed; }
 .age-gate-decline { border: 1px solid #3d5066; background: transparent; color: #d5e2ec; }
 .age-gate-decline:hover { background: #ffffff0a; }

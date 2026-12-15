@@ -54,7 +54,7 @@ function sendError(res, error, fallback) {
 }
 
 function clientIp(req) {
-    return (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.ip || null;
+    return req.ip || null;
 }
 
 function readOtpDestination(body = {}) {

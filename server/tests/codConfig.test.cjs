@@ -1,3 +1,4 @@
+process.env.COMMERCE_PHASE='2';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { validateRuntimeEnv } = require('../src/config/runtimeEnv');

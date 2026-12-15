@@ -24,6 +24,7 @@ function envFileCandidates() {
         path.join(serverRoot, ".env"),
         path.join(projectRoot, ".env.local"),
         path.join(projectRoot, ".env"),
+        path.join(serverRoot, "env"),
     ]);
 }
 

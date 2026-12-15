@@ -1,3 +1,4 @@
+const {pickupOnly}=require('../config/commercePhase');
 // Orders.
 //
 //   GET  /api/orders/quote?cartId=...   — priced cart summary for checkout
@@ -41,16 +42,22 @@ function sendError(res, error, fallbackMessage) {
 }
 
 const {readRules,evaluateRules}=require("../services/checkoutRules");
-router.get("/pickup-check", (req, res) => {
-    res.json({ success: true, available: false, message: "Store pickup is not available. Please choose home delivery." });
+function publicDeliveryRules(rules) {
+ return {homeEnabled:rules.homeEnabled,pickupEnabled:rules.pickupEnabled,localEnabled:rules.localEnabled,pickupAddress:rules.pickupAddress,pickupInstructions:rules.pickupInstructions,localInstructions:rules.localInstructions,localZips:rules.localZips,localState:rules.localState||null};
+}
+router.get('/fulfillment-options',async(req,res)=>{
+ try{res.json({success:true,...publicDeliveryRules(await readRules(pool))});}catch(error){sendError(res,error,'Unable to load delivery options');}
+});
+router.get('/pickup-check',async(req,res)=>{
+ try{const rules=await readRules(pool);res.json({success:true,available:rules.pickupEnabled,address:rules.pickupAddress,message:rules.pickupEnabled?rules.pickupInstructions:'Store pickup is unavailable.'});}catch(error){sendError(res,error,'Unable to check pickup');}
 });
 router.get("/checkout-config", requireCustomer, async (req, res) => {
     let taxReady = true;
     try { await getGstSettings(); } catch { taxReady = false; }
     const rules=await readRules(pool);
-    res.json({ success: true, currency: "USD", pickupEnabled: rules.pickupEnabled, localEnabled:rules.localEnabled, homeEnabled:rules.homeEnabled, ageRequired:rules.ageRequired, minimumAge:rules.minimumAge, pickupAddress:rules.pickupAddress, pickupInstructions:rules.pickupInstructions,
-        paymentMethods: paymentMethods().codEnabled ? [{ id: "cod", label: "Cash on delivery" }] : [],
-        taxReady, message: !taxReady ? "Checkout is unavailable until the store configures sales tax." : !paymentMethods().codEnabled ? "Cash on delivery is currently unavailable." : "Pay cash when your order is delivered." });
+    res.json({ success: true, commercePhase: pickupOnly()?1:2, currency: "USD", pickupEnabled: rules.pickupEnabled, localEnabled:rules.localEnabled, homeEnabled:rules.homeEnabled, ageRequired:rules.ageRequired, minimumAge:rules.minimumAge, localZips:rules.localZips, localState:rules.localState||null, localInstructions:rules.localInstructions, pickupAddress:rules.pickupAddress, pickupInstructions:rules.pickupInstructions,
+        paymentMethods: paymentMethods().codEnabled ? [{ id: "cod", label: pickupOnly()?"Cash at pickup":"Cash on delivery" }] : [],
+        taxReady, message: !taxReady ? "Checkout is unavailable until the store configures sales tax." : !paymentMethods().codEnabled ? "Cash on delivery is currently unavailable." : pickupOnly()?"Pay cash at the store when collecting your order.":"Pay cash when your order is delivered." });
 });
 
 router.get("/quote", requireCustomer, async (req, res) => {
@@ -86,6 +93,7 @@ router.post("/place-order", requireCustomer, async (req, res) => {
             return res.json({ success: true, order: toPublicOrder(previous.rows[0]), alreadyPlaced: true });
         }
         if (cart.rows[0].status !== "active") throw new HttpError(409, "This cart has already been checked out");
+        if(req.body.ageConfirmed!==true || req.body.termsAccepted!==true || req.body.privacyAcknowledged!==true) throw new HttpError(400,'Confirm your age and acknowledge the required policies before placing your order.');
         const eligibility=await evaluateRules(client,{customerId:req.customer.id,delivery:req.body.delivery||'home',state:req.body.shippingAddress?.state,zipCode:req.body.shippingAddress?.zipCode});
         const requestedAddress=req.body.delivery==='pickup'?{...eligibility.rules.pickupAddress,fullName:req.body.shippingAddress?.fullName,phone:req.body.shippingAddress?.phone,country:'US'}:req.body.shippingAddress;
         const addressCheck = validateShippingAddress(requestedAddress);
@@ -102,8 +110,10 @@ router.post("/place-order", requireCustomer, async (req, res) => {
         const order = await createOrder(client, { cartId, customerId: req.customer.id, customer: customerCheck.customer,
             items, totals, shippingAddress: addressCheck.address, paymentMethod: "cod", paymentStatus: "pending",
             status: "confirmed", couponCode: coupon.code, giftMessage: sanitizeGiftMessage(req.body.giftMessage) });
+        eligibility.details.consents={ageConfirmed:true,declaredMinimumAge:18,termsAccepted:true,privacyAcknowledged:true,acceptedAt:new Date().toISOString(),termsPath:'/policies/terms-of-service',privacyPath:'/policies/privacy-policy'};
         await client.query('UPDATE orders SET delivery_method=$2, fulfillment_details=$3 WHERE id=$1',[order.id,req.body.delivery||'home',JSON.stringify(eligibility.details)]);
         order.delivery_method=req.body.delivery||'home';order.fulfillment_details=eligibility.details;
+        await client.query('UPDATE customers SET full_name=$2, phone=$3 WHERE id=$1',[req.customer.id,customerCheck.customer.fullName || addressCheck.address.fullName,addressCheck.address.phone]);
         await recordCustomerPurchase(client, req.customer.id, order.total_amount);
         await closeCart(client, cartId);
         await client.query("COMMIT");
@@ -159,17 +169,20 @@ router.post("/:id/admin-cancel", requireAdmin, cancellationHandler("admin"));
 // enough to actually reconcile a payment, a customer's own receipt doesn't.
 router.get("/", requireAdmin, async (req, res) => {
     try {
+        const page=Math.max(1,parseInt(req.query.page,10)||1);
+        const limit=Math.min(200,Math.max(1,parseInt(req.query.limit,10)||200));
+        const total=Number((await pool.query('SELECT COUNT(*) AS total FROM orders')).rows[0].total);
         const result = await pool.query(
             `SELECT o.*, c.full_name AS customer_name, c.email AS customer_email, c.phone AS customer_phone
              FROM orders o
              LEFT JOIN customers c ON c.id = o.customer_id
-             ORDER BY o.created_at DESC
-             LIMIT 200`
+             ORDER BY o.created_at DESC, o.id DESC
+             LIMIT $1 OFFSET $2`, [limit,(page-1)*limit]
         );
 
         res.json({
             success: true,
-            count: result.rows.length,
+            count: result.rows.length, total, page, totalPages: Math.ceil(total/limit),
             orders: result.rows.map((row) => ({
                 ...toPublicOrder(row),
                 customer_id: row.customer_id,
@@ -200,7 +213,7 @@ router.post("/:id/ship", requireAdmin, async (req, res) => {
         const order = result.rows[0];
         if (!order) throw new HttpError(404, "Order not found");
 
-        if(order.delivery_method && order.delivery_method !== "home") throw new HttpError(409,"Use the pickup/local delivery completion action for this order.");
+        if(pickupOnly() || (order.delivery_method && order.delivery_method !== "home")) throw new HttpError(409,"Use the pickup/local delivery completion action for this order.");
         if (order.status !== "confirmed") {
             throw new HttpError(409, "Only confirmed orders can be shipped.");
         }

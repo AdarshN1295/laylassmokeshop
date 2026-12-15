@@ -1,3 +1,4 @@
+import { pickupOnly } from "../../../shared/commercePhase";
 import CancelOrderForm from "./CancelOrderForm";
 // One order, in full: line items, shipping address, and exactly how it was
 // paid — the Razorpay order/payment ids and the gateway's own payment_details
@@ -55,7 +56,7 @@ function formatDate(value) {
 // show up depending on the instrument (card / UPI / netbanking / wallet).
 function describePaymentInstrument(order) {
   const d = order.payment_details;
-  if (order.payment_method === "cod") return "Cash on Delivery";
+  if (order.payment_method === "cod") return order.delivery_method === "pickup" ? "Cash at pickup" : "Cash on Delivery";
   if (!d) return order.payment_method === "razorpay" ? "Online payment" : order.payment_method || "—";
 
   if (d.card_network) return `${d.card_network} card${d.card_last4 ? ` •••• ${d.card_last4}` : ""}`;
@@ -133,7 +134,7 @@ export default function OrderDetailPanel({ order: orderProp, onClose, onViewCust
   const customerPhone = order.customer_phone || order.customer?.phone;
   const address = order.shipping_address;
   const fulfilmentStatus = order.fulfilment_status || "unfulfilled";
-  const canShip = (!order.delivery_method || order.delivery_method === "home") && order.status === "confirmed" && fulfilmentStatus === "unfulfilled";
+  const canShip = !pickupOnly && (!order.delivery_method || order.delivery_method === "home") && order.status === "confirmed" && fulfilmentStatus === "unfulfilled";
 
   return (
     <div
@@ -160,7 +161,7 @@ export default function OrderDetailPanel({ order: orderProp, onClose, onViewCust
 
         <div className="overflow-y-auto px-5 py-4">
           <p className="mb-3 text-sm">Delivery method: {order.delivery_method || 'home'}</p>
-          {['pickup','local'].includes(order.delivery_method) && order.status==='confirmed' && order.fulfilment_status==='unfulfilled' && <button className="my-3 rounded bg-admin-accent px-4 py-2 disabled:opacity-50" disabled={order.payment_status!=='paid'||shipping} onClick={async()=>{setShipping(true);try{const {data}=await api.post(`/orders/${order.id}/complete-local`);const updated={...order,...data.order};setOrder(updated);onOrderUpdated?.(updated);}catch(error){setCollectionError(error.response?.data?.message||'Unable to complete');}finally{setShipping(false);}}}>Confirm {order.delivery_method==='pickup'?'handover':'local delivery'} (collect cash first)</button>}
+          {['pickup','local'].includes(order.delivery_method) && order.status==='confirmed' && order.fulfilment_status==='unfulfilled' && <button className="my-3 rounded bg-admin-accent px-4 py-2 disabled:opacity-50" disabled={order.payment_status!=='paid'||shipping} onClick={async()=>{setShipping(true);try{const {data}=await api.post(`/orders/${order.id}/complete-local`);const updated={...order,...data.order};setOrder(updated);onOrderUpdated?.(updated);}catch(error){setCollectionError(error.response?.data?.message||'Unable to complete');}finally{setShipping(false);}}}>Confirm {order.delivery_method==='pickup'?'handover':'local delivery'} {order.payment_status === 'paid' ? '' : '(collect cash first)'}</button>}
           <CancelOrderForm key={order.id} order={order} onCancelled={updated => { setOrder(updated); onOrderUpdated?.(updated); }} />
           <div className="flex flex-wrap items-center gap-2">
             <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${ORDER_STATUS_STYLES[order.status] || "bg-gray-100 text-gray-500"}`}>
@@ -177,9 +178,9 @@ export default function OrderDetailPanel({ order: orderProp, onClose, onViewCust
 
           {order.payment_method === "cod" && order.status === "confirmed" && order.payment_status === "pending" && (
             <section className="my-4 rounded-xl border border-gray-200 bg-gray-50 p-4">
-              <p className="text-sm text-gray-700">Cash on delivery: payment is still due.</p>
+              <p className="text-sm text-gray-700">{order.delivery_method === "pickup" ? "Cash is due at store pickup." : "Cash on delivery: payment is still due."}</p>
               <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" checked={cashConfirmed} disabled={collecting} onChange={event => setCashConfirmed(event.target.checked)} />I confirm that the cash has been collected.</label>
-              <button type="button" onClick={collectCash} disabled={!cashConfirmed || collecting} className="mt-3 rounded-lg bg-admin-accent px-4 py-2 text-sm disabled:opacity-40">{collecting ? "Recording..." : "Mark COD payment collected"}</button>
+              <button type="button" onClick={collectCash} disabled={!cashConfirmed || collecting} className="mt-3 rounded-lg bg-admin-accent px-4 py-2 text-sm disabled:opacity-40">{collecting ? "Recording..." : "Record cash collected"}</button>
               {collectionError && <p role="alert" className="text-sm text-red-700">{collectionError}</p>}
             </section>
           )}
@@ -237,7 +238,7 @@ export default function OrderDetailPanel({ order: orderProp, onClose, onViewCust
             <div className="mt-4">
               <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
                 <MapPin className="h-3.5 w-3.5" />
-                Shipping address
+                {order.delivery_method === "pickup" ? "Store pickup location" : "Shipping address"}
               </p>
               <div className="rounded-xl border border-gray-100 p-4 text-sm text-gray-600">
                 <p className="font-medium text-gray-800">{address.fullName}</p>
@@ -262,7 +263,7 @@ export default function OrderDetailPanel({ order: orderProp, onClose, onViewCust
           )}
 
           {/* Fulfilment */}
-          <div className="mt-4">
+          {pickupOnly ? <p className="mt-4 rounded-xl border border-gray-100 p-4 text-sm">{order.delivery_method === "pickup" ? (fulfilmentStatus === "delivered" ? "Collected from store" : "Awaiting store pickup. Record cash collection, then confirm handover above.") : "Delivery fulfillment is paused during Phase 1."}</p> : <div className="mt-4">
             <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
               <Truck className="h-3.5 w-3.5" />
               Fulfilment
@@ -342,6 +343,7 @@ export default function OrderDetailPanel({ order: orderProp, onClose, onViewCust
             </div>
           </div>
 
+          }
           {/* Payment */}
           <div className="mt-4">
             <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
@@ -385,7 +387,7 @@ export default function OrderDetailPanel({ order: orderProp, onClose, onViewCust
                 </div>
               )}
               <div className="flex items-center justify-between text-gray-500">
-                <span>Shipping</span>
+                <span>{order.delivery_method === "pickup" ? "Pickup" : "Shipping"}</span>
                 <span className="text-gray-800">{order.shipping_amount > 0 ? formatUSD(order.shipping_amount) : "FREE"}</span>
               </div>
               {order.cod_fee > 0 && (

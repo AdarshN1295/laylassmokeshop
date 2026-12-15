@@ -201,7 +201,7 @@ export default function Cart() {
                 <Icon name="truck" className="mt-0.5 h-5 w-5 text-[#59dce5]" />
                 <div className="min-w-0 flex-1">
                   <p className="m-0 text-[12px] text-[#a9d0dc]">
-                    Review available delivery methods and the final total at checkout.
+                    Review store pickup and the final total at checkout.
                   </p>
                   <p className="m-0 mt-2 text-[10px] text-[#67879e]">
                     Shipping eligibility and charges are confirmed at checkout.
@@ -252,7 +252,7 @@ export default function Cart() {
               </dl>
               <Link to="/checkout" className="mt-5 flex w-full items-center justify-center rounded-lg bg-[#00e7e8] px-5 py-3 text-sm font-semibold text-[#03212b]">Proceed to checkout</Link>
               <p className="m-0 mt-3 text-center text-[10px] text-[#68869d]">
-                Final shipping and taxes appear at checkout.
+                Your final total and applicable taxes appear at checkout.
               </p>
               <div className="mt-6 flex items-center gap-3 border-0 border-t border-solid border-[#20364a] pt-5 text-[11px] text-[#8eafc2]">
                 <Icon name="shield" className="h-5 w-5 text-[#5bbac8]" />

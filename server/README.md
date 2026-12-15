@@ -329,3 +329,15 @@ before creating a customer session. If SMTP sending fails it does not report
 that an OTP was sent successfully. Run npm run email:check from server to verify
 SMTP connectivity/authentication, then request a sign-in code to verify inbox
 delivery. No credentials belong in frontend environment files.
+
+
+## Proxy and environment configuration
+TRUST_PROXY_HOPS defaults to 0 (direct connections). Behind the hosting reverse
+proxy set the actual trusted hop count, usually 1, and prevent direct public access
+to the application port. This controls client-IP rate limiting and secure cookies.
+Use ENV_FILE with an absolute path to select server/env explicitly if .env also
+exists. Existing process variables take priority; server/env is a fallback only.
+
+Admin order listing supports page and limit (maximum 200); total and totalPages
+are returned. Public product listing excludes draft/archive items. Admin clients
+use the authenticated /api/product/admin/data endpoint for the complete catalog.

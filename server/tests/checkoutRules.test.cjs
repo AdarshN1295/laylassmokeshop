@@ -1,3 +1,4 @@
+process.env.COMMERCE_PHASE='2';
 const {test}=require('node:test');const assert=require('node:assert/strict');
 const {defaults,validateRules,evaluateRules}=require('../src/services/checkoutRules');
 const {computeTotals}=require('../src/services/pricing');
@@ -19,4 +20,15 @@ test('higher minimum age requires new approval and blocked states cannot be bypa
  await assert.rejects(evaluateRules(db,{customerId:'x',state:'OH'}),e=>e.status===403);
  rules.blockedStates=['OH'];
  await assert.rejects(evaluateRules(db,{customerId:'x',state:'Ohio'}),e=>e.status===409);
+});
+
+test('approved delivery configuration covers fifty states and only the approved Ohio local ZIPs',async()=>{
+ const approved=require('../src/config/approvedDelivery.json');
+ assert.equal(new Set(approved.allowedStates).size,50);
+ const rules={...defaults,...approved};const db={query:async()=>({rows:[{data:rules}]})};
+ for(const state of approved.allowedStates)await evaluateRules(db,{delivery:'home',state});
+ for(const zipCode of ['43201','43202','43210','43212','43214','43215','43201-1234'])await evaluateRules(db,{delivery:'local',state:'OH',zipCode});
+ for(const [state,zipCode] of [['OH','43203'],['CA','43201'],['OH','43201xyz']])await assert.rejects(evaluateRules(db,{delivery:'local',state,zipCode}),e=>e.status===409);
+ const pickup=await evaluateRules(db,{delivery:'pickup',state:'CA'});assert.equal(pickup.state,'OH');assert.equal(pickup.details.address.address1,'2498 Summit St');
+ rules.blockedStates=['CA'];await assert.rejects(evaluateRules(db,{delivery:'home',state:'CA'}),e=>e.status===409);
 });
