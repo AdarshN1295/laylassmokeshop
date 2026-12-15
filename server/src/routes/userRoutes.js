@@ -130,9 +130,14 @@ async function findProduct(id) {
     return productRow(result.rows[0]);
 }
 
+router.get('/product/admin/data', requireAdmin, async(req,res)=>{
+    try { const result=await pool.query('SELECT * FROM products ORDER BY created_at DESC, id'); res.json({success:true,count:result.rows.length,body:result.rows.map(productRow)}); }
+    catch(error){console.error(error);res.status(500).json({success:false,message:'Unable to load products'});}
+});
 router.get("/product/get/data", async (req, res)=>{
     try{
-        const result = await pool.query("SELECT * FROM products");
+        const result = await pool.query(`SELECT p.*, COALESCE(r.review_count,0) AS reviews, COALESCE(r.average_rating,0) AS rating
+            FROM products p LEFT JOIN (SELECT product_id, COUNT(*) AS review_count, AVG(rating) AS average_rating FROM reviews WHERE status='approved' GROUP BY product_id) r ON r.product_id=p.id WHERE p.status='active' ORDER BY p.created_at DESC, p.id`);
         res.status(200).json({
             success: true,
             count: result.rows.length,
@@ -149,7 +154,7 @@ router.get("/product/get/data", async (req, res)=>{
 router.post("/product/get/order-details", async (req, res)=>{
     try{
         const { id } = req.body
-        const result = await pool.query("SELECT * FROM products WHERE id = $1", [id]);
+        const result = await pool.query("SELECT * FROM products WHERE id = $1 AND status = 'active'", [id]);
         res.status(200).json({
             success: true,
             count: result.rows.length,

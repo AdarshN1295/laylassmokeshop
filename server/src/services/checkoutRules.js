@@ -1,6 +1,8 @@
+const {pickupOnly}=require('../config/commercePhase');
+const approved=require('../config/approvedDelivery.json');
 const {HttpError}=require('./orderService');
 const defaults={ageRequired:false,minimumAge:21,homeFee:0,localFee:0,homeEnabled:true,pickupEnabled:false,localEnabled:false,allowedStates:[],blockedStates:[],localZips:[],pickupAddress:{},pickupInstructions:'',localInstructions:''};
-async function readRules(db){const row=(await db.query("SELECT data FROM store_settings WHERE section='checkout-rules'")).rows[0];const data=typeof row?.data==='string'?JSON.parse(row.data):row?.data;return {...defaults,...data};}
+async function readRules(db){const row=(await db.query("SELECT data FROM store_settings WHERE section='checkout-rules'")).rows[0];const data=typeof row?.data==='string'?JSON.parse(row.data):row?.data;const rules={...defaults,...data};return pickupOnly()?{...rules,homeEnabled:false,localEnabled:false,pickupEnabled:true,pickupAddress:{...approved.pickupAddress,...rules.pickupAddress},pickupInstructions:rules.pickupInstructions||approved.pickupInstructions}:rules;}
 function validateRules(data){
  if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Invalid rules');
  for(const key of ['homeFee','localFee'])if(data[key]!==undefined&&(!Number.isFinite(data[key])||data[key]<0||data[key]>10000))throw new Error('Invalid delivery fee');
@@ -19,7 +21,8 @@ async function evaluateRules(db,{customerId,delivery='home',state,zipCode}){
  const destination=normalizeUsState(delivery==='pickup'?rules.pickupAddress.state:state);
  if(!destination)throw new HttpError(400,'Select a valid US state');
  if(rules.blockedStates.includes(destination)||(rules.allowedStates.length&&!rules.allowedStates.includes(destination)))throw new HttpError(409,'Orders are not available for this destination');
- if(delivery==='local'&&!rules.localZips.includes(String(zipCode||'').slice(0,5)))throw new HttpError(409,'Local delivery is not available for this ZIP code');
+ if(delivery==='local'&&rules.localState&&destination!==rules.localState)throw new HttpError(409,'Local delivery is not available in this state');
+ if(delivery==='local'&&(!/^\d{5}(?:-\d{4})?$/.test(String(zipCode||''))||!rules.localZips.includes(String(zipCode).slice(0,5))))throw new HttpError(409,'Local delivery is not available for this ZIP code');
  if(rules.ageRequired){const customer=(await db.query('SELECT age_verified_at, age_verified_minimum FROM customers WHERE id=$1',[customerId])).rows[0];if(!customer?.age_verified_at || Number(customer.age_verified_minimum||0)<rules.minimumAge)throw new HttpError(403,'Age verification is required. Contact the store to complete verification before ordering.');}
  return {rules,state:destination,details:delivery==='pickup'?{address:rules.pickupAddress,instructions:rules.pickupInstructions}:delivery==='local'?{instructions:rules.localInstructions}:{}};
 }

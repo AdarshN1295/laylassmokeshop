@@ -80,7 +80,7 @@ export default function Login() {
       <section className="mx-auto flex min-h-[calc(100svh-100px)] max-w-[520px] items-center px-5 pb-20 pt-8">
         <section className="w-full rounded-2xl border border-[#2a3b54] bg-[#0e192b]/90 p-7 shadow-[0_24px_90px_#0005] sm:p-10" aria-labelledby="login-title">
           <div className="mb-7">
-            <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#00e7e8]">Layla's Smoke Shop</span>
+            <img src="/logo.avif" alt="Layla's Smoke Shop" className="mb-2 h-12 w-40 object-contain object-left" />
             <h1 id="login-title" className="mb-2 mt-3 font-['Barlow_Condensed',Arial,sans-serif] text-4xl font-bold uppercase tracking-wide">{step === "success" ? "You're signed in" : step === "otp" ? "Check your email" : "Welcome back"}</h1>
             <p className="m-0 text-sm leading-6 text-[#a8bad0]">{step === "success" ? `Welcome to Layla's, ${email}.` : step === "otp" ? `Enter the 4-digit code sent to ${email}.` : "Enter your email to sign in or create an account."}</p>
           </div>

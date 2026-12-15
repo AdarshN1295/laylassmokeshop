@@ -1,3 +1,4 @@
+process.env.COMMERCE_PHASE='2';
 // Opt-in local database acceptance test. All test records are rolled back.
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
@@ -9,6 +10,7 @@ test('shopping API: stock, persistence, account merge and owner isolation', {ski
  const dbPath=require.resolve('../src/config/db');const pool=require(dbPath);
  const connection=await pool.connect();let server;let nesting=0;
  await connection.query('BEGIN');
+ await connection.query("INSERT INTO store_settings(section,data) VALUES('checkout-rules',$1) ON CONFLICT(section) DO UPDATE SET data=EXCLUDED.data",[JSON.stringify({homeEnabled:true,pickupEnabled:false,localEnabled:false,ageRequired:false,allowedStates:[],blockedStates:[],localZips:[],homeFee:0,localFee:0})]);
  const transaction={
   async query(sql,params){
    if(sql==='BEGIN'){nesting++;return connection.query(`SAVEPOINT shopping_${nesting}`);}
@@ -71,11 +73,14 @@ test('shopping API: stock, persistence, account merge and owner isolation', {ski
   assert.deepEqual((await call('/orders/checkout-config','GET',undefined,token)).paymentMethods,[]);
   assert.equal((await call('/orders/place-order','POST',{},token)).status,503);
   process.env.COD_ENABLED='true';
-  const checkout={cartId:ownedCart.id,paymentMethod:'cod',shippingAddress:addressInput,expectedTotal:26.25};
+  const checkout={ageConfirmed:true,termsAccepted:true,privacyAcknowledged:true,cartId:ownedCart.id,paymentMethod:'cod',shippingAddress:addressInput,expectedTotal:26.25};
   assert.equal((await call('/orders/place-order','POST',checkout,otherToken)).status,404);
   assert.equal((await call('/orders/place-order','POST',{...checkout,expectedTotal:1},token)).status,409);
+  assert.equal((await call('/orders/place-order','POST',{...checkout,termsAccepted:false},token)).status,400);
+  assert.equal((await call('/orders/place-order','POST',{...checkout,ageConfirmed:false},token)).status,400);
+  assert.equal((await call('/orders/place-order','POST',{...checkout,privacyAcknowledged:false},token)).status,400);
   const placed=await call('/orders/place-order','POST',checkout,token);
-  assert.equal(placed.status,201);assert.equal(placed.order.customer.email,customer.email);
+  assert.equal(placed.status,201);assert.equal(placed.order.fulfillment_details.consents.termsAccepted,true);assert.ok(placed.order.fulfillment_details.consents.acceptedAt);assert.equal(placed.order.customer.email,customer.email);
   assert.equal(placed.order.total_amount,26.25);assert.equal(placed.order.payment_status,'pending');
   const replay=await call('/orders/place-order','POST',checkout,token);
   assert.equal(replay.order.order_number,placed.order.order_number);assert.equal(replay.alreadyPlaced,true);
@@ -112,6 +117,11 @@ test('shopping API: stock, persistence, account merge and owner isolation', {ski
   let admin=(await connection.query('SELECT * FROM admin_users LIMIT 1')).rows[0];
   if(!admin){const id=randomUUID();await connection.query("INSERT INTO admin_users(id,email,password_hash,full_name,role) VALUES($1,$2,'unused','COD Test Owner','owner')",[id,`${id}@example.invalid`]);admin=(await connection.query('SELECT * FROM admin_users WHERE id=$1',[id])).rows[0];}
   const adminToken=require('../src/services/adminAuth').signAccessToken(admin);
+  const firstPage=await call('/orders?page=1&limit=1','GET',undefined,adminToken);
+  assert.equal(firstPage.status,200);assert.equal(firstPage.orders.length,1);assert.ok(firstPage.total>=2);assert.equal(firstPage.page,1);
+  const secondPage=await call('/orders?page=2&limit=1','GET',undefined,adminToken);
+  assert.equal(secondPage.orders.length,1);assert.notEqual(firstPage.orders[0].id,secondPage.orders[0].id);
+
   assert.equal((await call(`/orders/${placed.order.id}/collect-cod`,'POST',{confirmed:true},token)).status,401);
   assert.equal((await call(`/orders/${placed.order.id}/collect-cod`,'POST',{},adminToken)).status,400);
   const collected=await call(`/orders/${placed.order.id}/collect-cod`,'POST',{confirmed:true},adminToken);
@@ -185,6 +195,31 @@ test('shopping API: stock, persistence, account merge and owner isolation', {ski
   await call(`/cart/${blockedCart.id}/items/${productId}`,'DELETE',undefined,token);
   assert.equal((await call('/cart/mine','GET',undefined,token)).cart.items.length,0);
   assert.equal((await call(`/wishlist/${ownedWish.id}/items/${productId}`,'DELETE',undefined,token)).wishlist.items.length,0);
+
+  // Phase 1 must override saved Phase 2 settings and reject forged delivery/payment requests.
+  rules.blockedStates=[];await connection.query("UPDATE store_settings SET data=$1 WHERE section='checkout-rules'",[JSON.stringify(rules)]);
+  process.env.COMMERCE_PHASE='1';
+  process.env.ONLINE_PAYMENTS_ENABLED='true';
+  const phaseConfig=await call('/orders/checkout-config','GET',undefined,token);
+  assert.equal(phaseConfig.commercePhase,1);
+  assert.equal(phaseConfig.homeEnabled,false);assert.equal(phaseConfig.localEnabled,false);assert.equal(phaseConfig.pickupEnabled,true);
+  assert.deepEqual(phaseConfig.paymentMethods,[{id:'cod',label:'Cash at pickup'}]);
+  const phaseCart=(await call('/cart/mine','GET',undefined,token)).cart;
+  await call(`/cart/${phaseCart.id}/items`,'POST',{productId,quantity:1},token);
+  assert.equal((await call(`/orders/quote?cartId=${phaseCart.id}&state=OH&delivery=home`,'GET',undefined,token)).status,400);
+  assert.equal((await call(`/orders/quote?cartId=${phaseCart.id}&state=OH&delivery=local&zipCode=43215`,'GET',undefined,token)).status,400);
+  const phaseQuote=await call(`/orders/quote?cartId=${phaseCart.id}&state=OH&delivery=pickup`,'GET',undefined,token);
+  assert.equal(phaseQuote.status,200);assert.equal(Number(phaseQuote.totals.shippingAmount),0);
+  const phasePayload={...checkout,cartId:phaseCart.id,delivery:'pickup',shippingAddress:{fullName:'Pickup Customer',phone:addressInput.phone},expectedTotal:phaseQuote.totals.total};
+  assert.equal((await call('/orders/place-order','POST',{...phasePayload,paymentMethod:'razorpay'},token)).status,400);
+  const phaseOrder=await call('/orders/place-order','POST',phasePayload,token);
+  assert.equal(phaseOrder.status,201);assert.equal(phaseOrder.order.delivery_method,'pickup');assert.equal(phaseOrder.order.payment_status,'pending');
+  const profile=(await connection.query('SELECT full_name,phone FROM customers WHERE id=$1',[customerId])).rows[0];
+  assert.equal(profile.full_name,'Pickup Customer');assert.equal(profile.phone,phaseOrder.order.shipping_address.phone);
+  assert.equal((await call('/orders/place-order','POST',phasePayload,token)).order.id,phaseOrder.order.id);
+  assert.equal((await call(`/orders/${phaseOrder.order.id}/complete-local`,'POST',{},adminToken)).status,409);
+  assert.equal((await call(`/orders/${phaseOrder.order.id}/collect-cod`,'POST',{confirmed:true},adminToken)).status,200);
+  assert.equal((await call(`/orders/${phaseOrder.order.id}/complete-local`,'POST',{},adminToken)).order.fulfilment_status,'delivered');
  } finally {
   if(server)await new Promise(resolve=>server.close(resolve));
   await connection.query('ROLLBACK');connection.release();await pool.end();

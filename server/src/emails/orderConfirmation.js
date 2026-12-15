@@ -160,7 +160,7 @@ function buildOrderConfirmationEmail(order, storefrontUrl) {
 
         order.payment_method === "cod"
 
-            ? "Cash on Delivery"
+            ? (order.delivery_method === "pickup" ? "Cash at store pickup" : "Cash on Delivery")
 
             : order.payment_status === "paid"
 
@@ -268,7 +268,7 @@ function buildOrderConfirmationEmail(order, storefrontUrl) {
 
                   <td style="font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:${MUTED};text-transform:uppercase;letter-spacing:0.5px;padding-bottom:8px;">
 
-                    Shipping to
+                    ${order.delivery_method === "pickup" ? "Store pickup location" : "Shipping to"}
 
                   </td>
 
@@ -282,7 +282,7 @@ function buildOrderConfirmationEmail(order, storefrontUrl) {
 
                     ${escapeHtml(address.address1)}${address.address2 ? `, ${escapeHtml(address.address2)}` : ""}<br />
 
-                    ${escapeHtml(address.city)}, ${escapeHtml(address.state)} ${escapeHtml(address.pincode)}<br />
+                    ${escapeHtml(address.city)}, ${escapeHtml(address.state)} ${escapeHtml(address.zipCode || address.pincode)}<br />
 
                     ${escapeHtml(address.phone)}
 
@@ -426,7 +426,7 @@ function buildAdminOrderNotificationEmail(order, storefrontUrl) {
 
         order.payment_method === "cod"
 
-            ? "Cash on Delivery"
+            ? (order.delivery_method === "pickup" ? "Cash at store pickup" : "Cash on Delivery")
 
             : order.payment_status === "paid"
 
@@ -548,7 +548,7 @@ function buildAdminOrderNotificationEmail(order, storefrontUrl) {
 
                   <td style="font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:${MUTED};text-transform:uppercase;letter-spacing:0.5px;padding-bottom:8px;">
 
-                    Shipping to
+                    ${order.delivery_method === "pickup" ? "Store pickup location" : "Shipping to"}
 
                   </td>
 
@@ -562,7 +562,7 @@ function buildAdminOrderNotificationEmail(order, storefrontUrl) {
 
                     ${escapeHtml(address.address1)}${address.address2 ? `, ${escapeHtml(address.address2)}` : ""}<br />
 
-                    ${escapeHtml(address.city)}, ${escapeHtml(address.state)} ${escapeHtml(address.pincode)}<br />
+                    ${escapeHtml(address.city)}, ${escapeHtml(address.state)} ${escapeHtml(address.zipCode || address.pincode)}<br />
 
                     ${escapeHtml(address.phone)}
 

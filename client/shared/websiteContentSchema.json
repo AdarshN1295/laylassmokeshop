@@ -165,9 +165,9 @@
           "fields": [
             {
               "key": "featured.text-1",
-              "label": "Caption - âœ¦ FEATURED PRODUCT",
+              "label": "Caption - ✦ FEATURED PRODUCT",
               "type": "text",
-              "default": "âœ¦ FEATURED PRODUCT"
+              "default": "✦ FEATURED PRODUCT"
             },
             {
               "key": "featured.text-2",
@@ -301,15 +301,15 @@
             },
             {
               "key": "story.text-2",
-              "label": "Section heading - ITâ€™S A LIFESTYLE.",
+              "label": "Section heading - IT’S A LIFESTYLE.",
               "type": "text",
-              "default": "ITâ€™S A LIFESTYLE."
+              "default": "IT’S A LIFESTYLE."
             },
             {
               "key": "story.text-3",
-              "label": "Paragraph - We believe smoking is a lifestyle statement â€”",
+              "label": "Paragraph - We believe smoking is a lifestyle statement —",
               "type": "text",
-              "default": "We believe smoking is a lifestyle statement â€”"
+              "default": "We believe smoking is a lifestyle statement —"
             },
             {
               "key": "story.text-4",
@@ -396,9 +396,9 @@
             },
             {
               "key": "culture.text-6",
-              "label": "Paragraph - More than products â€” itâ€™s a community.",
+              "label": "Paragraph - More than products — it’s a community.",
               "type": "text",
-              "default": "More than products â€” itâ€™s a community."
+              "default": "More than products — it’s a community."
             },
             {
               "key": "culture.text-7",
@@ -487,9 +487,9 @@
             },
             {
               "key": "social-section.text-5",
-              "label": "Link label - â—Ž Follow Us",
+              "label": "Link label - ◎ Follow Us",
               "type": "text",
-              "default": "â—Ž Follow Us"
+              "default": "◎ Follow Us"
             }
           ],
           "toggleable": true
@@ -539,7 +539,7 @@
               "key": "general.text-1",
               "label": "Input placeholder",
               "type": "text",
-              "default": "Find your next favoriteâ€¦"
+              "default": "Find your next favorite…"
             },
             {
               "key": "general.text-2",
@@ -745,7 +745,7 @@
               "key": "general.text-3",
               "label": "Input placeholder",
               "type": "text",
-              "default": "Search productsâ€¦"
+              "default": "Search products…"
             }
           ],
           "toggleable": false
@@ -855,7 +855,7 @@
               "key": "aside.text-7",
               "label": "Input placeholder",
               "type": "text",
-              "default": "Search brandsâ€¦"
+              "default": "Search brands…"
             },
             {
               "key": "aside.text-8",
@@ -926,9 +926,9 @@
             },
             {
               "key": "cl-results.text-9",
-              "label": "Text - Name: Aâ€“Z",
+              "label": "Text - Name: A–Z",
               "type": "text",
-              "default": "Name: Aâ€“Z"
+              "default": "Name: A–Z"
             },
             {
               "key": "cl-results.text-10",
@@ -999,9 +999,9 @@
           "fields": [
             {
               "key": "cl-newsletter.text-1",
-              "label": "Section heading - LETâ€™S GET IN",
+              "label": "Section heading - LET’S GET IN",
               "type": "text",
-              "default": "LETâ€™S GET IN "
+              "default": "LET’S GET IN "
             },
             {
               "key": "cl-newsletter.text-2",
@@ -1172,9 +1172,9 @@
             },
             {
               "key": "ab-hero.textarea-8",
-              "label": "Paragraph - Laylaâ€™s Smoke Shop is a local, independent smoke",
+              "label": "Paragraph - Layla’s Smoke Shop is a local, independent smoke",
               "type": "textarea",
-              "default": "Laylaâ€™s Smoke Shop is a local, independent smoke shop in Columbus, Ohio, built for people who appreciate quality flavors, great gear, and a welcoming community."
+              "default": "Layla’s Smoke Shop is a local, independent smoke shop in Columbus, Ohio, built for people who appreciate quality flavors, great gear, and a welcoming community."
             },
             {
               "key": "ab-hero.url-9",
@@ -1223,15 +1223,15 @@
             },
             {
               "key": "ab-story.textarea-4",
-              "label": "Paragraph - Laylaâ€™s started with a simple idea â€” to create a",
+              "label": "Paragraph - Layla’s started with a simple idea — to create a",
               "type": "textarea",
-              "default": "Laylaâ€™s started with a simple idea â€” to create a space where everyone feels comfortable exploring, learning, and enjoying their vaping and smoking experience."
+              "default": "Layla’s started with a simple idea — to create a space where everyone feels comfortable exploring, learning, and enjoying their vaping and smoking experience."
             },
             {
               "key": "ab-story.textarea-5",
               "label": "Paragraph - What began as a small local shop in Columbus has",
               "type": "textarea",
-              "default": "What began as a small local shop in Columbus has grown into a trusted destination for premium vapes, tobacco, hookah, accessories, and more â€” both in-store and online."
+              "default": "What began as a small local shop in Columbus has grown into a trusted destination for premium vapes, tobacco, hookah, accessories, and more — both in-store and online."
             }
           ],
           "toggleable": true
@@ -1260,15 +1260,15 @@
             },
             {
               "key": "ab-purpose.textarea-4",
-              "label": "Paragraph - We exist for the people who donâ€™t want boring or",
+              "label": "Paragraph - We exist for the people who don’t want boring or",
               "type": "textarea",
-              "default": "We exist for the people who donâ€™t want boring or boxed-in experiences. Whether youâ€™re a first-time visitor or a long-time vaper, we want you to feel at ease, welcomed, and understood."
+              "default": "We exist for the people who don’t want boring or boxed-in experiences. Whether you’re a first-time visitor or a long-time vaper, we want you to feel at ease, welcomed, and understood."
             },
             {
               "key": "ab-purpose.textarea-5",
-              "label": "Paragraph - Laylaâ€™s is about more than products â€” itâ€™s about",
+              "label": "Paragraph - Layla’s is about more than products — it’s about",
               "type": "textarea",
-              "default": "Laylaâ€™s is about more than products â€” itâ€™s about community, self-expression, and creating moments that feel a little more you."
+              "default": "Layla’s is about more than products — it’s about community, self-expression, and creating moments that feel a little more you."
             },
             {
               "key": "ab-purpose.url-6",
@@ -1297,9 +1297,9 @@
             },
             {
               "key": "ab-values.text-2",
-              "label": "Paragraph - Itâ€™s the little things that make a big differenc",
+              "label": "Paragraph - It’s the little things that make a big differenc",
               "type": "text",
-              "default": "Itâ€™s the little things that make a big difference."
+              "default": "It’s the little things that make a big difference."
             }
           ],
           "toggleable": true
@@ -1316,15 +1316,15 @@
             },
             {
               "key": "ab-store.text-2",
-              "label": "Paragraph - Come say hi â€” weâ€™d love to meet you.",
+              "label": "Paragraph - Come say hi — we’d love to meet you.",
               "type": "text",
-              "default": "Come say hi â€” weâ€™d love to meet you."
+              "default": "Come say hi — we’d love to meet you."
             },
             {
               "key": "ab-store.text-3",
-              "label": "Subheading - Laylaâ€™s Smoke Shop",
+              "label": "Subheading - Layla’s Smoke Shop",
               "type": "text",
-              "default": "Laylaâ€™s Smoke Shop"
+              "default": "Layla’s Smoke Shop"
             },
             {
               "key": "ab-store.text-4",
@@ -1379,7 +1379,7 @@
               "key": "general.text-1",
               "label": "Input placeholder",
               "type": "text",
-              "default": "Search productsâ€¦"
+              "default": "Search products…"
             },
             {
               "key": "general.text-2",
@@ -1545,9 +1545,9 @@
             },
             {
               "key": "ct-hero.text-5",
-              "label": "Section heading - Weâ€™re here for you.",
+              "label": "Section heading - We’re here for you.",
               "type": "text",
-              "default": "Weâ€™re here for you."
+              "default": "We’re here for you."
             },
             {
               "key": "ct-hero.text-6",
@@ -1557,9 +1557,9 @@
             },
             {
               "key": "ct-hero.text-7",
-              "label": "Paragraph - Reach out anytime â€” we usually respond within 24",
+              "label": "Paragraph - Reach out anytime — we usually respond within 24",
               "type": "text",
-              "default": "Reach out anytime â€” we usually respond within 24 hours."
+              "default": "Reach out anytime — we usually respond within 24 hours."
             },
             {
               "key": "ct-hero.background",
@@ -1584,9 +1584,9 @@
             },
             {
               "key": "ct-message-panel.text-2",
-              "label": "Paragraph - Fill out the form below and weâ€™ll get back to yo",
+              "label": "Paragraph - Fill out the form below and we’ll get back to yo",
               "type": "text",
-              "default": "Fill out the form below and weâ€™ll get back to you as soon as possible."
+              "default": "Fill out the form below and we’ll get back to you as soon as possible."
             },
             {
               "key": "ct-message-panel.text-3",
@@ -1850,9 +1850,9 @@
             },
             {
               "key": "section-2.text-6",
-              "label": "Caption - Weâ€™re here.",
+              "label": "Caption - We’re here.",
               "type": "text",
-              "default": "Weâ€™re here."
+              "default": "We’re here."
             },
             {
               "key": "section-2.text-7",
@@ -1870,7 +1870,7 @@
               "key": "section-2.text-9",
               "label": "Input placeholder",
               "type": "text",
-              "default": "Search a question or keywordâ€¦"
+              "default": "Search a question or keyword…"
             }
           ],
           "toggleable": true
@@ -1988,7 +1988,7 @@
               "id": "change",
               "category": "Orders",
               "question": "Can I change or cancel an order?",
-              "answer": "Contact us with your order number and the change you need. Weâ€™ll check the orderâ€™s status and explain which options are available before making any changes."
+              "answer": "Contact us with your order number and the change you need. We’ll check the order’s status and explain which options are available before making any changes."
             },
             {
               "id": "delivery",
@@ -2006,7 +2006,7 @@
               "id": "return",
               "category": "Returns",
               "question": "How do I ask about a return?",
-              "answer": "Send our team your order number, the item name, and a short explanation of the issue. Weâ€™ll explain the applicable return conditions and next steps. Keep the item and its packaging until you hear from us."
+              "answer": "Send our team your order number, the item name, and a short explanation of the issue. We’ll explain the applicable return conditions and next steps. Keep the item and its packaging until you hear from us."
             },
             {
               "id": "damaged",
@@ -2018,7 +2018,7 @@
               "id": "choose",
               "category": "Products",
               "question": "Can you help me choose a product?",
-              "answer": "Of course. Tell us what youâ€™re looking for and any questions you have about the available products. Our team can explain product details and help you explore the selection."
+              "answer": "Of course. Tell us what you’re looking for and any questions you have about the available products. Our team can explain product details and help you explore the selection."
             },
             {
               "id": "stock",
@@ -2030,7 +2030,7 @@
               "id": "care",
               "category": "Products",
               "question": "Where can I find device instructions?",
-              "answer": "Start with the manufacturerâ€™s instructions included with your device. If you need help finding product documentation or understanding a productâ€™s features, contact us with the model name."
+              "answer": "Start with the manufacturer’s instructions included with your device. If you need help finding product documentation or understanding a product’s features, contact us with the model name."
             }
           ]
         }
@@ -2046,9 +2046,9 @@
           "fields": [
             {
               "key": "bl-hero.text-1",
-              "label": "Main heading - LAYLAâ€™S BLOGS",
+              "label": "Main heading - LAYLA’S BLOGS",
               "type": "text",
-              "default": "LAYLAâ€™S BLOGS"
+              "default": "LAYLA’S BLOGS"
             },
             {
               "key": "bl-hero.text-2",
@@ -2064,9 +2064,9 @@
             },
             {
               "key": "bl-hero.text-4",
-              "label": "Paragraph - about the smoke culture â€” written for our commun",
+              "label": "Paragraph - about the smoke culture — written for our commun",
               "type": "text",
-              "default": " about the smoke culture â€” written for our community, by our team."
+              "default": " about the smoke culture — written for our community, by our team."
             }
           ],
           "toggleable": true
@@ -2098,7 +2098,7 @@
               "key": "bl-articles.text-1",
               "label": "Input placeholder",
               "type": "text",
-              "default": "Search articlesâ€¦"
+              "default": "Search articles…"
             },
             {
               "key": "bl-articles.text-2",
@@ -2188,9 +2188,9 @@
             },
             {
               "key": "general.text-4",
-              "label": "Caption - â˜… FEATURED ARTICLE",
+              "label": "Caption - ★ FEATURED ARTICLE",
               "type": "text",
-              "default": "â˜… FEATURED ARTICLE"
+              "default": "★ FEATURED ARTICLE"
             }
           ],
           "toggleable": false
@@ -2539,7 +2539,7 @@
             [
               "headset",
               "Dedicated Support",
-              "Weâ€™re here to help"
+              "We’re here to help"
             ]
           ]
         }

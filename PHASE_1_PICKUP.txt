@@ -1,0 +1,29 @@
+PHASE 1 - STORE PICKUP / CASH AT PICKUP
+
+Implemented
+- Customer adds products to cart or uses Buy Now and signs in with email OTP.
+- Checkout offers store pickup only, collects name and US phone, requires checkout consents, and shows the server-calculated total.
+- Pickup location: Layla's Smoke Shop, 2498 Summit St, Columbus, OH 43202.
+- Pickup has no shipping fee. Existing configured sales tax remains in use; no tax rates have been invented or changed.
+- Confirmed orders, item/address/contact snapshots, customer profile updates and stock reservations are saved transactionally.
+- Customers can view order confirmation/history and cancel eligible unpaid, unfulfilled orders.
+- Admin can view orders/customers, record cash received and then confirm store handover.
+- Shipping/local delivery ordering and online payments are disabled on the server, not just hidden in checkout.
+- Shipping fulfillment controls and the prepaid Payments admin tab are hidden for Phase 1.
+- Existing Phase 2 implementations and saved delivery settings are preserved.
+
+Phase settings
+- Server COMMERCE_PHASE defaults to 1. Set COMMERCE_PHASE=2 only when Phase 2 is ready.
+- Both frontend builds default to Phase 1. For Phase 2 build both with VITE_COMMERCE_PHASE=2 and enable server Phase 2 together.
+- Rebuild/restart the deployed application to apply these local changes. This work does not deploy the site.
+
+Details to confirm after implementation
+- Store pickup opening hours and how soon an order can be collected (no preparation-time promise or automated ready-for-pickup notification is configured).
+- Whether staff should verify customers before ordering, or check photo ID at collection. Existing age requirements remain unchanged; the age checkbox is not identity verification.
+- Working hosted database connection and email SMTP/app password. Local database API tests passed, but hosted MySQL and real OTP/email delivery need verification with your hosting credentials.
+- Accountant-approved tax configuration is still required; checkout intentionally blocks if no tax configuration exists. Tax work remains outside this phase's implementation scope.
+
+Verification
+- Backend database integration covers Phase 1 pickup order creation, saved customer contact, no shipping fee, duplicate-order recovery, cash collection and handover.
+- Existing Phase 2 regression coverage remains enabled separately.
+- Customer tests/lint and production builds checked. No manual browser or hosted end-to-end test is claimed.

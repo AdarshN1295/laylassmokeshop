@@ -1,0 +1,140 @@
+LAYLA'S SMOKE SHOP — PHASE 2 DEPLOYMENT HANDOFF
+Created: 4 December 2026
+
+PHASE 1 AND PHASE 2 FOLDERS
+---------------------------
+The existing project at the root remains the Phase 1 pickup project.
+
+PaymentCloud copy:
+  phase-2-paymentcloud/
+  Provider mode: PayEngine hosted payment link (PaymentCloud account)
+  Hostinger upload ZIP:
+  phase-2-paymentcloud/deploy/hostinger-laylas-app.zip
+
+PayPal copy:
+  phase-2-paypal/
+  Provider mode: PayPal Orders v2
+  Hostinger upload ZIP:
+  phase-2-paypal/deploy/hostinger-laylas-app.zip
+
+Upload only the ZIP for the provider you intend to deploy. These archives are
+already prepared with the storefront and admin production builds. Do not ZIP
+the parent folder or combine the two provider folders. Each ZIP has the
+Hostinger application files at its top level, including server.js.
+
+REBUILDING EITHER ZIP
+---------------------
+Open PowerShell in the selected provider folder, then run:
+
+  npm install --prefix client/admin --include=dev
+  npm run build --prefix client/admin
+  npm install --prefix client/customer --include=dev
+  npm run build --prefix client/customer
+  node scripts/prepare-hostinger-deploy.js
+
+The generated archive will be at:
+  deploy/hostinger-laylas-app.zip
+
+Hostinger app settings:
+  Application type: Node.js / Express
+  Application root: /
+  Startup file: server.js
+  Node.js: 20 or newer (Node 22+ recommended)
+
+Keep the database, JWT, email, storefront, upload directory, CORS, tax, and
+other existing Hostinger environment settings from the working Phase 1 app.
+The Phase 2 copies use the same existing database schema and migrations. Back
+up the database before changing the live app, and do not run two app copies
+against the same database at once unless that is intentional.
+
+PAYMENTCLOUD / PAYENGINE ENVIRONMENT
+-----------------------------------
+In Hostinger's environment settings for the PaymentCloud deployment, set:
+
+  COMMERCE_PHASE=2
+  PAYMENT_PROVIDER=paymentcloud
+  ONLINE_PAYMENTS_ENABLED=true
+  PAYMENTCLOUD_API_BASE_URL=<provider-assigned API host, without /api/payment-link>
+  PAYMENTCLOUD_PRIVATE_API_KEY=<private API secret>
+  PAYMENTCLOUD_MERCHANT_ID=<approved merchant ID>
+  PAYMENTCLOUD_WEBHOOK_SECRET=<secret for this webhook endpoint>
+  PAYMENTCLOUD_RESTRICTED_PRODUCTS_APPROVED=false
+
+The webhook receiver is:
+  https://YOUR_DOMAIN/api/payment/webhook
+
+Register that URL in the PayEngine / PaymentCloud portal and enable the
+PAYMENTLINK_PAID event. Use the endpoint's signing secret for
+PAYMENTCLOUD_WEBHOOK_SECRET. The app creates a one-time hosted payment link,
+redirects the customer to it, then marks the order paid only after a valid,
+signed PaymentCloud webhook matches the order amount and currency. If the
+merchant portal offers a hosted-checkout success redirect, point it to the
+store's /account page; the order confirmation email is sent after the verified
+webhook arrives.
+
+The store must have an active, underwritten PaymentCloud/PayEngine merchant
+account and the account must explicitly permit the actual tobacco/vape product
+catalogue. After written approval, set
+PAYMENTCLOUD_RESTRICTED_PRODUCTS_APPROVED=true. PaymentCloud may use an
+account-specific gateway host. Get the
+correct host, merchant ID, private key, and webhook secret from the provider;
+do not guess these values. The provider must approve the catalogue before
+enabling live payments.
+
+PAYPAL ENVIRONMENT
+------------------
+In Hostinger's environment settings for the PayPal deployment, set:
+
+  COMMERCE_PHASE=2
+  PAYMENT_PROVIDER=paypal
+  ONLINE_PAYMENTS_ENABLED=true
+  PAYPAL_ENV=sandbox
+  PAYPAL_CLIENT_ID=<PayPal REST app client ID>
+  PAYPAL_CLIENT_SECRET=<PayPal REST app secret>
+  PAYPAL_WEBHOOK_ID=<webhook ID registered for this app>
+  PAYPAL_TOBACCO_PREAPPROVAL_CONFIRMED=false
+
+Register this webhook URL in the PayPal developer dashboard:
+  https://YOUR_DOMAIN/api/payment/webhook
+
+Subscribe to PAYMENT.CAPTURE.COMPLETED. Keep PAYPAL_ENV=sandbox for sandbox
+credentials; set PAYPAL_ENV=live only with live credentials after approval and
+sandbox checkout have been confirmed.
+
+PayPal's current U.S. Acceptable Use Policy lists non-cigarette tobacco,
+e-cigarettes, and cigars as items requiring pre-approval. This store sells
+nicotine/vape and tobacco-related products, so PayPal checkout is deliberately
+blocked until PayPal has approved those sales in writing. Set
+PAYPAL_TOBACCO_PREAPPROVAL_CONFIRMED=true only after that approval. Adding API
+keys alone does not grant approval or make these sales permitted.
+
+SECURITY AND LAUNCH NOTES
+------------------------
+* Add credentials in Hostinger's environment-variable interface. Never put
+  real secrets in a ZIP, GitHub, frontend VITE_* variables, or a committed
+  .env file.
+* ONLINE_PAYMENTS_ENABLED should stay false until provider approval, live
+  credentials, and the signed webhook are configured. COD/pickup remains
+  available according to the Phase 2 checkout configuration.
+* The PayPal storefront return is verified server-side by capturing the
+  provider order. The signed webhook is also verified server-to-server.
+  PaymentCloud's signed webhook is the authority for marking hosted-link
+  payments as paid; a browser return alone is never treated as payment proof.
+* The Phase 2 source contains the integration and environment templates, but
+  live transactions cannot be completed without the merchant's real account
+  credentials, provider underwriting/approval, webhook registration, and a
+  sandbox checkout. Review the order amount, tax, product eligibility, age
+  checks, and fulfillment settings with the merchant before accepting orders.
+
+PROVIDER DOCUMENTATION
+----------------------
+PayPal checkout / Orders API:
+  https://developer.paypal.com/docs/checkout/
+PayPal U.S. Acceptable Use Policy:
+  https://www.paypal.com/us/legalhub/acceptableuse-full
+PaymentCloud developer portal:
+  https://pcdocs.paymentcloudinc.com/
+PayEngine create payment link API:
+  https://docs.payengine.co/payengine-api-v2.5/transactions/payment-links/create-payment-link
+PayEngine webhook signature verification:
+  https://docs.payengine.co/developer-docs/webhooks/check-signature

@@ -1,3 +1,4 @@
+import { pickupOnly } from "../../../shared/commercePhase";
 import Security from "../tabs/Security";
 import Taxation from "../tabs/Taxation";
 import React, { useEffect, useMemo, useState } from "react";
@@ -101,7 +102,7 @@ export default function Dashboard() {
       case "testimonials":
         return <Testimonials />;
       case "payments":
-        return <Payments />;
+        return pickupOnly ? <Orders /> : <Payments />;
       case "blogs":
         return <Blogs />;
       case "analytics":

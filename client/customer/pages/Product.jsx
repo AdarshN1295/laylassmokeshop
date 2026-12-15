@@ -1,3 +1,4 @@
+import { pickupOnly } from "../../shared/commercePhase";
 import ProductReviewForm from "../src/components/ProductReviewForm.jsx";
 import { useProductReviews } from "../src/lib/productReviews.js";
 import { useWebsiteContent, cmsText, cmsList, cmsHidden } from "../src/lib/websiteContent.js";
@@ -234,9 +235,9 @@ export default function Product() {
   const related = products.filter(item => item.id !== product?.id).slice(0, 5);
   const [selectedImageIndex, setImageIndex] = useState(0);
   const imageIndex = selectedImageIndex % gallery.length;
-  const [delivery, setDelivery] = useState("home");
+  const [delivery, setDelivery] = useState(pickupOnly ? "pickup" : "home");
   const [deliveryOptions,setDeliveryOptions]=useState(null);
-  useEffect(()=>{const controller=new AbortController();fetch(`${API_BASE_URL}/orders/fulfillment-options`,{signal:controller.signal}).then(async response=>{const data=await response.json();if(!response.ok)throw new Error();if(!controller.signal.aborted)setDeliveryOptions(data);}).catch(()=>{});return()=>controller.abort();},[]);
+  useEffect(()=>{const controller=new AbortController();fetch(`${API_BASE_URL}/orders/fulfillment-options`,{signal:controller.signal}).then(async response=>{const data=await response.json();if(!response.ok)throw new Error();if(!controller.signal.aborted){setDeliveryOptions(data);setDelivery(current=>data[current==='home'?'homeEnabled':current==='local'?'localEnabled':'pickupEnabled']?current:data.pickupEnabled?'pickup':data.homeEnabled?'home':'local');}}).catch(()=>{});return()=>controller.abort();},[]);
   const [quantity, setQuantity] = useState(1);
   const [tab, setTab] = useState(0);
   const { wishlistIds: wishlist, count: cartCount, busy: shoppingBusy } = useShopping();
@@ -407,8 +408,15 @@ export default function Product() {
               <strong>{product.inStock ? "In Stock" : "Out of Stock"}</strong> {product.stock != null && `(${product.stock} available)`}
             </p>
             <fieldset className={tw("pd-delivery")}>
-              <legend>{cmsText("product-page", "pd-product-layout.text-6")}</legend>
-              <div className={tw("pd-delivery-options")}>
+              <legend>{pickupOnly ? "Store pickup" : cmsText("product-page", "pd-product-layout.text-6")}</legend>
+              {pickupOnly ? <div className="my-4 flex items-start gap-4 rounded-2xl border border-[#2d5260] bg-gradient-to-br from-[#0d2634] to-[#091624] p-5 sm:p-6">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#57dfd8]/10 text-[#57dfd8]" aria-hidden="true"><Icon name="store" /></span>
+                <div className="min-w-0">
+                  <h2 className="m-0 text-lg font-semibold text-white">Store pickup available</h2>
+                  <p className="mb-1 mt-2 text-sm text-[#c4d4e1]">Pick up your order at 2498 Summit St, Columbus, OH 43202.</p>
+                  <p className="m-0 text-sm text-[#9bb3c9]">Pay at pickup. Prepaid payment is not available right now.</p>
+                </div>
+              </div> : <div className={tw("pd-delivery-options")}>
                 {[['home','truck','Home shipping','Eligible products across all 50 states','Restrictions may apply'],['local','truck','Local delivery','Approved Columbus ZIP codes','Eligibility checked at checkout'],['pickup','store','Store pickup','2498 Summit St, Columbus','OH 43202']].filter(([value])=>deliveryOptions?.[value==='home'?'homeEnabled':value==='local'?'localEnabled':'pickupEnabled']).map(([value, icon, title, line1, line2]) => (
                   <label
                     key={value}
@@ -430,9 +438,9 @@ export default function Product() {
                     </div>
                   </label>
                 ))}
-              </div>
+              </div>}
             </fieldset>
-            <div className={tw("pd-delivery-summary")}>
+            {!pickupOnly && <div className={tw("pd-delivery-summary")}>
               <Icon name={delivery === "home" ? "truck" : "store"} />
               <div>
                 <strong>
@@ -449,7 +457,7 @@ export default function Product() {
                     : "Free pickup · Availability confirmed at checkout"}
                 </p>
               </div>
-            </div>
+            </div>}
 
             {variantState.error && <p role="alert">{variantState.error}. Reload to retry.</p>}
             {variants.length>0 && <label className="my-4 block">Choose an option<select value={selectedVariant?.id || ''} onChange={e=>{setChosenVariant(e.target.value);setQuantity(1);}} className="mt-2 block w-full rounded border border-[#30495f] bg-[#071321] p-3"><option value="">Select an option</option>{variants.map(v=><option key={v.id} value={v.id} disabled={v.available===false||(v.quantity!=null&&Number(v.quantity)<=0)}>{v.title} - ${Number(v.selling_price).toFixed(2)}</option>)}</select></label>}
@@ -611,12 +619,18 @@ export default function Product() {
           {productReviews.loading && <p role="status">Loading reviews...</p>}
           {productReviews.error && <p role="alert">{productReviews.error} <button onClick={productReviews.retry}>Retry</button></p>}
           {!productReviews.loading && !productReviews.error && !productReviews.total && <p>No reviews yet. Be the first to share your experience.</p>}
-          <div className="grid gap-4 my-6 md:grid-cols-2">
-            {productReviews.reviews.map(review => <article key={review.id} className="rounded-xl border border-[#2d405c] bg-[#0a1728] p-5 min-w-0">
-              <div aria-label={`${review.rating} out of 5 stars`} className="text-sm leading-5 tracking-wide text-amber-400">{'\u2605'.repeat(review.rating)}{'\u2606'.repeat(5 - review.rating)}</div>
-              <h3 className="font-semibold break-words">{review.title}</h3>
-              <p className="whitespace-pre-wrap break-words">{review.message}</p>
-              <small>{review.reviewer_name} / {new Date(review.created_at).toLocaleDateString()}</small>
+          <div className="my-6 grid gap-5 md:grid-cols-2">
+            {productReviews.reviews.map(review => <article key={review.id} className="flex min-w-0 flex-col rounded-2xl border border-[#263d54] bg-gradient-to-br from-[#101e30] to-[#081522] p-5 shadow-[0_12px_32px_#0003] sm:p-6">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div aria-label={`${review.rating} out of 5 stars`} className="text-base tracking-[0.12em] text-amber-400">{'\u2605'.repeat(review.rating)}{'\u2606'.repeat(5 - review.rating)}</div>
+                <span className="rounded-full border border-[#57dfd855] bg-[#57dfd810] px-3 py-1 text-xs font-medium text-[#8dece5]">{review.rating}/5</span>
+              </div>
+              <h3 className="m-0 text-lg font-semibold leading-snug text-white break-words">{review.title || "Customer review"}</h3>
+              <p className="my-3 flex-1 whitespace-pre-wrap break-words text-sm leading-6 text-[#c4d4e1]">{review.message}</p>
+              <div className="mt-2 flex items-center gap-3 border-0 border-t border-solid border-[#263d54] pt-4">
+                <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#16394a] text-sm font-semibold text-[#8dece5]">{String(review.reviewer_name || "C").trim().slice(0,1).toUpperCase()}</span>
+                <div className="min-w-0"><p className="m-0 truncate text-sm font-medium text-white">{review.reviewer_name || "Customer"}</p><time className="mt-1 block text-xs text-[#91a8bd]" dateTime={review.created_at}>{new Date(review.created_at).toLocaleDateString("en-US", {year:"numeric",month:"short",day:"numeric"})}</time></div>
+              </div>
             </article>)}
           </div>
           <div>

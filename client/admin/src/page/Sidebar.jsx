@@ -1,3 +1,4 @@
+import { pickupOnly } from "../../../shared/commercePhase";
 import React, { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -153,7 +154,7 @@ export default function Sidebar({
         {/* Scrollable nav area */}
         <div className="flex-1 overflow-y-auto px-4">
           <nav className="flex flex-col gap-1">
-            {NAV_ITEMS.map((item) => (
+            {NAV_ITEMS.filter(item => !pickupOnly || item.id !== "payments").map((item) => (
               <NavButton
                 key={item.id}
                 item={item}

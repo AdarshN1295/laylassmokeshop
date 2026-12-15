@@ -33,6 +33,20 @@ test('product content round-trips rich text, image labels and flags on create/ed
   assert.equal((await call(`/product/update/${id}`,'PUT',{...edited,product_flag:'x'.repeat(41)})).status,400);
   const row=(await connection.query('SELECT title,product_flag,image_text FROM products WHERE id=$1',[id])).rows[0];
   assert.equal(row.product_flag,'New Arrival');assert.equal(row.image_text,'');
+  const publicResponse=await fetch(`http://127.0.0.1:${server.address().port}/api/product/get/data`);
+  assert.equal(publicResponse.status,200);
+  assert.ok((await publicResponse.json()).body.some(product=>product.id===id));
+  await connection.query("INSERT INTO reviews(id,product_id,reviewer_name,title,message,rating,status) VALUES($1,$2,'Test','Review','Approved review text',4,'approved')",[randomUUID(),id]);
+  const rated=await(await fetch(`http://127.0.0.1:${server.address().port}/api/product/get/data`)).json();
+  assert.equal(Number(rated.body.find(product=>product.id===id).rating),4);
+  assert.equal(Number(rated.body.find(product=>product.id===id).reviews),1);
+  await connection.query("UPDATE products SET status='draft' WHERE id=$1",[id]);
+  const draftList=await(await fetch(`http://127.0.0.1:${server.address().port}/api/product/get/data`)).json();
+  assert.ok(!draftList.body.some(product=>product.id===id));
+  const privateResponse=await fetch(`http://127.0.0.1:${server.address().port}/api/product/admin/data`);
+  assert.equal(privateResponse.status,401);
+  const adminList=await call('/product/admin/data','GET');assert.ok(adminList.body.some(product=>product.id===id));
+
  } finally {
   if(server) await new Promise(resolve=>server.close(resolve));
   await connection.query('ROLLBACK');connection.release();await pool.end();

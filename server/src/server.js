@@ -18,8 +18,19 @@ let server = null;
 
 // Behind a proxy (Render, nginx) this makes req.ip and x-forwarded-for
 // trustworthy, which the login rate limiter depends on.
-app.set("trust proxy", 1);
+const proxyHops = Number(process.env.TRUST_PROXY_HOPS || 0);
+if (!Number.isInteger(proxyHops) || proxyHops < 0 || proxyHops > 10) throw new Error('TRUST_PROXY_HOPS must be between 0 and 10');
+app.set("trust proxy", proxyHops);
 app.disable("x-powered-by");
+app.use((req,res,next)=>{
+    res.setHeader('X-Content-Type-Options','nosniff');
+    res.setHeader('X-Frame-Options','DENY');
+    res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
+    if(process.env.NODE_ENV==='production' && req.secure) res.setHeader('Strict-Transport-Security','max-age=31536000');
+    if(req.path.startsWith('/api/')) res.setHeader('Cache-Control','no-store');
+    next();
+});
 
 const isProduction = process.env.NODE_ENV === "production";
 const serverRootDir = path.resolve(__dirname, "..");
@@ -346,6 +357,7 @@ function mountClientApps() {
     }
 }
 
+app.use('/api', (req,res)=>res.status(404).json({success:false,message:'API endpoint not found',requestId:req.id}));
 mountClientApps();
 
 app.use((error, req, res, next) => {
