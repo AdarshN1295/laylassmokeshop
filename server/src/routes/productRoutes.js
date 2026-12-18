@@ -40,11 +40,11 @@ const excelUpload = multer({
 
         const name = String(file.originalname || "").toLowerCase();
 
-        const isExcel = name.endsWith(".xlsx") || name.endsWith(".xls");
+        const supported = /.(?:csv|xlsx|xls)$/i.test(name);
 
-        if (!isExcel) {
+        if (!supported) {
 
-            return cb(new Error("Upload an Excel file with .xlsx or .xls extension"));
+            return cb(new Error("Upload a .csv, .xlsx, or .xls file"));
 
         }
 
@@ -125,11 +125,12 @@ router.get("/export-csv", requireAdmin, async (req, res) => {
 
 router.get("/import-template", requireAdmin, (req, res) => {
 
-    const buffer = createProductTemplateBuffer();
+    const format = req.query.format === "csv" ? "csv" : "xlsx";
+    const buffer = createProductTemplateBuffer(format);
 
-    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    res.setHeader("Content-Type", format === "csv" ? "text/csv; charset=utf-8" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
-    res.setHeader("Content-Disposition", 'attachment; filename="laylas-product-import-template.xlsx"');
+    res.setHeader("Content-Disposition", 'attachment; filename="laylas-product-import-template.' + format + '"');
 
     res.setHeader("Content-Length", buffer.length);
 
@@ -153,7 +154,7 @@ router.post("/import-excel", requireAdmin, (req, res) => {
 
         if (!req.file) {
 
-            return res.status(400).json({ success: false, message: "No Excel file was uploaded" });
+            return res.status(400).json({ success: false, message: "No product import file was uploaded" });
 
         }
 

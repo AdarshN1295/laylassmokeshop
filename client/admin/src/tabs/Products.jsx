@@ -156,14 +156,14 @@ const [products, setProducts] = useState([]);
     setDownloadingTemplate(true);
     setImportNotice(null);
     try {
-      const response = await api.get("/product/import-template", { responseType: "blob" });
+      const response = await api.get("/product/import-template?format=csv", { responseType: "blob" });
       const blob = new Blob([response.data], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        type: "text/csv;charset=utf-8",
       });
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "laylas-product-import-template.xlsx";
+      link.download = "laylas-product-import-template.csv";
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -191,9 +191,7 @@ const [products, setProducts] = useState([]);
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await api.post("/product/import-excel", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const response = await api.post("/product/import-excel", formData);
       const result = response.data;
       setImportNotice({
         type: "success",
@@ -208,7 +206,7 @@ const [products, setProducts] = useState([]);
         : "";
       setImportNotice({
         type: "error",
-        message: rowErrors || data?.message || "Unable to import this Excel file.",
+        message: rowErrors || data?.message || "Unable to import this product file.",
       });
     } finally {
       setImportingProducts(false);
@@ -289,7 +287,7 @@ const [products, setProducts] = useState([]);
             className="flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-admin-panel px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {downloadingTemplate ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-            Template
+            CSV Template
           </button>
           <button
             type="button"
@@ -298,12 +296,12 @@ const [products, setProducts] = useState([]);
             className="flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-800 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {importingProducts ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-            Import Excel
+            Import CSV / Excel
           </button>
           <input
             ref={fileInputRef}
             type="file"
-            accept=".xlsx,.xls"
+            accept=".csv,.xlsx,.xls"
             className="hidden"
             onChange={handleImportFileSelected}
           />

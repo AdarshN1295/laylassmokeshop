@@ -3,7 +3,9 @@
   "private": true,
   "scripts": {
     "build": "npm install --prefix client/admin --include=dev && npm run build --prefix client/admin && npm install --prefix client/customer --include=dev && npm run build --prefix client/customer && node scripts/prepare-cloudflare.cjs",
-    "deploy": "npx wrangler deploy"
+    "deploy": "npx wrangler deploy",
+    "build:hostinger": "npm ci --prefix server --omit=dev && npm ci --prefix client/admin --include=dev && npm ci --prefix client/customer --include=dev && npm run build --prefix client/admin && npm run build --prefix client/customer && node scripts/sync-client-build.js customer",
+    "start": "node server/server.js"
   },
   "engines": {
     "node": ">=22"

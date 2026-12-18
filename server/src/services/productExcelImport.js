@@ -6,8 +6,6 @@ const XLSX = require("xlsx");
 
 const PRODUCT_IMPORT_COLUMNS = [
 
-    "id",
-
     "title",
 
     "tagline",
@@ -35,6 +33,13 @@ const PRODUCT_IMPORT_COLUMNS = [
     "sku",
 
     "images",
+    "how_to_use",
+    "benefits",
+    "specifications",
+    "image_text",
+    "product_flag",
+    "track_quantity",
+    "variants_json",
 
 ];
 
@@ -44,15 +49,13 @@ const FIELD_HELP = [
 
     ["Column", "Required", "Example", "Notes"],
 
-    ["id", "No", "19633716010", "Leave blank to create a new product. Existing IDs are updated."],
-
     ["title", "Yes", "Postpartum Laddoo", "Product name shown to shoppers."],
 
     ["tagline", "No", "Daily nourishment", "Short one-line hook."],
 
     ["description", "No", "<p>Rich in...</p>", "Plain text or HTML."],
 
-    ["handle", "No", "postpartum-laddoo", "Leave blank to auto-generate from title."],
+    ["handle", "No", "example-accessory", "Leave blank for an automatic unique handle. An existing explicit handle updates that product once per file."],
 
     ["vendor", "No", "LAYLA’S", "Defaults to LAYLA’S."],
 
@@ -72,6 +75,13 @@ const FIELD_HELP = [
 
     ["sku", "No", "JAA-LAD-001", "Optional SKU."],
 
+    ["how_to_use","No","<p>Follow the included instructions.</p>","Plain text or HTML. Blank keeps existing content."],
+    ["benefits","No","Easy to clean","Benefits of use. Plain text or HTML."],
+    ["specifications","No","Material: glass","Product specifications."],
+    ["image_text","No","GLASS","Image overlay, up to 120 characters."],
+    ["product_flag","No","New","Storefront badge, up to 40 characters."],
+    ["track_quantity","No","true","Set false for untracked stock. If omitted, enter quantity to track stock."],
+    ["variants_json","No","[{\"title\":\"Blue\",\"sku\":\"BLUE-01\",\"selling_price\":19.99,\"compare_price\":24.99,\"quantity\":5,\"image\":\"/uploads/blue.png\",\"available\":true}]","One JSON array per product. Blank keeps variants, [] removes them."],
     ["images", "No", "/uploads/products/a.png, /uploads/products/b.png", "Comma-separated image URLs. Blank keeps existing images when updating."],
 
 ];
@@ -86,11 +96,39 @@ const BOOLEAN_FALSE = new Set(["false", "no", "n", "0", "unavailable", "inactive
 
 
 
-function createProductTemplateBuffer() {
+const EXAMPLE_PRODUCT = {
+    title: "Example Glass Accessory",
+    tagline: "Compact and easy to clean",
+    description: "<p>A sample product description.</p>",
+    vendor: "Layla\u2019s Smoke Shop",
+    selling_price: 19.99,
+    compare_price: 24.99,
+    quantity: 12,
+    available: true,
+    status: "draft",
+    tags: "glass, accessories",
+    low_stock_alert: 3,
+    sku: "EXAMPLE-001",
+    how_to_use: "Follow the instructions included with the product.",
+    benefits: "Compact size and easy cleaning.",
+    specifications: "Material: glass; length: 4 inches",
+    image_text: "4 INCHES",
+    product_flag: "New",
+    track_quantity: true,
+    variants_json: JSON.stringify([{
+        title: "Blue", sku: "EXAMPLE-BLUE", selling_price: 19.99, compare_price: 24.99,
+        quantity: 6, available: true,
+    }]),
+};
+
+function createProductTemplateBuffer(format = "xlsx") {
+    const rows = [PRODUCT_IMPORT_COLUMNS, PRODUCT_IMPORT_COLUMNS.map((field) => EXAMPLE_PRODUCT[field] ?? "")];
+    const productsSheet = XLSX.utils.aoa_to_sheet(rows);
+    if (format === "csv") {
+        return Buffer.from("\uFEFF" + XLSX.utils.sheet_to_csv(productsSheet, { RS: "\r\n" }) + "\r\n");
+    }
 
     const workbook = XLSX.utils.book_new();
-
-    const productsSheet = XLSX.utils.aoa_to_sheet([PRODUCT_IMPORT_COLUMNS]);
 
     productsSheet["!cols"] = PRODUCT_IMPORT_COLUMNS.map((column) => ({
 
@@ -224,7 +262,7 @@ function parseInteger(value, field) {
 
 
 
-function parseBoolean(value, fallback = true) {
+function parseBoolean(value, fallback = true, field = "available") {
 
     const text = cellText(value).toLowerCase();
 
@@ -234,13 +272,16 @@ function parseBoolean(value, fallback = true) {
 
     if (BOOLEAN_FALSE.has(text)) return false;
 
-    throw new Error("available must be true/false, yes/no, or 1/0");
+    throw new Error(field + " must be true/false, yes/no, or 1/0");
 
 }
 
 
 
 function parseList(value) {
+    const parsed = parseJsonField(value, null);
+    if (Array.isArray(parsed)) return parsed.map(cellText).filter(Boolean);
+
 
     return cellText(value)
 
@@ -284,7 +325,7 @@ function generateProductId() {
 
 function normalizeImportedRows(buffer) {
 
-    const workbook = XLSX.read(buffer, { type: "buffer", cellDates: false });
+    const workbook = XLSX.read(buffer, { type: "buffer", cellDates: false, raw: true });
 
     const sheet = workbook.Sheets.Products || workbook.Sheets[workbook.SheetNames[0]];
 
@@ -316,15 +357,49 @@ function normalizeImportedRows(buffer) {
 
             }
 
-            return normalized;
+            return { rowNumber: row.__rowNum__ + 1, fields: normalized };
 
         })
 
-        .filter((row) => !isBlankRow(row));
+        .filter(({ fields }) => !isBlankRow(fields));
 
 }
 
 
+
+function optionalText(value, field, limit) {
+    const text = cellText(value);
+    if (text.length > limit) throw new Error(field + " must be " + limit + " characters or fewer");
+    return text || null;
+}
+
+function richText(value, field) {
+    const text = optionalText(value, field, 100000);
+    if (text === null) return null;
+    const parsed = parseJsonField(text, null);
+    if (Array.isArray(parsed) && parsed.every((item) => typeof item === "string")) return JSON.stringify(parsed);
+    return JSON.stringify(typeof parsed === "string" ? parsed : text);
+}
+
+function parseVariants(value, rowNumber) {
+    if (!cellText(value)) return null;
+    const variants = parseJsonField(value, null);
+    if (!Array.isArray(variants)) throw new Error("variants_json must be a JSON array");
+    return variants.map((variant, index) => {
+        const field = "Variant " + (index + 1);
+        if (!variant || !cellText(variant.title)) throw new Error(field + " needs a title");
+        return {
+            id: cellText(variant.id),
+            title: cellText(variant.title),
+            sku: cellText(variant.sku) || null,
+            selling_price: parseNumber(variant.selling_price, field + " price", rowNumber, { required: true }),
+            compare_price: parseNumber(variant.compare_price, field + " compare price", rowNumber),
+            quantity: parseInteger(variant.quantity, field + " quantity"),
+            available: parseBoolean(variant.available, true, field + " available"),
+            image: cellText(variant.image) || null,
+        };
+    });
+}
 
 function normalizeProduct(row, rowNumber) {
 
@@ -338,9 +413,10 @@ function normalizeProduct(row, rowNumber) {
 
     const comparePrice = parseNumber(row.compare_price || row.compare_at_price, "compare_price", rowNumber);
 
-    const quantity = parseInteger(row.quantity, "quantity");
+    const trackQuantity = parseBoolean(row.track_quantity, null, "track_quantity");
+    const quantity = trackQuantity === false ? null : parseInteger(row.quantity, "quantity") ?? (trackQuantity ? 0 : null);
 
-    const lowStockAlert = parseInteger(row.low_stock_alert, "low_stock_alert");
+    const lowStockAlert = trackQuantity === false ? null : parseInteger(row.low_stock_alert, "low_stock_alert");
 
     const status = cellText(row.status).toLowerCase() || "active";
 
@@ -364,7 +440,8 @@ function normalizeProduct(row, rowNumber) {
 
         description: cellText(row.description) || null,
 
-        handle: slugify(row.handle || title),
+        handle: slugify(row.handle || title) || "product",
+        explicitHandle: Boolean(slugify(row.handle)),
 
         vendor: cellText(row.vendor) || "LAYLA’S",
 
@@ -385,6 +462,12 @@ function normalizeProduct(row, rowNumber) {
         sku: cellText(row.sku) || null,
 
         images: parseList(row.images),
+        how_to_use: richText(row.how_to_use, "How to use"),
+        benefits: richText(row.benefits, "Benefits of use"),
+        specifications: optionalText(row.specifications, "Specifications", 100000),
+        image_text: optionalText(row.image_text, "Image text", 120),
+        product_flag: optionalText(row.product_flag, "Product flag", 40),
+        variants: parseVariants(row.variants_json, rowNumber),
 
     };
 
@@ -392,37 +475,35 @@ function normalizeProduct(row, rowNumber) {
 
 
 
-async function findExistingProduct(client, product) {
-
-    if (product.id) {
-
-        const byId = await client.query("SELECT * FROM products WHERE id = $1", [product.id]);
-
-        if (byId.rows[0]) return byId.rows[0];
-
-    }
-
-
-
-    if (product.handle) {
-
-        const byHandle = await client.query("SELECT * FROM products WHERE handle = $1 ORDER BY id LIMIT 1", [product.handle]);
-
-        if (byHandle.rows[0]) return byHandle.rows[0];
-
-    }
-
-
-
-    return null;
-
+async function findProductByHandle(client, handle) {
+    const result = await client.query("SELECT * FROM products WHERE handle = $1 ORDER BY id LIMIT 1", [handle]);
+    return result.rows[0];
 }
 
+async function findExistingProduct(client, product, importedIds) {
+    // Older exports can identify an existing product. New products always receive a generated ID.
+    if (product.id) {
+        const result = await client.query("SELECT * FROM products WHERE id = $1", [product.id]);
+        const existing = result.rows[0];
+        if (existing) return importedIds.has(String(existing.id)) ? null : existing;
+    }
+    if (!product.explicitHandle) return null;
+    const existing = await findProductByHandle(client, product.handle);
+    return existing && !importedIds.has(String(existing.id)) ? existing : null;
+}
 
+async function uniqueHandle(client, base, existingId) {
+    let handle = base;
+    for (let suffix = 2; ; suffix += 1) {
+        const existing = await findProductByHandle(client, handle);
+        if (!existing || String(existing.id) === String(existingId)) return handle;
+        handle = base + "-" + suffix;
+    }
+}
 
 async function upsertProduct(client, product, existingProduct) {
 
-    const id = existingProduct?.id || product.id || generateProductId();
+    const id = existingProduct?.id || generateProductId();
 
     const images = product.images.length > 0
 
@@ -461,6 +542,11 @@ async function upsertProduct(client, product, existingProduct) {
         product.sku,
 
         JSON.stringify(images),
+        product.how_to_use,
+        product.benefits,
+        product.specifications,
+        product.image_text,
+        product.product_flag,
 
     ];
 
@@ -499,10 +585,15 @@ async function upsertProduct(client, product, existingProduct) {
                  sku = $13,
 
                  images = $14,
+                 how_to_use = COALESCE($15, how_to_use),
+                 benefits = COALESCE($16, benefits),
+                 specifications = COALESCE($17, specifications),
+                 image_text = COALESCE($18, image_text),
+                 product_flag = COALESCE($19, product_flag),
 
                  updated_at = CURRENT_TIMESTAMP
 
-             WHERE id = $15`,
+             WHERE id = $20`,
 
             [...values, id]
 
@@ -518,9 +609,9 @@ async function upsertProduct(client, product, existingProduct) {
 
         `INSERT INTO products
 
-            (id, title, tagline, description, handle, vendor, selling_price, compare_price, quantity, available, status, tags, low_stock_alert, sku, images)
+            (id, title, tagline, description, handle, vendor, selling_price, compare_price, quantity, available, status, tags, low_stock_alert, sku, images, how_to_use, benefits, specifications, image_text, product_flag)
 
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)`,
 
         [id, ...values]
 
@@ -531,6 +622,37 @@ async function upsertProduct(client, product, existingProduct) {
 }
 
 
+
+async function replaceVariants(client, productId, variants) {
+    if (variants === null) return;
+    const { rows } = await client.query(
+        "SELECT id, title, sku FROM product_variants WHERE product_id = $1 ORDER BY position, id FOR UPDATE",
+        [productId]
+    );
+    const remaining = new Map(rows.map((row) => [String(row.id), row]));
+    for (const [position, variant] of variants.entries()) {
+        const existing = remaining.get(variant.id) || [...remaining.values()].find((row) =>
+            variant.sku ? row.sku === variant.sku : row.title === variant.title
+        );
+        const values = [variant.title, variant.sku, variant.selling_price, variant.compare_price,
+            variant.quantity, variant.available, variant.image, position, productId];
+        if (existing) {
+            await client.query(
+                "UPDATE product_variants SET title = $1, sku = $2, selling_price = $3, compare_price = $4, quantity = $5, available = $6, image = $7, position = $8 WHERE product_id = $9 AND id = $10",
+                [...values, existing.id]
+            );
+            remaining.delete(String(existing.id));
+        } else {
+            await client.query(
+                "INSERT INTO product_variants (title, sku, selling_price, compare_price, quantity, available, image, position, product_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+                values
+            );
+        }
+    }
+    for (const { id } of remaining.values()) {
+        await client.query("DELETE FROM product_variants WHERE product_id = $1 AND id = $2", [productId, id]);
+    }
+}
 
 async function importProductsFromWorkbook(pool, buffer) {
 
@@ -546,9 +668,7 @@ async function importProductsFromWorkbook(pool, buffer) {
 
 
 
-    rows.forEach((row, index) => {
-
-        const rowNumber = index + 2;
+    rows.forEach(({ fields: row, rowNumber }) => {
 
         try {
 
@@ -589,6 +709,7 @@ async function importProductsFromWorkbook(pool, buffer) {
     let created = 0;
 
     let updated = 0;
+    const importedIds = new Set();
 
 
 
@@ -602,9 +723,12 @@ async function importProductsFromWorkbook(pool, buffer) {
 
             try {
 
-                const existing = await findExistingProduct(client, product);
+                const existing = await findExistingProduct(client, product, importedIds);
+                product.handle = await uniqueHandle(client, product.handle, existing?.id);
 
                 const result = await upsertProduct(client, product, existing);
+                await replaceVariants(client, result.id, product.variants);
+                importedIds.add(String(result.id));
 
                 if (result.action === "created") created += 1;
 
