@@ -850,30 +850,76 @@
 }
 
 /* Age confirmation uses its own styles outside the inert storefront. */
-.age-gate { box-sizing: border-box; width: min(500px,calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; padding: 38px; border: 1px solid #34536a; border-radius: 24px; color: #edf5fb; background: radial-gradient(ellipse at top left,#174b5060,transparent 65%),linear-gradient(140deg,#121a2e,#061725); box-shadow: 0 28px 100px #0009; font-family: Barlow,Arial,sans-serif; text-align: center; }
-.age-gate-logo { display: block; width: min(210px,70%); height: 76px; margin: 0 auto 14px; object-fit: contain; }
-.age-gate-denied { padding: 8px 0 4px; }
-.age-gate::backdrop { background: #020813e8; backdrop-filter: blur(7px); }
-.age-gate-badge { display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto 24px; border: 1px solid #57dfd880; border-radius: 50%; background: #57dfd810; color: #67e8e2; font-size: 28px; font-weight: 700; }
-.age-gate .age-gate-brand { color: #68e6df; font-size: 11px; letter-spacing: .2em; }
-.age-gate h1 { margin: 16px 0; font-size: clamp(26px,5vw,34px); line-height: 1.2; font-weight: 600; }
-.age-gate p { line-height: 1.65; color: #a9bed0; }
-.age-gate-actions { display: grid; gap: 12px; margin: 26px 0; }
-.age-gate button { min-height: 48px; width: 100%; padding: 12px 16px; border-radius: 10px; font: 600 15px/1.4 Barlow,Arial,sans-serif; cursor: pointer; }
-.age-gate-confirm { border: 1px solid #57dfd8; background: #57dfd8; color: #04202a; }
-.age-gate-confirm:disabled { cursor: not-allowed; opacity: .45; }
-.age-gate-confirm:hover { background: #8af4ed; }
-.age-gate-decline { border: 1px solid #3d5066; background: transparent; color: #d5e2ec; }
-.age-gate-decline:hover { background: #ffffff0a; }
-.age-gate .age-gate-note { margin: 22px 0 0; font-size: 12px; }
-.age-gate :focus-visible { outline: 2px solid #a78bea; outline-offset: 4px; }
-@media(max-width:480px) { .age-gate { padding: 28px 20px; border-radius: 18px; } }
-
-.age-gate-date { box-sizing: border-box; display: block; width: 100%; min-width: 0; min-height: 48px; border: 1px solid #3d5066; border-radius: 10px; padding: 12px; color: #edf5fb; background: #061725; color-scheme: dark; font: inherit; font-size: 16px; }
+.age-gate {
+  width: min(750px, calc(100% - 28px));
+  max-height: calc(100dvh - 28px);
+  padding: 0;
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #3d5870;
+  border-radius: 22px;
+  color: #f4f8ff;
+  background: #101926;
+  box-shadow: 0 30px 100px #000a;
+  font-family: Barlow, Arial, sans-serif;
+}
+.age-gate::backdrop { background: #020711d6; backdrop-filter: blur(8px); }
+.age-gate-layout { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.25fr); }
+.age-gate-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 4vw, 45px);
+  padding: 30px 20px;
+  background: radial-gradient(ellipse at 28% 24%, #22517a, transparent 72%), #111f34;
+  border-right: 1px solid #36516c;
+}
+.age-gate-logo { display: block; width: min(100%, 205px); height: auto; }
+.age-gate-badge {
+  display: grid;
+  place-items: center;
+  width: 100px;
+  aspect-ratio: 1;
+  border: 1px solid #76b7e5;
+  border-radius: 50%;
+  color: #d0edff;
+  background: #14283fb8;
+  font: 700 40px/1 Barlow, Arial, sans-serif;
+}
+.age-gate-content { padding: clamp(24px, 4.5vw, 42px); }
+.age-gate h1 { margin: 0 0 8px; font-size: clamp(28px, 5vw, 40px); line-height: 1.05; font-weight: 700; }
+.age-gate p { margin: 0; color: #b4c7d9; line-height: 1.5; }
+.age-gate-actions { display: grid; gap: 10px; margin: 22px 0 16px; }
+.age-gate-birthdate { min-inline-size: 0; margin: 0 0 5px; padding: 0; border: 0; }
+.age-gate-date-parts { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .85fr) minmax(0, 1fr); gap: 8px; }
+.age-gate-date-parts label { min-width: 0; color: #c7d7e6; font-size: 13px; font-weight: 600; }
+.age-gate-date-parts select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  margin-top: 6px;
+  padding: 8px 6px;
+  border: 1px solid #486078;
+  border-radius: 9px;
+  color: #f4f8ff;
+  background: #0b1420;
+  color-scheme: dark;
+  font: 400 16px Barlow, Arial, sans-serif;
+}
+.age-gate button { min-height: 44px; border-radius: 9px; font: 600 15px Barlow, Arial, sans-serif; cursor: pointer; }
+.age-gate-confirm { display: flex; justify-content: center; align-items: center; gap: 10px; border: 0; background: #9edbff; color: #102237; }
+.age-gate-confirm:hover { background: #c4eaff; }
+.age-gate-decline { justify-self: center; padding-inline: 14px; border: 0; background: transparent; color: #c7d7e6; text-decoration: underline; text-underline-offset: 4px; }
+.age-gate-decline:hover { color: #fff; }
+.age-gate .age-gate-note { padding-top: 14px; border-top: 1px solid #33485d; font-size: 12px; }
+.age-gate :focus-visible { outline: 2px solid #a5dbff; outline-offset: 3px; }
 .age-gate #age-gate-error { color: #ffb6c1; font-size: 14px; }
-
-.age-gate-birthdate { min-inline-size: 0; margin: 0; padding: 0; border: 0; text-align: left; }
-.age-gate-birthdate legend { margin-bottom: 12px; }
-.age-gate-date-parts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
-.age-gate-date-parts label { min-width: 0; color: #a9bed0; font-size: 13px; }
-.age-gate-date-parts select { margin-top: 6px; padding: 10px 6px; }
+@media (max-width: 620px) {
+  .age-gate-layout { grid-template-columns: 1fr; }
+  .age-gate-brand { flex-direction: row; justify-content: space-between; padding: 15px 24px; border-right: 0; border-bottom: 1px solid #36516c; }
+  .age-gate-logo { width: min(155px, 68%); }
+  .age-gate-badge { width: 54px; font-size: 22px; }
+}
