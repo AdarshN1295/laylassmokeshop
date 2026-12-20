@@ -631,7 +631,7 @@ async function replaceVariants(client, productId, variants) {
     );
     const remaining = new Map(rows.map((row) => [String(row.id), row]));
     for (const [position, variant] of variants.entries()) {
-        const existing = remaining.get(variant.id) || [...remaining.values()].find((row) =>
+        const existing = remaining.get(String(variant.id)) || [...remaining.values()].find((row) =>
             variant.sku ? row.sku === variant.sku : row.title === variant.title
         );
         const values = [variant.title, variant.sku, variant.selling_price, variant.compare_price,
@@ -805,6 +805,7 @@ module.exports = {
     createProductTemplateBuffer,
 
     importProductsFromWorkbook,
+    replaceVariants,
 
 };
 

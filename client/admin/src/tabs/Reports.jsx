@@ -333,7 +333,7 @@ export default function Reports() {
             <button
               onClick={() => handleExport()}
               disabled={!report || exporting || generating}
-              className="flex items-center gap-1.5 rounded-lg bg-admin-accent-hover px-4 py-2 text-sm font-medium text-white hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-lg bg-admin-accent-hover px-4 py-2 text-sm font-medium text-white enabled:hover:bg-admin-accent disabled:cursor-not-allowed disabled:opacity-50"
             >
               {exporting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

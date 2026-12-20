@@ -1,3 +1,4 @@
+import SearchField from "../src/components/SearchField.jsx";
 import { Link } from "react-router-dom";
 import NewsletterForm from "../src/components/NewsletterForm.jsx";
 import { usePublishedBlogs, blogPath } from "../src/lib/publishedBlogs.js";
@@ -193,7 +194,7 @@ export default function Blogs() {
       .scrollIntoView({ behavior: "smooth", block: "start" });
   }
   return (
-    <div className={tw("bl-page")}>
+    <div className={tw("bl-page") + " storefront-blog"}>
       <StoreHeader />
       {articlesLoading && <p role="status" className="px-[5%] text-sm">Loading articles...</p>}
       {articlesError && <p role="alert" className="px-[5%] text-sm">{articlesError} <button type="button" onClick={retryArticles} className="ml-3 text-[#57dfd8] underline">Retry</button></p>}
@@ -245,20 +246,10 @@ export default function Blogs() {
                 </button>
               ))}
             </div>
-            <label className={tw("bl-search")}>
-              <Icon name="search" />
-              <input
-                ref={searchInput}
-                type="search"
-                aria-label="Search articles"
-                placeholder={cmsText("blogs", "bl-articles.text-1")}
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setPage(1);
-                }}
-              />
-            </label>
+            <div className="storefront-blog-search">
+              <SearchField inputRef={searchInput} label="Search articles" placeholder={cmsText("blogs", "bl-articles.text-1")}
+                value={query} onChange={(value) => { setQuery(value); setPage(1); }} />
+            </div>
           </div>
           <div className={tw("bl-article-grid")}>
             {visible.map((article) => (

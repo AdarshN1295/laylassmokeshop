@@ -1,6 +1,6 @@
 // Customers.
 //
-//   POST   /api/customers      — create, or fill in the blanks on an existing
+//   POST   /api/customers      — admin: create, or fill in the blanks on an existing
 //                                customer matched by email/phone
 //   GET    /api/customers      — admin listing
 //   GET    /api/customers/:id  — one customer with their orders
@@ -47,7 +47,9 @@ function toPublicCustomer(customer) {
     };
 }
 
-router.post("/", async (req, res) => {
+// Admin only: this matches existing customers by email/phone, returns their
+// details and can change them, so it must never be reachable anonymously.
+router.post("/", requireAdmin, async (req, res) => {
     try {
         const check = validateCustomer(req.body);
         if (check.error) throw new HttpError(400, check.error);

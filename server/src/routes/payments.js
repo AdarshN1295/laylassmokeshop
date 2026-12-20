@@ -42,6 +42,8 @@ const {
 } = require("../services/orderService");
 const { validateCustomer, validateShippingAddress, sanitizeGiftMessage } = require("../services/validation");
 const { saveCartContactFields } = require("../services/cartContact");
+const { prepareCheckout } = require("../services/checkoutRules");
+const { requireCustomer } = require("../middleware/requireCustomer");
 
 function sendError(res, error, fallbackMessage) {
     if (error instanceof HttpError) {
@@ -94,7 +96,7 @@ function paymentFailureReason({ reason, razorpayPaymentId, error }) {
 /* 1. Create order                                                     */
 /* ------------------------------------------------------------------ */
 
-router.post("/create-order", async (req, res) => {
+router.post("/create-order", requireCustomer, async (req, res) => {
     const client = await pool.connect();
     try {
         const { keyId } = getRazorpayConfig();
@@ -107,11 +109,23 @@ router.post("/create-order", async (req, res) => {
             throw new HttpError(400, "Use POST /api/orders/place-order for cash on delivery");
         }
 
-        const customerCheck = validateCustomer(req.body.customer);
-        if (customerCheck.error) throw new HttpError(400, customerCheck.error);
+        const cart = await client.query("SELECT status, customer_id FROM carts WHERE id = $1", [cartId]);
+        if (!cart.rows.length || cart.rows[0].customer_id !== req.customer.id) throw new HttpError(404, "Your cart was not found");
+        if (cart.rows[0].status !== "active") throw new HttpError(409, "This cart has already been checked out");
 
-        const addressCheck = validateShippingAddress(req.body.shippingAddress);
+        // Same age, consent and delivery rules as cash on delivery.
+        const checkout = await prepareCheckout(client, { customerId: req.customer.id, body: req.body });
+
+        const addressCheck = validateShippingAddress(checkout.address);
         if (addressCheck.error) throw new HttpError(400, addressCheck.error);
+
+        const customerCheck = validateCustomer({
+            email: req.customer.email,
+            phone: addressCheck.address.phone,
+            fullName: addressCheck.address.fullName,
+            acceptsMarketing: req.body.acceptsMarketing === true,
+        });
+        if (customerCheck.error) throw new HttpError(400, customerCheck.error);
 
         const customer = customerCheck.customer;
         const shippingAddress = addressCheck.address;
@@ -121,6 +135,7 @@ router.post("/create-order", async (req, res) => {
         const { items, totals, coupon } = await quoteCart(
             {
                 cartId,
+                shippingFee: checkout.shippingFee,
                 shippingState: shippingAddress.state,
                 paymentMethod,
                 couponCode,
@@ -159,6 +174,7 @@ router.post("/create-order", async (req, res) => {
         // something to find even if the customer closes the tab after paying.
         const order = await createOrder(client, {
             cartId,
+            customerId: req.customer.id,
             customer,
             items,
             totals,
@@ -170,6 +186,13 @@ router.post("/create-order", async (req, res) => {
             couponCode: coupon.code,
             giftMessage: sanitizeGiftMessage(req.body.giftMessage),
         });
+
+        await client.query(
+            "UPDATE orders SET delivery_method = $2, fulfillment_details = $3 WHERE id = $1",
+            [order.id, checkout.delivery, JSON.stringify(checkout.details)]
+        );
+        order.delivery_method = checkout.delivery;
+        order.fulfillment_details = checkout.details;
 
         await client.query("COMMIT");
 
@@ -230,10 +253,15 @@ async function fulfillPaidOrder({ payment, signature }) {
             throw new HttpError(409, "Payment amount doesn't match this order. Please contact support.");
         }
 
-        // The email and phone Razorpay captured are what the customer actually
-        // paid with; the checkout form fills in the name and address.
+        // The order belongs to the account that placed it, even if a different
+        // email or phone was typed into Razorpay. Matching on those is only for
+        // orders without an account (placed before sign-in was required, or
+        // whose account has since been deleted).
         const info = order.customer_info || {};
-        const { customer } = await upsertCustomer(client, {
+        const account = order.customer_id
+            ? (await client.query("SELECT * FROM customers WHERE id = $1", [order.customer_id])).rows[0]
+            : null;
+        const { customer } = account ? { customer: account } : await upsertCustomer(client, {
             email: payment.email || info.email,
             phone: payment.contact || info.phone,
             fullName: info.fullName || order.shipping_address?.fullName,

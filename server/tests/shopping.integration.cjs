@@ -15,6 +15,7 @@ test('shopping API: stock, persistence, account merge and owner isolation', {ski
   async query(sql,params){
    if(sql==='BEGIN'){nesting++;return connection.query(`SAVEPOINT shopping_${nesting}`);}
    if(sql==='COMMIT'){const result=await connection.query(`RELEASE SAVEPOINT shopping_${nesting}`);nesting--;return result;}
+   if(sql==='ROLLBACK'&&!nesting)return {rows:[],rowCount:0}; // Like a real database: nothing open, nothing to undo.
    if(sql==='ROLLBACK'){await connection.query(`ROLLBACK TO SAVEPOINT shopping_${nesting}`);const result=await connection.query(`RELEASE SAVEPOINT shopping_${nesting}`);nesting--;return result;}
    return connection.query(sql,params);
   },release(){}
@@ -29,7 +30,7 @@ test('shopping API: stock, persistence, account merge and owner isolation', {ski
   const customer=(await connection.query('SELECT * FROM customers WHERE id=$1',[customerId])).rows[0];
   const other=(await connection.query('SELECT * FROM customers WHERE id=$1',[otherId])).rows[0];
   const token=signAccessToken(customer),otherToken=signAccessToken(other);
-  const express=require('express');const app=express();app.use(express.json());app.use('/cart',require('../src/routes/cartRoutes'));app.use('/wishlist',require('../src/routes/wishlistRoutes'));app.use('/auth',require('../src/routes/customerAuthRoutes'));app.use('/orders',require('../src/routes/orderRoutes'));app.use('/payment',require('../src/routes/payments'));
+  const express=require('express');const app=express();app.use(express.json());app.use('/cart',require('../src/routes/cartRoutes'));app.use('/wishlist',require('../src/routes/wishlistRoutes'));app.use('/auth',require('../src/routes/customerAuthRoutes'));app.use('/orders',require('../src/routes/orderRoutes'));app.use('/payment',require('../src/routes/payments'));app.use('/customers',require('../src/routes/customerRoutes'));
   server=app.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
   async function call(path,method='GET',body,bearer){const response=await fetch(`http://127.0.0.1:${server.address().port}${path}`,{method,headers:{'Content-Type':'application/json',...(bearer?{Authorization:`Bearer ${bearer}`}:{})},...(body?{body:JSON.stringify(body)}:{})});return {status:response.status,...await response.json()};}
   const addressInput={fullName:'Test Customer',phone:'(614) 555-0123',address1:'123 Main St',address2:'Apt 2',city:'Columbus',state:'Ohio',zipCode:'43215-1234',country:'US'};
@@ -168,6 +169,9 @@ test('shopping API: stock, persistence, account merge and owner isolation', {ski
   assert.equal(adminCancelled.status,200);assert.equal(adminCancelled.order.cancelled_by,'admin');
   assert.equal(adminCancelled.order.cancellation_reason,'Customer requested cancellation');
   assert.equal((await call(`/orders/number/${adminPlaced.order.order_number}`,'GET',undefined,token)).order.status,'cancelled');
+  // Customer records are never readable or writable anonymously.
+  assert.equal((await call('/customers','POST',{email:customer.email,fullName:'Attacker'})).status,401);
+  assert.equal((await call('/customers','POST',{email:customer.email,fullName:'Attacker'},token)).status,401);
   // Configurable age, restrictions, pickup and local delivery lifecycle.
   const rules={ageRequired:true,minimumAge:21,homeEnabled:true,pickupEnabled:true,localEnabled:true,allowedStates:['OH'],blockedStates:[],localZips:['43215'],pickupAddress:{address1:'123 Test Street',city:'Columbus',state:'OH',zipCode:'43215'},pickupInstructions:'Bring your order number',localInstructions:'Call on arrival'};
   await connection.query("INSERT INTO store_settings(section,data) VALUES('checkout-rules',$1) ON CONFLICT(section) DO UPDATE SET data=EXCLUDED.data",[JSON.stringify(rules)]);
@@ -177,7 +181,42 @@ test('shopping API: stock, persistence, account merge and owner isolation', {ski
   assert.equal((await call(ruleQuote,'GET',undefined,token)).status,403);
   assert.equal((await call(`/orders/customers/${customerId}/verify-age`,'POST',{confirmed:true},token)).status,401);
   assert.equal((await call(`/orders/customers/${customerId}/verify-age`,'POST',{confirmed:true},adminToken)).status,200);
-  const pickupQuote=await call(ruleQuote,'GET',undefined,token);assert.equal(pickupQuote.status,200);
+  // Online checkout enforces the same sign-in, ownership, consent, age and destination rules as COD.
+  const razorpay=require('../src/config/razorpay');const crypto=require('node:crypto');
+  const savedEnv=Object.fromEntries(['RAZORPAY_KEY_ID','RAZORPAY_KEY_SECRET','ONLINE_PAYMENTS_ENABLED'].map(key=>[key,process.env[key]]));
+  Object.assign(process.env,{RAZORPAY_KEY_ID:'test',RAZORPAY_KEY_SECRET:'test-secret',ONLINE_PAYMENTS_ENABLED:'true'});
+  let providerOrder;
+  razorpay.orders={create:async input=>providerOrder={id:`order_${randomUUID()}`,...input}};
+  razorpay.payments={fetch:async id=>({id,order_id:providerOrder.id,status:'captured',amount:providerOrder.amount,currency:providerOrder.currency,email:other.email,method:'card'})};
+  const onlineCart=(await call('/cart/mine','GET',undefined,token)).cart;
+  await call(`/cart/${onlineCart.id}/items/${productId}`,'DELETE',undefined,token);
+  await connection.query('UPDATE product_variants SET quantity=5 WHERE id=$1',[variant.id]);
+  const baseStock=Number((await connection.query('SELECT quantity FROM products WHERE id=$1',[productId])).rows[0].quantity);
+  assert.equal((await call(`/cart/${onlineCart.id}/items`,'POST',{productId,quantity:2,variantId:variant.id},token)).status,200);
+  const online={...checkout,cartId:onlineCart.id,paymentMethod:'razorpay'};
+  assert.equal((await call('/payment/create-order','POST',online)).status,401);
+  assert.equal((await call('/payment/create-order','POST',online,otherToken)).status,404);
+  assert.equal((await call('/payment/create-order','POST',{...online,ageConfirmed:false},token)).status,400);
+  assert.equal((await call('/payment/create-order','POST',{...online,shippingAddress:{...addressInput,state:'CA'}},token)).status,409);
+  await connection.query('UPDATE customers SET age_verified_at=NULL WHERE id=$1',[customerId]);
+  assert.equal((await call('/payment/create-order','POST',online,token)).status,403);
+  await connection.query('UPDATE customers SET age_verified_at=CURRENT_TIMESTAMP WHERE id=$1',[customerId]);
+  assert.equal(providerOrder,undefined);
+  const started=await call('/payment/create-order','POST',online,token);
+  assert.equal(started.status,200);assert.equal(started.order.delivery_method,'home');assert.equal(started.order.fulfillment_details.consents.ageConfirmed,true);
+  const signature=crypto.createHmac('sha256','test-secret').update(`${providerOrder.id}|pay_test`).digest('hex');
+  const verification={razorpay_order_id:providerOrder.id,razorpay_payment_id:'pay_test',razorpay_signature:signature};
+  assert.equal((await call('/payment/verify','POST',verification)).order.payment_status,'paid');
+  assert.equal((await call('/payment/verify','POST',verification)).alreadyPaid,true);
+  // Stock drops once on both levels, and the order stays with the account that placed it.
+  assert.equal(Number((await connection.query('SELECT quantity FROM product_variants WHERE id=$1',[variant.id])).rows[0].quantity),3);
+  assert.equal(Number((await connection.query('SELECT quantity FROM products WHERE id=$1',[productId])).rows[0].quantity),baseStock-2);
+  assert.equal((await connection.query('SELECT customer_id FROM orders WHERE id=$1',[started.order.id])).rows[0].customer_id,customerId);
+  for(const [key,value] of Object.entries(savedEnv)){if(value===undefined)delete process.env[key];else process.env[key]=value;}
+  // The paid cart is closed, so the pickup checks below continue on a fresh one.
+  Object.assign(rulesCart,(await call('/cart/mine','GET',undefined,token)).cart);
+  await call(`/cart/${rulesCart.id}/items`,'POST',{productId,quantity:1},token);
+  const pickupQuote=await call(ruleQuote.replace(onlineCart.id,rulesCart.id),'GET',undefined,token);assert.equal(pickupQuote.status,200);
   assert.equal((await call(`/orders/quote?cartId=${rulesCart.id}&state=CA&delivery=home`,'GET',undefined,token)).status,409);
   assert.equal((await call(`/orders/quote?cartId=${rulesCart.id}&state=OH&delivery=local&zipCode=99999`,'GET',undefined,token)).status,409);
   assert.equal((await call(`/orders/quote?cartId=${rulesCart.id}&state=OH&delivery=local&zipCode=43215`,'GET',undefined,token)).status,200);

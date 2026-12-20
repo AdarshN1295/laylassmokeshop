@@ -4,7 +4,7 @@ export const API_BASE_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/
 export function productPath(product) {
   return `/product/${encodeURIComponent(product.handle || product.id)}`;
 }
-function mediaUrl(value) {
+export function mediaUrl(value) {
   if (!value) return null;
   if (value.startsWith("/uploads/") && /^https?:/.test(API_BASE_URL)) {
     return new URL(value, API_BASE_URL).href;
@@ -25,6 +25,12 @@ export function normalizeProduct(row) {
     badge: row.product_flag || (Number(row.compare_price) > price ? "SALE" : ""),
   };
 }
+export function matchesProductSearch(product, query) {
+  const fields = [product.name, product.brand, product.category, product.type, product.sku, ...(Array.isArray(product.tags) ? product.tags : [])];
+  const searchable = fields.join(" ").toLowerCase();
+  return query.trim().toLowerCase().split(/\s+/).every((word) => searchable.includes(word));
+}
+
 export function useCatalog() {
   const [state, setState] = useState({ products: [], loading: true, error: "" });
   const [attempt, setAttempt] = useState(0);

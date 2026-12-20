@@ -8,7 +8,7 @@ import { addCart, toggleWishlist } from "../src/lib/shoppingStore.js";
 import StoreHeader from "../src/components/StoreHeader.jsx";
 import ProductRichText from "../src/lib/ProductRichText.jsx";
 import { useEffect, useRef, useState } from "react";
-import { API_BASE_URL, useCatalog, productPath } from "../src/lib/catalog.js";
+import { API_BASE_URL, useCatalog, productPath, mediaUrl } from "../src/lib/catalog.js";
 import { Link, useParams } from "react-router-dom";
 
 // Tailwind utility groups keep the responsive design beside this page.
@@ -32,12 +32,6 @@ const pageClasses = {
     "[@layer_r14s]:flex [@layer_r14s]:items-center [@layer_r14s]:[gap:10px] [@layer_r14s]:[font-size:12px] [@layer_r14s]:[padding:18px_0_22px] [@layer_r14s]:[color:#d5dceb] max-[650px]:[@layer_r1co]:[font-size:11px] max-[650px]:[@layer_r1co]:[gap:8px] max-[650px]:[@layer_r1co]:[padding:17px_0_20px] max-[420px]:[@layer_r1fq]:[font-size:10px] max-[420px]:[@layer_r1fq]:[gap:7px]",
   "pd-product-layout":
     "[@layer_r14t]:grid [@layer_r14t]:[grid-template-columns:repeat(2,minmax(0,1fr))] [@layer_r14t]:[&>div]:min-w-0 [@layer_r14t]:[&>div]:w-full [@layer_r14t]:[gap:34px] [@layer_r14t]:[padding-bottom:15px] [@layer_r14t]:[align-items:start] max-[1200px]:[@layer_r19b]:[gap:30px] max-[1000px]:[@layer_r19v]:[gap:27px] max-[800px]:[@layer_r1b8]:[gap:22px] max-[650px]:[@layer_r1cp]:[grid-template-columns:1fr] max-[650px]:[@layer_r1cp]:[gap:26px] max-[650px]:[@layer_r1cp]:[padding-bottom:24px]",
-  "pd-gallery":
-    "[@layer_r14u]:grid [@layer_r14u]:[grid-template-columns:100px_minmax(0,1fr)] [@layer_r14u]:[gap:27px] max-[1200px]:[@layer_r19c]:[grid-template-columns:90px_minmax(0,1fr)] max-[1200px]:[@layer_r19c]:[gap:24px] max-[1000px]:[@layer_r19w]:[grid-template-columns:78px_minmax(0,1fr)] max-[1000px]:[@layer_r19w]:[gap:21px] max-[800px]:[@layer_r1b9]:[grid-template-columns:1fr] max-[800px]:[@layer_r1b9]:[gap:12px] max-[650px]:[@layer_r1cq]:[grid-template-columns:65px_minmax(0,1fr)] max-[650px]:[@layer_r1cq]:[gap:17px] max-[420px]:[@layer_r1ef]:[grid-template-columns:54px_minmax(0,1fr)] max-[420px]:[@layer_r1ef]:[gap:13px]",
-  "pd-thumbnails":
-    "[@layer_r14v]:flex [@layer_r14v]:flex-col [@layer_r14v]:[gap:10px] [@layer_r14w]:[&>button]:[width:100%] [@layer_r14w]:[&>button]:[aspect-ratio:1.2] [@layer_r14w]:[&>button]:[border:1px_solid_#3c3e54] [@layer_r14w]:[&>button]:[border-radius:7px] [@layer_r14w]:[&>button]:overflow-hidden [@layer_r14w]:[&>button]:[background:radial-gradient(ellipse_at_50%_70%,#28546555,transparent_70%),#0b1220] [@layer_r14w]:[&>button]:[color:#7e97b3] [@layer_r14w]:[&>button]:grid [@layer_r14w]:[&>button]:[place-items:center] [@layer_r14w]:[&>button]:[padding:4px] [@layer_r14x]:[&>button:nth-child(2)]:[background:radial-gradient(ellipse_at_50%_60%,#7533a950,transparent_70%),#0b0d1b] [@layer_r14y]:[&>button:nth-child(4)]:[background:radial-gradient(ellipse_at_50%_50%,#53418c55,transparent_70%),#0b1524] [@layer_r14z]:[&>button.ui-selected]:[border:2px_solid_var(--pd-cyan)] [@layer_r14z]:[&>button.ui-selected]:[box-shadow:0_0_0_3px_#081824,0_0_8px_#00e7e82f] [@layer_r14z]:[&>button.ui-selected]:[color:var(--pd-cyan)] [@layer_r150]:[&_img]:[width:100%] [@layer_r150]:[&_img]:[height:100%] [@layer_r150]:[&_img]:[object-fit:cover] [@layer_r150]:[&_img]:[border-radius:4px] [@layer_r151]:[&_.ui-pd-more-images]:[align-self:center] [@layer_r151]:[&_.ui-pd-more-images]:[border:0] [@layer_r151]:[&_.ui-pd-more-images]:[border-radius:50%] [@layer_r151]:[&_.ui-pd-more-images]:[width:39px] [@layer_r151]:[&_.ui-pd-more-images]:[height:39px] [@layer_r151]:[&_.ui-pd-more-images]:[aspect-ratio:auto] [@layer_r151]:[&_.ui-pd-more-images]:[background:#142031] [@layer_r151]:[&_.ui-pd-more-images]:[color:#e6ebf4] [@layer_r151]:[&_.ui-pd-more-images]:[margin-top:5px] max-[800px]:[@layer_r1ba]:flex-row max-[800px]:[@layer_r1ba]:[grid-row:2] max-[800px]:[@layer_r1ba]:[gap:8px] max-[800px]:[@layer_r1bb]:[&>button]:[width:20%] max-[800px]:[@layer_r1bb]:[&>button]:[aspect-ratio:1.2] max-[800px]:[@layer_r1bc]:[&_.ui-pd-more-images]:hidden max-[650px]:[@layer_r1cr]:[grid-row:auto] max-[650px]:[@layer_r1cr]:flex-col max-[650px]:[@layer_r1cr]:[gap:9px] max-[650px]:[@layer_r1cs]:[&>button]:[width:100%] max-[650px]:[@layer_r1cs]:[&>button]:[aspect-ratio:1.05] max-[650px]:[@layer_r1ct]:[&_.ui-pd-more-images]:grid max-[650px]:[@layer_r1ct]:[&_.ui-pd-more-images]:[height:33px] max-[650px]:[@layer_r1ct]:[&_.ui-pd-more-images]:[width:33px] max-[420px]:[@layer_r1eg]:[gap:8px]",
-  "pd-more-images":
-    "[@layer_r152]:[&_svg]:[transform:rotate(90deg)] [@layer_r152]:[&_svg]:[height:19px] [@layer_r152]:[&_svg]:[width:19px]",
   "pd-main-image":
     "[@layer_r153]:[aspect-ratio:.9] [@layer_r153]:relative [@layer_r153]:[border:1px_solid_#696d80] [@layer_r153]:[border-radius:9px] [@layer_r153]:overflow-hidden [@layer_r153]:[background:radial-gradient(ellipse_at_30%_60%,#087aa842,transparent_65%),radial-gradient(ellipse_at_90%_25%,#5c267c50,transparent_60%),#060e1c] [@layer_r153]:[box-shadow:0_0_6px_#eee2] [@layer_r154]:[&>img]:[width:100%] [@layer_r154]:[&>img]:[height:100%] [@layer_r154]:[&>img]:[object-fit:cover] max-[1000px]:[@layer_r19x]:[aspect-ratio:.83] max-[800px]:[@layer_r1bd]:[aspect-ratio:.82] max-[650px]:[@layer_r1cu]:[aspect-ratio:.94] max-[420px]:[@layer_r1eh]:[aspect-ratio:.87]",
   "pd-placeholder":
@@ -228,10 +222,19 @@ export default function Product() {
   const variants=variantState.productId===baseProduct?.id?variantState.items:[];
   const variantReady=variantState.productId===baseProduct?.id&&variantState.loaded;
   const selectedVariant=variants.find(v=>String(v.id)===chosenVariant);
-  const product=selectedVariant?{...baseProduct,price:Number(selectedVariant.selling_price),stock:selectedVariant.quantity==null?baseProduct.stock:Math.min(baseProduct.stock??Infinity,Number(selectedVariant.quantity)),inStock:baseProduct.inStock&&selectedVariant.available!==false&&(selectedVariant.quantity==null||Number(selectedVariant.quantity)>0)}:baseProduct;
-  const variantMissing=!variantReady||(variants.length>0&&!selectedVariant);
-  const gallery = product?.images.length ? product.images.map(image => ({ image, label: product.name })) : [{ image: null, label: "No product image available" }];
-  const features = (Array.isArray(product?.benefits) ? product.benefits : []).map(text => ["check", text, ""]);
+  const variantPrice = Number(selectedVariant?.selling_price);
+  const variantComparePrice = Number(selectedVariant?.compare_price);
+  const product = selectedVariant ? {
+    ...baseProduct,
+    price: variantPrice,
+    oldPrice: variantComparePrice > variantPrice ? variantComparePrice : null,
+    stock: selectedVariant.quantity == null ? baseProduct.stock : Math.min(baseProduct.stock ?? Infinity, Number(selectedVariant.quantity)),
+    inStock: baseProduct.inStock && selectedVariant.available !== false && (selectedVariant.quantity == null || Number(selectedVariant.quantity) > 0),
+  } : baseProduct;
+  const variantMissing = !variantReady || (variants.length > 0 && !selectedVariant);
+  const variantImage = mediaUrl(selectedVariant?.image);
+  const images = [...new Set([variantImage, ...(product?.images ?? [])].filter(Boolean))];
+  const gallery = images.length ? images.map((image) => ({ image, label: product.name })) : [{ image: null, label: "No product image available" }];
   const related = products.filter(item => item.id !== product?.id).slice(0, 5);
   const [selectedImageIndex, setImageIndex] = useState(0);
   const imageIndex = selectedImageIndex % gallery.length;
@@ -250,7 +253,7 @@ export default function Product() {
     if (modal && dialog.current && !dialog.current.open) dialog.current.showModal();
   }, [modal]);
   async function addToCart(count = quantity) {
-    try { await addCart(product.id, count, selectedVariant?.id || 0); setStatus(`${count} item(s) added to your cart.`); }
+    try { await addCart(product.id, count, selectedVariant?.id || 0); }
     catch (error) { setStatus(error.message); }
   }
   function toggleWish(id) { toggleWishlist(id); }
@@ -285,36 +288,7 @@ export default function Product() {
           aria-label="Product details"
          hidden={cmsHidden("product-page", "pd-product-layout")}>
           <div className={tw("pd-visuals")}>
-            <div className={tw("pd-gallery")}>
-              <div className={tw("pd-thumbnails")}>
-                {gallery.map((item, index) => (
-                  <button
-                    key={item.label}
-                    className={tw(imageIndex === index ? "selected" : "")}
-                    aria-label={`Show ${item.label}`}
-                    aria-pressed={imageIndex === index}
-                    onClick={() => {
-                      setImageIndex(index);
-                      if (item.video) setModal("video");
-                    }}
-                  >
-                    {item.image ? (
-                      <img src={item.image} alt="" />
-                    ) : (
-                      <Icon name={item.video ? "play" : "image"} />
-                    )}
-                  </button>
-                ))}
-                <button
-                  className={tw("pd-more-images")}
-                  aria-label="Next product image"
-                  onClick={() =>
-                    setImageIndex((imageIndex + 1) % gallery.length)
-                  }
-                >
-                  <Icon name="chevron" />
-                </button>
-              </div>
+            <div className="grid min-w-0 gap-3">
               <div className={tw("pd-main-image")}>
                 {gallery[imageIndex].image ? (
                   <img
@@ -353,6 +327,17 @@ export default function Product() {
                   <Icon name="expand" />
                 </button>
               </div>
+              {gallery.length > 1 && (
+                <div role="group" aria-label="Product images" className="flex min-w-0 gap-2 overflow-x-auto px-1 py-1">
+                  {gallery.map((item, index) => (
+                    <button key={item.image ?? index} type="button" aria-label={"Show product image " + (index + 1)}
+                      aria-pressed={imageIndex === index} onClick={() => setImageIndex(index)}
+                      className={"grid size-14 shrink-0 place-items-center overflow-hidden rounded-lg border border-solid bg-[#0b1220] p-1 text-[#a9bfd4] focus-visible:outline-2 focus-visible:outline-[#57dfd8] sm:size-16 " + (imageIndex === index ? "border-[#57dfd8]" : "border-[#3c5369] hover:border-[#a5dbff]")}>
+                      {item.image ? <img src={item.image} alt="" loading="lazy" className="h-full w-full object-contain" /> : <Icon name="image" />}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             <div className={tw("pd-gallery-tools")}>
               <span>
@@ -361,15 +346,6 @@ export default function Product() {
                 <Icon name="zoom" />{cmsText("product-page", "pd-product-layout.text-2")}</button>
               <button onClick={() => setModal("video")}>
                 <Icon name="play" />{cmsText("product-page", "pd-product-layout.text-3")}</button>
-            </div>
-            <div className={tw("pd-feature-strip")}>
-              {features.map(([icon, title, text]) => (
-                <div key={title}>
-                  <Icon name={icon} />
-                  <strong>{title}</strong>
-                  <span>{text}</span>
-                </div>
-              ))}
             </div>
           </div>
           <div className={tw("pd-purchase")}>
@@ -399,14 +375,38 @@ export default function Product() {
                 onClick={() => setModal("review")}
               >{cmsText("product-page", "pd-product-layout.text-5")}</button>
             </div>
+            <div className="product-current-price" aria-live="polite">
             {product.oldPrice && <del className="text-sm text-[#9bb3c9]">${product.oldPrice.toFixed(2)}</del>}
             <strong className={tw("pd-price")}>
               ${product.price.toFixed(2)}
             </strong>
+            </div>
             <p className={tw("pd-stock")}>
               <Icon name="check" />
               <strong>{product.inStock ? "In Stock" : "Out of Stock"}</strong> {product.stock != null && `(${product.stock} available)`}
             </p>
+            {variantState.error && <p role="alert">{variantState.error}. Reload to retry.</p>}
+            {variants.length > 0 && (
+              <fieldset className="product-options">
+                <legend>Choose an option</legend>
+                <div className="product-option-grid">
+                  {variants.map((variant) => {
+                    const disabled = variant.available === false || (variant.quantity != null && Number(variant.quantity) <= 0);
+                    const image = mediaUrl(variant.image);
+                    return (
+                      <label className="product-option" key={variant.id}>
+                        <input className="sr-only" type="radio" name="product-variant" value={variant.id}
+                          checked={selectedVariant?.id === variant.id} disabled={disabled}
+                          onChange={() => { setChosenVariant(String(variant.id)); setImageIndex(0); setQuantity(1); }} />
+                        <span className="product-option-art">{image ? <img src={image} alt="" /> : <span aria-hidden="true">{variant.title.slice(0, 1)}</span>}</span>
+                        <span className="product-option-title">{variant.title}</span>
+                        {disabled && <small>Out of stock</small>}
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            )}
             <fieldset className={tw("pd-delivery")}>
               <legend>{pickupOnly ? "Store pickup" : cmsText("product-page", "pd-product-layout.text-6")}</legend>
               {pickupOnly ? <div className="my-4 flex items-start gap-4 rounded-2xl border border-[#2d5260] bg-gradient-to-br from-[#0d2634] to-[#091624] p-5 sm:p-6">
@@ -459,8 +459,6 @@ export default function Product() {
               </div>
             </div>}
 
-            {variantState.error && <p role="alert">{variantState.error}. Reload to retry.</p>}
-            {variants.length>0 && <label className="my-4 block">Choose an option<select value={selectedVariant?.id || ''} onChange={e=>{setChosenVariant(e.target.value);setQuantity(1);}} className="mt-2 block w-full rounded border border-[#30495f] bg-[#071321] p-3"><option value="">Select an option</option>{variants.map(v=><option key={v.id} value={v.id} disabled={v.available===false||(v.quantity!=null&&Number(v.quantity)<=0)}>{v.title} - ${Number(v.selling_price).toFixed(2)}</option>)}</select></label>}
             <label className={tw("pd-quantity-label")} htmlFor="pd-quantity">{cmsText("product-page", "pd-product-layout.text-9")}</label>
             <div className={tw("pd-quantity")}>
               <button

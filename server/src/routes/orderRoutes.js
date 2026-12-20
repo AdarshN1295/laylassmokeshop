@@ -41,7 +41,7 @@ function sendError(res, error, fallbackMessage) {
     return res.status(500).json({ success: false, message: fallbackMessage });
 }
 
-const {readRules,evaluateRules}=require("../services/checkoutRules");
+const {readRules,evaluateRules,prepareCheckout}=require("../services/checkoutRules");
 function publicDeliveryRules(rules) {
  return {homeEnabled:rules.homeEnabled,pickupEnabled:rules.pickupEnabled,localEnabled:rules.localEnabled,pickupAddress:rules.pickupAddress,pickupInstructions:rules.pickupInstructions,localInstructions:rules.localInstructions,localZips:rules.localZips,localState:rules.localState||null};
 }
@@ -93,15 +93,13 @@ router.post("/place-order", requireCustomer, async (req, res) => {
             return res.json({ success: true, order: toPublicOrder(previous.rows[0]), alreadyPlaced: true });
         }
         if (cart.rows[0].status !== "active") throw new HttpError(409, "This cart has already been checked out");
-        if(req.body.ageConfirmed!==true || req.body.termsAccepted!==true || req.body.privacyAcknowledged!==true) throw new HttpError(400,'Confirm your age and acknowledge the required policies before placing your order.');
-        const eligibility=await evaluateRules(client,{customerId:req.customer.id,delivery:req.body.delivery||'home',state:req.body.shippingAddress?.state,zipCode:req.body.shippingAddress?.zipCode});
-        const requestedAddress=req.body.delivery==='pickup'?{...eligibility.rules.pickupAddress,fullName:req.body.shippingAddress?.fullName,phone:req.body.shippingAddress?.phone,country:'US'}:req.body.shippingAddress;
-        const addressCheck = validateShippingAddress(requestedAddress);
+        const checkout = await prepareCheckout(client, { customerId: req.customer.id, body: req.body });
+        const addressCheck = validateShippingAddress(checkout.address);
         if (addressCheck.error) throw new HttpError(400, addressCheck.error);
         const customerCheck = validateCustomer({ email: req.customer.email, phone: addressCheck.address.phone,
             fullName: addressCheck.address.fullName, acceptsMarketing: req.body.acceptsMarketing === true });
         if (customerCheck.error) throw new HttpError(400, customerCheck.error);
-        const { items, totals, coupon } = await quoteCart({ cartId, shippingFee:req.body.delivery==='pickup'?0:req.body.delivery==='local'?eligibility.rules.localFee:eligibility.rules.homeFee, shippingState: addressCheck.address.state,
+        const { items, totals, coupon } = await quoteCart({ cartId, shippingFee: checkout.shippingFee, shippingState: addressCheck.address.state,
             paymentMethod: "cod", couponCode, customerEmail: req.customer.email, customerPhone: addressCheck.address.phone }, client);
         if (req.body.expectedTotal == null || req.body.expectedTotal === "" || !Number.isFinite(Number(req.body.expectedTotal)) || Math.abs(Number(req.body.expectedTotal) - totals.total) > 0.001) {
             throw new HttpError(409, "Your total changed. Refresh the order summary before placing your order.");
@@ -110,9 +108,8 @@ router.post("/place-order", requireCustomer, async (req, res) => {
         const order = await createOrder(client, { cartId, customerId: req.customer.id, customer: customerCheck.customer,
             items, totals, shippingAddress: addressCheck.address, paymentMethod: "cod", paymentStatus: "pending",
             status: "confirmed", couponCode: coupon.code, giftMessage: sanitizeGiftMessage(req.body.giftMessage) });
-        eligibility.details.consents={ageConfirmed:true,declaredMinimumAge:18,termsAccepted:true,privacyAcknowledged:true,acceptedAt:new Date().toISOString(),termsPath:'/policies/terms-of-service',privacyPath:'/policies/privacy-policy'};
-        await client.query('UPDATE orders SET delivery_method=$2, fulfillment_details=$3 WHERE id=$1',[order.id,req.body.delivery||'home',JSON.stringify(eligibility.details)]);
-        order.delivery_method=req.body.delivery||'home';order.fulfillment_details=eligibility.details;
+        await client.query('UPDATE orders SET delivery_method=$2, fulfillment_details=$3 WHERE id=$1',[order.id,checkout.delivery,JSON.stringify(checkout.details)]);
+        order.delivery_method=checkout.delivery;order.fulfillment_details=checkout.details;
         await client.query('UPDATE customers SET full_name=$2, phone=$3 WHERE id=$1',[req.customer.id,customerCheck.customer.fullName || addressCheck.address.fullName,addressCheck.address.phone]);
         await recordCustomerPurchase(client, req.customer.id, order.total_amount);
         await closeCart(client, cartId);

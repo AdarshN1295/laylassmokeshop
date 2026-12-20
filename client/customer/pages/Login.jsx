@@ -77,11 +77,11 @@ export default function Login() {
   return (
     <div className="min-h-screen bg-[#070d18] font-['Barlow',Arial,sans-serif] text-[#f6f7fb] [background-image:radial-gradient(ellipse_at_10%_15%,#35203f66,transparent_45%),radial-gradient(ellipse_at_90%_20%,#07445355,transparent_50%)] [&_*]:box-border">
       <StoreHeader />
-      <section className="mx-auto flex min-h-[calc(100svh-100px)] max-w-[520px] items-center px-5 pb-20 pt-8">
-        <section className="w-full rounded-2xl border border-[#2a3b54] bg-[#0e192b]/90 p-7 shadow-[0_24px_90px_#0005] sm:p-10" aria-labelledby="login-title">
-          <div className="mb-7">
-            <img src="/logo.avif" alt="Layla's Smoke Shop" className="mb-2 h-12 w-40 object-contain object-left" />
-            <h1 id="login-title" className="mb-2 mt-3 font-['Barlow_Condensed',Arial,sans-serif] text-4xl font-bold uppercase tracking-wide">{step === "success" ? "You're signed in" : step === "otp" ? "Check your email" : "Welcome back"}</h1>
+      <section className="mx-auto flex min-h-[calc(100svh-100px)] max-w-[410px] items-center px-4 py-8">
+        <section className="w-full rounded-2xl border border-[#2a3b54] bg-[#0e192b]/90 p-5 shadow-[0_16px_56px_#0005] sm:p-6" aria-labelledby="login-title">
+          <div className="mb-4">
+            <img src="/logo.avif" alt="Layla's Smoke Shop" className="mb-1 h-9 w-32 object-contain object-left" />
+            <h1 id="login-title" className="mb-2 mt-3 font-['Barlow_Condensed',Arial,sans-serif] text-3xl font-bold uppercase tracking-wide">{step === "success" ? "You're signed in" : step === "otp" ? "Check your email" : "Welcome back"}</h1>
             <p className="m-0 text-sm leading-6 text-[#a8bad0]">{step === "success" ? `Welcome to Layla's, ${email}.` : step === "otp" ? `Enter the 4-digit code sent to ${email}.` : "Enter your email to sign in or create an account."}</p>
           </div>
           {error && <p role="alert" className="mb-5 rounded-lg border border-[#6d3446] bg-[#381d2a] px-3 py-2.5 text-sm text-[#ffb2c1]">{error}</p>}
@@ -90,7 +90,7 @@ export default function Login() {
           {step === "success" ? <Link to="/collections" className={`${button} block text-center no-underline`}>Continue shopping</Link> : (
             <form aria-busy={busy} onSubmit={step === "email" ? sendCode : signIn}>
               <label htmlFor={step === "email" ? "login-email" : "login-otp"} className="mb-2 block text-sm font-medium text-[#d5dfed]">{step === "email" ? "Email address" : "4-digit OTP"}</label>
-              {step === "email" ? <input id="login-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={event => setEmail(event.target.value)} required disabled={busy} className={field} /> : <div role="group" aria-label="4-digit email verification code" className="grid grid-cols-4 gap-3">
+              {step === "email" ? <input id="login-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={event => setEmail(event.target.value)} required disabled={busy} className={field} /> : <div role="group" aria-label="4-digit email verification code" className="grid grid-cols-4 gap-2">
                 {digits.map((digit, index) => (
                   <input
                     key={index}
@@ -115,12 +115,12 @@ export default function Login() {
                     }}
                     required
                     disabled={busy}
-                    className={`${field} min-w-0 px-0 py-4 text-center text-2xl font-semibold sm:text-3xl`}
+                    className={`${field} min-w-0 px-0 py-2 text-center text-xl font-semibold`}
                   />
                 ))}
               </div>}
-              <button type="submit" disabled={busy || (step === "otp" && (code.length !== 4 || now >= expiresAt))} className={`${button} mt-5`}>{busy ? (step === "email" ? "Sending code..." : "Verifying...") : step === "email" ? "Send OTP" : "Sign in"}</button>
-              {step === "otp" && <div className="mt-5 flex items-center justify-between gap-4 text-sm">
+              <button type="submit" disabled={busy || (step === "otp" && (code.length !== 4 || now >= expiresAt))} className={`${button} mt-4`}>{busy ? (step === "email" ? "Sending code..." : "Verifying...") : step === "email" ? "Send OTP" : "Sign in"}</button>
+              {step === "otp" && <div className="mt-4 flex items-center justify-between gap-4 text-sm">
                 <button type="button" disabled={busy} onClick={() => { setStep("email"); setDigits(["", "", "", ""]); setError(""); setNotice(""); setResendAt(0); }} className="cursor-pointer border-0 bg-transparent p-0 text-[#b5c7dc] hover:text-white disabled:opacity-50">Change email</button>
                 <button type="button" disabled={busy || seconds > 0} onClick={sendCode} className="cursor-pointer border-0 bg-transparent p-0 text-[#00e7e8] disabled:cursor-not-allowed disabled:text-[#8296ad]">{seconds > 0 ? `Resend in ${seconds}s` : "Resend OTP"}</button>
               </div>}

@@ -7,7 +7,7 @@ export default function BlogArticle() {
   const { post, loading, error, status, retry } = usePublishedBlog(slug);
   return <div className="min-h-screen bg-[#070d18] text-[#edf2fa] [font-family:Barlow,Arial,sans-serif] [&_*]:box-border">
     <StoreHeader />
-    <article className="mx-auto w-[90%] max-w-[900px] py-10 sm:py-14">
+    <article className="storefront-blog mx-auto w-[90%] max-w-[900px] py-10 sm:py-14">
       <Link to="/blogs" className="text-sm text-[#57dfd8]">&larr; All articles</Link>
       {loading ? <p role="status" className="mt-8">Loading article...</p> : error ? <div role="alert" className="my-8 rounded-xl border border-solid border-[#30495f] p-6"><h1>{status === 404 ? "Article not found" : "Unable to load article"}</h1><p className="text-[#a8bbce]">{status === 404 ? "This article is unavailable or has not been published." : error}</p>{status !== 404 && <button type="button" onClick={retry} className="rounded-lg border-0 bg-[#57dfd8] px-4 py-2 text-[#05232d]">Try again</button>}</div> : post && <>
         <title>{`${post.metaTitle || post.title} | Layla's Smoke Shop`}</title>

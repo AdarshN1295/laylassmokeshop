@@ -24,7 +24,7 @@ const { requireAdmin } = require("../middleware/requireAdmin");
 
 const { ensureUploadSubdir } = require("../config/uploadPaths");
 
-const { createProductTemplateBuffer, importProductsFromWorkbook } = require("../services/productExcelImport");
+const { createProductTemplateBuffer, importProductsFromWorkbook, replaceVariants } = require("../services/productExcelImport");
 
 const { normalizeUploadUrl } = require("../services/uploadPathResolver");
 
@@ -328,41 +328,26 @@ router.put("/:productId/variants", requireAdmin, async (req, res) => {
 
 
 
-        const product = await client.query("SELECT id FROM products WHERE id = $1", [req.params.productId]);
-
-        if (product.rows.length === 0) return res.status(404).json({ success: false, message: "Product not found" });
-
-
+        if (variants.some((variant) => !variant?.title || variant.selling_price == null ||
+            !Number.isFinite(Number(variant.selling_price)) || Number(variant.selling_price) < 0)) {
+            return res.status(400).json({ success: false, message: "Every variant needs a title and a valid price" });
+        }
 
         await client.query("BEGIN");
-
-        await client.query("DELETE FROM product_variants WHERE product_id = $1", [req.params.productId]);
-
-        for (const [position, variant] of variants.entries()) {
-
-            if (!variant.title || Number(variant.selling_price) < 0) {
-
-                throw new Error("Every variant needs a title and a valid price");
-
-            }
-
-            await client.query(
-
-                `INSERT INTO product_variants
-
-                 (product_id, title, sku, selling_price, compare_price, quantity, available, image, position)
-
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-
-                [req.params.productId, variant.title, variant.sku || null, variant.selling_price,
-
-                 variant.compare_price || null, variant.quantity ?? null, variant.available !== false,
-
-                 variant.image || null, position]
-
-            );
-
+        const product = await client.query("SELECT id FROM products WHERE id = $1 FOR UPDATE", [req.params.productId]);
+        if (!product.rows.length) {
+            await client.query("ROLLBACK");
+            return res.status(404).json({ success: false, message: "Product not found" });
         }
+
+        await replaceVariants(client, req.params.productId, variants.map((variant) => ({
+            ...variant,
+            sku: variant.sku || null,
+            compare_price: variant.compare_price ?? null,
+            quantity: variant.quantity ?? null,
+            available: variant.available !== false,
+            image: variant.image || null,
+        })));
 
         await client.query("COMMIT");
 

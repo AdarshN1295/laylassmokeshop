@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Search, Plus, Pencil, Trash2, Package, ChevronLeft, ChevronRight, AlertTriangle, Loader2, Download, Upload, Eye } from "lucide-react";
+import { Search, Plus, Pencil, Trash2, Package, ChevronLeft, ChevronRight, AlertTriangle, Loader2, Download, Upload, Eye, Settings } from "lucide-react";
 import AddProduct from "../toolkit/AddProducts";
+import ConfirmActionModal from "../toolkit/ConfirmDeleteModal";
 import api from '../lib/api';
 import { resolveUploadUrl } from "../lib/uploads";
 import { productPreviewUrl } from "../lib/storefront";
@@ -100,6 +101,9 @@ const [products, setProducts] = useState([]);
     try {
       const response = await api.get("/product/admin/data");
       setProducts(response.data.body);
+      // Drop ticks for products that no longer exist.
+      const ids = new Set(response.data.body.map((p) => String(p.id)));
+      setSelected((prev) => prev.filter((id) => ids.has(id)));
     } catch (error) {
       console.error(error);
     }
@@ -113,7 +117,7 @@ const [products, setProducts] = useState([]);
 
   // --- Pagination (purely presentational \u2014 doesn't touch the fetch above) ---
   const [currentPage, setCurrentPage] = useState(1);
-  const [selected, setSelected] = useState([]);
+  const [selected, setSelected] = useState([]); // product ids — titles can repeat
 
   useEffect(() => {
     setCurrentPage(1);
@@ -124,18 +128,18 @@ const [products, setProducts] = useState([]);
   const startIndex = (safePage - 1) * PAGE_SIZE;
   const paginated = filtered.slice(startIndex, startIndex + PAGE_SIZE);
 
-  const allOnPageSelected = paginated.length > 0 && paginated.every((p) => selected.includes(p.title));
+  const allOnPageSelected = paginated.length > 0 && paginated.every((p) => selected.includes(String(p.id)));
 
   function toggleSelectAllOnPage() {
     if (allOnPageSelected) {
-      setSelected((prev) => prev.filter((title) => !paginated.some((p) => p.title === title)));
+      setSelected((prev) => prev.filter((id) => !paginated.some((p) => String(p.id) === id)));
     } else {
-      setSelected((prev) => [...new Set([...prev, ...paginated.map((p) => p.title)])]);
+      setSelected((prev) => [...new Set([...prev, ...paginated.map((p) => String(p.id))])]);
     }
   }
 
-  function toggleSelectRow(title) {
-    setSelected((prev) => (prev.includes(title) ? prev.filter((t) => t !== title) : [...prev, title]));
+  function toggleSelectRow(id) {
+    setSelected((prev) => (prev.includes(id) ? prev.filter((other) => other !== id) : [...prev, id]));
   }
 
   const [exporting, setExporting] = useState(false);
@@ -237,6 +241,83 @@ const [products, setProducts] = useState([]);
     }
   }
 
+  // --- Gear menu: closes on an outside click or Escape ---
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const optionsRef = useRef(null);
+  const optionsButtonRef = useRef(null);
+
+  useEffect(() => {
+    if (!optionsOpen) return;
+    function onPointerDown(event) {
+      if (!optionsRef.current?.contains(event.target)) setOptionsOpen(false);
+    }
+    function onKeyDown(event) {
+      if (event.key !== "Escape") return;
+      setOptionsOpen(false);
+      optionsButtonRef.current?.focus();
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [optionsOpen]);
+
+  // --- Delete selected ---
+  const [deleteSelectedOpen, setDeleteSelectedOpen] = useState(false);
+  const [deletingSelected, setDeletingSelected] = useState(false);
+  const [deleteSelectedError, setDeleteSelectedError] = useState(null);
+  const selectedLabel = `${selected.length} ${selected.length === 1 ? "product" : "products"}`;
+
+  async function confirmDeleteSelected() {
+    setDeletingSelected(true);
+    setDeleteSelectedError(null);
+    try {
+      const response = await api.delete("/product/delete-selected", { data: { ids: selected } });
+      setDeleteSelectedOpen(false);
+      setSelected([]);
+      setImportNotice({ type: "success", message: `Deleted ${response.data.deleted} selected product(s).` });
+      await loadProducts();
+    } catch (err) {
+      console.error(err);
+      setDeleteSelectedError(err.response?.data?.message || "Couldn't reach the server. Please try again.");
+    } finally {
+      setDeletingSelected(false);
+    }
+  }
+
+  // --- Delete all ---
+  const [deleteAllOpen, setDeleteAllOpen] = useState(false);
+  const [deleteAllText, setDeleteAllText] = useState("");
+  const [deletingAll, setDeletingAll] = useState(false);
+  const [deleteAllError, setDeleteAllError] = useState(null);
+
+  function openDeleteAll() {
+    setDeleteAllText("");
+    setDeleteAllError(null);
+    setDeleteAllOpen(true);
+  }
+
+  async function confirmDeleteAll() {
+    setDeletingAll(true);
+    setDeleteAllError(null);
+    try {
+      const response = await api.delete("/product/delete-all", { data: { confirm: deleteAllText.trim() } });
+      setDeleteAllOpen(false);
+      setProducts([]);
+      setSelected([]);
+      setQuery("");
+      setImportNotice({ type: "success", message: `Deleted ${response.data.deleted} products.` });
+      await loadProducts();
+    } catch (err) {
+      console.error(err);
+      setDeleteAllError(err.response?.data?.message || "Couldn't reach the server. Please try again.");
+    } finally {
+      setDeletingAll(false);
+    }
+  }
+
   if (view === "add") {
     return (
       <AddProduct
@@ -268,27 +349,19 @@ const [products, setProducts] = useState([]);
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-admin-panel p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+      <div className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-admin-panel p-4 lg:flex-row lg:items-center">
+        <div className="relative w-full lg:flex-1">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search products"
-            className="w-full rounded-lg border border-gray-200 bg-gray-50 py-2 pl-9 pr-3 text-sm text-gray-700 placeholder:text-gray-400 focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+            placeholder="Search products..."
+            aria-label="Search products"
+            className="w-full rounded-full border border-gray-200 bg-gray-50 py-2 pl-11 pr-4 text-sm text-gray-700 placeholder:text-gray-400 focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-100"
           />
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <button type="button" onClick={exportProducts} disabled={exporting} className="flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-admin-panel px-4 py-2 text-sm disabled:opacity-50"><Download className="h-4 w-4" />{exporting ? 'Exporting...' : 'Export CSV'}</button>
-          <button
-            type="button"
-            onClick={downloadImportTemplate}
-            disabled={downloadingTemplate}
-            className="flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-admin-panel px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {downloadingTemplate ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-            CSV Template
-          </button>
+        <div className="flex flex-wrap items-center gap-2 whitespace-nowrap lg:flex-nowrap lg:border-l lg:border-gray-200 lg:pl-3">
+          <button type="button" onClick={exportProducts} disabled={exporting} className="flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-admin-panel px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"><Download className="h-4 w-4" />{exporting ? 'Exporting...' : 'Export CSV'}</button>
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
@@ -312,6 +385,51 @@ const [products, setProducts] = useState([]);
             <Plus className="h-4 w-4" />
             Add Product
           </button>
+          <div ref={optionsRef} className="relative ml-auto lg:ml-0">
+            <button
+              ref={optionsButtonRef}
+              type="button"
+              onClick={() => setOptionsOpen((open) => !open)}
+              aria-label="More product options"
+              aria-expanded={optionsOpen}
+              aria-controls="product-options"
+              title="More options"
+              className="flex h-[38px] w-[38px] items-center justify-center rounded-lg border border-gray-200 bg-admin-panel text-gray-700 hover:bg-gray-50"
+            >
+              {downloadingTemplate ? <Loader2 className="h-4 w-4 animate-spin" /> : <Settings className="h-4 w-4" />}
+            </button>
+            {optionsOpen && (
+              <div
+                id="product-options"
+                className="absolute right-0 top-full z-30 mt-2 w-56 rounded-xl border border-gray-200 bg-admin-panel p-1.5 shadow-xl"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOptionsOpen(false);
+                    downloadImportTemplate();
+                  }}
+                  disabled={downloadingTemplate}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Download className="h-4 w-4" />
+                  CSV Template
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOptionsOpen(false);
+                    openDeleteAll();
+                  }}
+                  disabled={products.length === 0 || importingProducts}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Trash2 className="h-4 w-4" />
+                  Delete all products
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -327,6 +445,32 @@ const [products, setProducts] = useState([]);
         </div>
       )}
 
+      {selected.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-admin-panel px-4 py-3 text-sm">
+          <span className="font-medium text-gray-700">{selectedLabel} selected</span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSelected([])}
+              className="rounded-lg border border-gray-200 px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50"
+            >
+              Clear selection
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteSelectedError(null);
+                setDeleteSelectedOpen(true);
+              }}
+              className="flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 font-medium text-white hover:bg-red-700"
+            >
+              <Trash2 className="h-4 w-4" />
+              Delete selected
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="overflow-hidden rounded-2xl border border-gray-100 bg-admin-panel">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-sm">
@@ -337,6 +481,7 @@ const [products, setProducts] = useState([]);
                     type="checkbox"
                     checked={allOnPageSelected}
                     onChange={toggleSelectAllOnPage}
+                    aria-label="Select all products on this page"
                     className="h-4 w-4 rounded border-gray-300 accent-emerald-800"
                   />
                 </th>
@@ -355,12 +500,13 @@ const [products, setProducts] = useState([]);
                 const comparePrice = formatPrice(product.compare_price);
                 const image = resolveUploadUrl(Array.isArray(product.images) ? product.images[0] : "");
                 return (
-                  <tr key={product.title} className="hover:bg-gray-50/50">
+                  <tr key={product.id} className="hover:bg-gray-50/50">
                     <td className="px-5 py-3.5">
                       <input
                         type="checkbox"
-                        checked={selected.includes(product.title)}
-                        onChange={() => toggleSelectRow(product.title)}
+                        checked={selected.includes(String(product.id))}
+                        onChange={() => toggleSelectRow(String(product.id))}
+                        aria-label={`Select ${product.title}`}
                         className="h-4 w-4 rounded border-gray-300 accent-emerald-800"
                       />
                     </td>
@@ -529,6 +675,43 @@ const [products, setProducts] = useState([]);
           }}
           onConfirm={confirmDelete}
         />
+      )}
+
+      {deleteSelectedOpen && (
+        <ConfirmActionModal
+          title={`Delete ${selectedLabel}?`}
+          description="This includes any you ticked on other pages or before searching. Their variants and reviews are deleted too. Past orders are kept. This can't be undone."
+          confirmLabel={`Delete ${selectedLabel}`}
+          deleting={deletingSelected}
+          error={deleteSelectedError}
+          onCancel={() => setDeleteSelectedOpen(false)}
+          onConfirm={confirmDeleteSelected}
+        />
+      )}
+
+      {deleteAllOpen && (
+        <ConfirmActionModal
+          title="Delete all products?"
+          description={`This permanently deletes all ${products.length} products in the store, including drafts, archived products and any hidden by your search. Their variants and reviews are deleted too. Past orders are kept. This can't be undone, so export a CSV first if you may need them.`}
+          confirmLabel="Delete all products"
+          confirmDisabled={deleteAllText.trim() !== "DELETE"}
+          deleting={deletingAll}
+          error={deleteAllError}
+          onCancel={() => setDeleteAllOpen(false)}
+          onConfirm={confirmDeleteAll}
+        >
+          <label className="mt-4 block text-sm text-gray-700">
+            Type <span className="font-semibold">DELETE</span> to confirm
+            <input
+              autoFocus
+              autoComplete="off"
+              value={deleteAllText}
+              onChange={(e) => setDeleteAllText(e.target.value)}
+              disabled={deletingAll}
+              className="mt-1.5 w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 focus:border-red-300 focus:outline-none focus:ring-2 focus:ring-red-100"
+            />
+          </label>
+        </ConfirmActionModal>
       )}
     </div>
   );

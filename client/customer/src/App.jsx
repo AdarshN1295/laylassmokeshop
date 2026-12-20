@@ -1,3 +1,4 @@
+import CartSuccess from "./components/CartSuccess.jsx";
 import AgeGate from "./components/AgeGate.jsx";
 import LayoutInteractions from "./components/LayoutInteractions.jsx";
 import RouteScroll from "./components/RouteScroll.jsx";
@@ -71,6 +72,7 @@ export default function App() {
         </Routes>
       </Suspense>
       <StoreFooter />
+      <CartSuccess />
     </main></AgeGate>
   );
 }

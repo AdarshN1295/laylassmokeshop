@@ -44,7 +44,8 @@ export default function Wishlist() {
     catch (error) { setNotice(error.message); }
   }
   async function addToCart(product) {
-    try { await addCart(product.id); setNotice(`${product.name} added to your cart.`); }
+    setNotice("");
+    try { await addCart(product.id); }
     catch (error) { setNotice(error.message); }
   }
   return (
@@ -202,8 +203,8 @@ export default function Wishlist() {
                 onClick={async () => {
                   let added = 0;
                   try {
-                    for (const product of available) { await addCart(product.id); added++; }
-                    setNotice(`${added} products added to your cart.`);
+                    for (const product of available) { if (await addCart(product.id)) added++; }
+
                   } catch (error) { setNotice(`${added} products added. ${error.message}`); }
                 }}
                 className="inline-flex items-center justify-center gap-2 rounded-md border-0 bg-[#00e7e8] px-5 py-2.5 text-[12px] font-semibold text-[#002d36] hover:bg-[#6af5ec] disabled:cursor-not-allowed disabled:opacity-40"

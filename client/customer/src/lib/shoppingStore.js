@@ -1,6 +1,6 @@
 import { API_BASE_URL } from "./catalog.js";
 import { customerRequest, getCustomerSession } from "./customerAuth.js";
-let state = { cart: null, wishlist: null, loading: true, busy: false, error: "" };
+let state = { cart: null, wishlist: null, loading: true, busy: false, error: "", cartAddCount: 0 };
 const listeners = new Set();
 let generation = 0;
 let ready = Promise.resolve();
@@ -68,13 +68,18 @@ export async function addCart(productId, quantity = 1, variantId = 0) {
     const response=await fetch(`${API_BASE_URL}/product/${encodeURIComponent(productId)}/variants`);
     const data=await response.json();
     if(!response.ok)throw new Error('Unable to check product options. Please retry.');
-    if(data.variants?.length){window.location.assign(`/product/${encodeURIComponent(productId)}`);return;}
+    if(data.variants?.length){window.location.assign(`/product/${encodeURIComponent(productId)}`);return false;}
   }
-  return mutate(async version => {
+  let added = false;
+  await mutate(async version => {
     const id = await ensureList("cart", version);
     const data = await request(`/cart/${id}/items`, "POST", { productId, quantity, variantId });
-    if (version === generation) update({ cart: data.cart });
+    if (version === generation) {
+      update({ cart: data.cart, cartAddCount: state.cartAddCount + 1 });
+      added = true;
+    }
   });
+  return added;
 }
 export function changeCart(productId, quantity, variantId = 0) {
   return mutate(async version => {

@@ -411,7 +411,7 @@ export function SettingsPanel({ icon: Icon, title, description, state, children 
             type="button"
             onClick={save}
             disabled={!dirty || saving}
-            className="flex items-center gap-1.5 rounded-lg bg-admin-accent-hover px-5 py-2 text-sm font-medium text-white hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-lg bg-admin-accent-hover px-5 py-2 text-sm font-medium text-white enabled:hover:bg-admin-accent disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             {saving ? "Saving..." : "Save changes"}

@@ -231,14 +231,14 @@ async function resolveDiscount(db, couponCode, { subtotal, items = [], customerE
         return {
             code: null,
             discountAmount: 0,
-            message: `This code needs a minimum order of ₹${discount.min_subtotal}.`,
+            message: `This code needs a minimum order of $${discount.min_subtotal.toFixed(2)}.`,
         };
     }
     if (discount.max_subtotal != null && base > discount.max_subtotal) {
         return {
             code: null,
             discountAmount: 0,
-            message: `This code only applies to orders up to ₹${discount.max_subtotal}.`,
+            message: `This code only applies to orders up to $${discount.max_subtotal.toFixed(2)}.`,
         };
     }
 
@@ -259,7 +259,7 @@ async function resolveDiscount(db, couponCode, { subtotal, items = [], customerE
     const discountAmount =
         discount.type === "percent" ? round2((base * discount.value) / 100) : Math.min(discount.value, base);
 
-    return { code, discountAmount, message: `Coupon applied — you saved ₹${discountAmount}.` };
+    return { code, discountAmount, message: `Coupon applied — you saved $${discountAmount.toFixed(2)}.` };
 }
 
 module.exports = {

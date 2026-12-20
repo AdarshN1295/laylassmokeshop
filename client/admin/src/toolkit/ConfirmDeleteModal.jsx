@@ -9,6 +9,8 @@ export default function ConfirmDeleteModal({
   title,
   description,
   confirmLabel = "Delete",
+  confirmDisabled = false,
+  children,
   deleting,
   error,
   onCancel,
@@ -22,6 +24,8 @@ export default function ConfirmDeleteModal({
         </div>
         <h2 className="mt-4 text-base font-semibold text-gray-900">{title}</h2>
         <p className="mt-1.5 text-sm text-gray-500">{description}</p>
+
+        {children}
 
         {error && (
           <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>
@@ -37,7 +41,7 @@ export default function ConfirmDeleteModal({
           </button>
           <button
             onClick={onConfirm}
-            disabled={deleting}
+            disabled={deleting || confirmDisabled}
             className="flex items-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {deleting ? (

@@ -201,7 +201,7 @@ export default function AddBlog({ post, onCancel, onSave }) {
           <button
             onClick={() => handleSave()}
             disabled={submitting}
-            className="flex items-center gap-1.5 rounded-lg bg-admin-accent-hover px-4 py-2 text-sm font-medium text-white hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex items-center gap-1.5 rounded-lg bg-admin-accent-hover px-4 py-2 text-sm font-medium text-white enabled:hover:bg-admin-accent disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             {submitting ? "Saving..." : isEditMode ? "Update Post" : "Save Post"}

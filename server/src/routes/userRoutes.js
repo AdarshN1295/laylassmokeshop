@@ -303,6 +303,40 @@ router.put("/product/update/:id", requireAdmin, async (req, res) => {
     }
 });
 
+router.delete("/product/delete-selected", requireAdmin, async (req, res) => {
+    const ids = Array.isArray(req.body?.ids) ? [...new Set(req.body.ids)] : [];
+    if (!ids.length || ids.length > 5000 || ids.some((id) => typeof id !== "string" || !id)) {
+        return res.status(400).json({ success: false, message: "Select between 1 and 5000 products to delete" });
+    }
+
+    try {
+        const placeholders = ids.map((_, index) => `$${index + 1}`).join(", ");
+        const result = await pool.query(`DELETE FROM products WHERE id IN (${placeholders})`, ids);
+        res.status(200).json({ success: true, message: "Selected products deleted", deleted: result.rowCount });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: "Unable to delete the selected products" });
+    }
+});
+
+// Removes the whole catalog, whatever its status. Variants and reviews go with
+// it (ON DELETE CASCADE); orders keep their own item snapshot. The typed
+// confirmation is checked here too, so a stray request can't empty the store.
+router.delete("/product/delete-all", requireAdmin, async (req, res) => {
+    if (req.body?.confirm !== "DELETE") {
+        return res.status(400).json({ success: false, message: "Type DELETE to confirm deleting all products" });
+    }
+
+    try {
+        const result = await pool.query("DELETE FROM products");
+        console.warn(`Admin ${req.admin.id} deleted all products (${result.rowCount})`);
+        res.status(200).json({ success: true, message: "All products deleted", deleted: result.rowCount });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: "Unable to delete all products" });
+    }
+});
+
 router.delete("/product/delete/:id", requireAdmin, async (req, res) => {
     try {
         const { id } = req.params;

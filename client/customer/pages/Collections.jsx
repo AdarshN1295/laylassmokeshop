@@ -1,11 +1,10 @@
-import NewsletterForm from "../src/components/NewsletterForm.jsx";
+import SearchField from "../src/components/SearchField.jsx";
 import { useWebsiteContent, cmsText, cmsList, cmsHidden } from "../src/lib/websiteContent.js";
-import { policyPath } from "../src/lib/policies.js";
 import { useShopping } from "../src/lib/useShopping.js";
 import { addCart, toggleWishlist } from "../src/lib/shoppingStore.js";
 import StoreHeader from "../src/components/StoreHeader.jsx";
 import { useMemo, useState } from "react";
-import { useCatalog, productPath } from "../src/lib/catalog.js";
+import { useCatalog, productPath, matchesProductSearch } from "../src/lib/catalog.js";
 import { Link, useSearchParams } from "react-router-dom";
 
 // Tailwind utility groups keep the responsive design beside this page.
@@ -195,9 +194,7 @@ export default function Collections() {
   const [maxPrice, setMaxPrice] = useState(Infinity);
   const [rating, setRating] = useState(null);
   const [brandQuery, setBrandQuery] = useState("");
-  const [query, setQuery] = useState("");
-  const searchQuery = searchParams.get("search") || query;
-  const [showSearch, setShowSearch] = useState(true);
+  const searchQuery = searchParams.get("search") || "";
   const [moreBrands, setMoreBrands] = useState(false);
   const [sort, setSort] = useState("best");
   const [view, setView] = useState("grid");
@@ -219,7 +216,6 @@ export default function Collections() {
     setMaxPrice(Infinity);
     setRating(null);
     setBrandQuery("");
-    setQuery("");
     setPage(1);
   };
   const filtered = useMemo(() => {
@@ -228,7 +224,7 @@ export default function Collections() {
         (!categoryQuery || [product.category, product.type, product.brand, product.name].some(value => String(value || "").toLowerCase().includes(categoryQuery.toLowerCase()))) &&
         product.price <= maxPrice &&
         (!rating || product.rating === rating) &&
-        [product.name, product.brand, product.category, product.type, product.sku, ...(Array.isArray(product.tags) ? product.tags : [])].join(" ").toLowerCase().includes(searchQuery.trim().toLowerCase()) &&
+        matchesProductSearch(product, searchQuery) &&
         (!selected.categories.length ||
           selected.categories.includes(product.category)) &&
         (!selected.brands.length || selected.brands.includes(product.brand)) &&
@@ -266,23 +262,19 @@ export default function Collections() {
   return (
     <div className={tw("cl-page")}>
       {categoryQuery && <div className="bg-[#0b1b28] px-[5%] py-3 text-sm text-white">{cmsText("shop-page", "general.text-1")}{categoryQuery} <button type="button" onClick={reset} className="ml-4 border-0 bg-transparent text-[#00e7e8]">{cmsText("shop-page", "general.text-2")}</button></div>}
-      <StoreHeader onSearch={() => setShowSearch(!showSearch)} cartCount={cart.length} />
-      {showSearch && (
-        <div className={tw("cl-search cl-container")}>
-          <Icon name="search" />
-          <input
-            autoFocus
-            aria-label="Search products"
-            placeholder={cmsText("shop-page", "general.text-3")}
-            value={searchQuery}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setSearchParams(previous => { const next = new URLSearchParams(previous); if(event.target.value) next.set("search", event.target.value); else next.delete("search"); return next; }, { replace: true });
-              setPage(1);
-            }}
-          />
-        </div>
-      )}
+      <StoreHeader />
+      <div className={tw("cl-container") + " collection-search"} role="search" aria-label="Filter products">
+        <SearchField label="Filter products" placeholder={cmsText("shop-page", "general.text-3")} value={searchQuery}
+          onChange={(value) => {
+            setSearchParams((previous) => {
+              const next = new URLSearchParams(previous);
+              if (value) next.set("search", value);
+              else next.delete("search");
+              return next;
+            }, { replace: true });
+            setPage(1);
+          }} />
+      </div>
       <section className={tw("cl-hero")} hidden={cmsHidden("shop-page", "cl-hero")}>
         <div className={tw("cl-container cl-hero-inner")}>
           <div className={tw("cl-breadcrumb")}>
@@ -580,41 +572,6 @@ export default function Collections() {
             {cart.length}{cmsText("shop-page", "cl-results.text-18")}{wishlist.length}{cmsText("shop-page", "cl-results.text-19")}</span>
         </section>
       </div>
-      <section className={tw("cl-newsletter")} hidden={cmsHidden("shop-page", "cl-newsletter")}>
-        <div className={tw("cl-container cl-newsletter-grid")}>
-          <div>
-            <h2>{cmsText("shop-page", "cl-newsletter.text-1")}<span>{cmsText("shop-page", "cl-newsletter.text-2")}</span>
-            </h2>
-            <p>{cmsText("shop-page", "cl-newsletter.text-3")}</p>
-            <NewsletterForm placeholder={cmsText("shop-page", "cl-newsletter.text-4")} buttonText={cmsText("shop-page", "cl-newsletter.text-5")} />
-          </div>
-          <div>
-            <h3>{cmsText("shop-page", "cl-newsletter.text-6")}</h3>
-            {cmsList("shop-page", "cl-newsletter-items-3").map((text) => (
-              <Link to={policyPath(text)} key={text}>
-                {text}
-              </Link>
-            ))}
-          </div>
-          <div>
-            <h3>{cmsText("shop-page", "cl-newsletter.text-7")}</h3>
-            <div className={tw("cl-social-links")}>
-              <a href={cmsText("shop-page", "cl-newsletter.url-8")} aria-label="Instagram">
-                ◎
-              </a>
-              <a href={cmsText("shop-page", "cl-newsletter.url-9")} aria-label="Facebook">
-                f
-              </a>
-              <a href={cmsText("shop-page", "cl-newsletter.url-10")} aria-label="TikTok">
-                ♪
-              </a>
-              <a href={cmsText("shop-page", "cl-newsletter.url-11")} aria-label="YouTube">
-                ▶
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

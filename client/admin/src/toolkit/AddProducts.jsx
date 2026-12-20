@@ -384,8 +384,7 @@ async function uploadProductImages(files) {
 
   const response = await api.post(
     "/product/upload-images",
-    formData,
-    { headers: { "Content-Type": "multipart/form-data" } }
+    formData
   );
 
   return response.data.urls || [];
@@ -422,8 +421,45 @@ const EMPTY_VARIANT = {
   compareAtPrice: "",
   quantity: "",
   image: "",
+  imageFile: null,
   available: true,
 };
+
+function VariantImageField({ image, file, onSelect, onClear }) {
+  const [preview, setPreview] = useState("");
+  const [error, setError] = useState("");
+  useEffect(() => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  function choose(nextFile) {
+    if (!nextFile) return;
+    if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(nextFile.type) || nextFile.size > 5 * 1024 * 1024) {
+      setError("Choose a JPEG, PNG, WebP, or GIF up to 5 MB.");
+      return;
+    }
+    setError("");
+    onSelect(nextFile);
+  }
+
+  const source = file ? preview : resolveUploadUrl(image);
+  return (
+    <div className="sm:col-span-2">
+      <label className="relative flex min-h-24 cursor-pointer items-center gap-4 rounded-xl border border-dashed border-gray-300 bg-white p-4 focus-within:ring-2 focus-within:ring-emerald-600"
+        onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); choose(event.dataTransfer.files[0]); }}>
+        <input className="sr-only" type="file" aria-label="Variant image" accept="image/jpeg,image/png,image/webp,image/gif"
+          onChange={(event) => { choose(event.target.files[0]); event.target.value = ""; }} />
+        {source && <img src={source} alt="Variant preview" className="size-14 rounded-lg object-cover" />}
+        <span className="text-sm text-gray-700"><strong className="block">Variant image</strong>{file?.name || "Drop an image here or browse"}</span>
+      </label>
+      {error && <p className="mt-2 text-sm text-red-600" role="alert">{error}</p>}
+      {(image || file) && <button type="button" className="mt-2 text-sm text-red-600 underline" onClick={() => { setError(""); onClear(); }}>Remove image</button>}
+    </div>
+  );
+}
 
 function VariantsEditor({ variants, onChange, defaultPrice }) {
   function updateVariant(index, field, value) {
@@ -450,7 +486,9 @@ function VariantsEditor({ variants, onChange, defaultPrice }) {
               <Field label="Price ($)"><PriceInput value={variant.price} onChange={(value) => updateVariant(index, "price", value)} placeholder="Enter price" /></Field>
               <Field label="Compare at Price ($)"><PriceInput value={variant.compareAtPrice} onChange={(value) => updateVariant(index, "compareAtPrice", value)} placeholder="Optional" /></Field>
               <Field label="Quantity"><TextInput inputMode="numeric" value={variant.quantity} onChange={(e) => updateVariant(index, "quantity", e.target.value)} placeholder="Enter quantity" /></Field>
-              <Field label="Image URL"><TextInput value={variant.image} onChange={(e) => updateVariant(index, "image", e.target.value)} placeholder="Optional image URL" /></Field>
+              <VariantImageField image={variant.image} file={variant.imageFile}
+                onSelect={(file) => updateVariant(index, "imageFile", file)}
+                onClear={() => onChange(variants.map((item, position) => position === index ? { ...item, image: "", imageFile: null } : item))} />
             </div>
             <div className="mt-3"><Switch checked={variant.available} onChange={(value) => updateVariant(index, "available", value)} label="Available for sale" /></div>
           </div>
@@ -571,7 +609,7 @@ export default function AddProduct({ onCancel, onSave, product }) {
     if (!product?.id) return;
     api.get(`/product/${product.id}/variants`)
       .then((response) => setVariants((response.data.variants || []).map((variant) => ({
-        title: variant.title || "", sku: variant.sku || "", price: String(variant.selling_price ?? ""),
+        id: variant.id, title: variant.title || "", sku: variant.sku || "", price: String(variant.selling_price ?? ""),
         compareAtPrice: variant.compare_price != null ? String(variant.compare_price) : "",
         quantity: variant.quantity != null ? String(variant.quantity) : "", image: variant.image || "",
         available: variant.available !== false,
@@ -614,18 +652,23 @@ export default function AddProduct({ onCancel, onSave, product }) {
       const finalImages = [...existingImages, ...uploadedUrls];
       const payload = buildPayload(form, finalImages, product?.id, content);
 
+      const variantPayload = await Promise.all(variants
+        .filter((variant) => variant.title.trim())
+        .map(async (variant) => {
+          const [uploadedImage] = variant.imageFile ? await uploadProductImages([variant.imageFile]) : [];
+          if (variant.imageFile && !uploadedImage) throw new Error("Could not upload the variant image.");
+          return {
+            id: variant.id, title: variant.title.trim(), sku: variant.sku.trim(), selling_price: Number(variant.price) || 0,
+            compare_price: variant.compareAtPrice ? Number(variant.compareAtPrice) : null,
+            quantity: variant.quantity === "" ? null : Number(variant.quantity) || 0,
+            image: uploadedImage || variant.image.trim(), available: variant.available,
+          };
+        }));
+
       const response = isEditMode
         ? await api.put(`/product/update/${product.id}`, payload)
         : await api.post("/product/add/new-product", payload);
 
-      const variantPayload = variants
-        .filter((variant) => variant.title.trim())
-        .map((variant) => ({
-          title: variant.title.trim(), sku: variant.sku.trim(), selling_price: Number(variant.price) || 0,
-          compare_price: variant.compareAtPrice ? Number(variant.compareAtPrice) : null,
-          quantity: variant.quantity === "" ? null : Number(variant.quantity) || 0,
-          image: variant.image.trim(), available: variant.available,
-        }));
       await api.put(`/product/${product?.id || payload.id}/variants`, { variants: variantPayload });
 
       onSave?.(response.data);
@@ -663,7 +706,7 @@ export default function AddProduct({ onCancel, onSave, product }) {
           <button
             onClick={handleSave}
             disabled={submitting}
-            className="flex items-center gap-1.5 rounded-lg bg-admin-accent-hover px-4 py-2 text-sm font-medium text-white hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex items-center gap-1.5 rounded-lg bg-admin-accent-hover px-4 py-2 text-sm font-medium text-white enabled:hover:bg-admin-accent disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? (
               <>

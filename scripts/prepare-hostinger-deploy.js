@@ -20,7 +20,6 @@ const serverCopies = [
     ["src", "src"],
     ["migrations", "migrations"],
     ["sql", "sql"],
-    ["node_modules", "node_modules"],
 ];
 
 function ensureExists(target, message) {

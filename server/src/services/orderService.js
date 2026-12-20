@@ -305,6 +305,13 @@ async function reserveStock(db, items) {
  */
 async function deductStockAfterPayment(db, items) {
     for (const item of items) {
+        if (item.variant_id) {
+            await db.query(
+                `UPDATE product_variants SET quantity = GREATEST(quantity - $2, 0)
+                 WHERE id = $1 AND product_id = $3 AND quantity IS NOT NULL`,
+                [item.variant_id, item.quantity, item.product_id]
+            );
+        }
         await db.query(
             `UPDATE products
              SET quantity = GREATEST(quantity - $2, 0), updated_at = CURRENT_TIMESTAMP

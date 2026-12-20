@@ -43,6 +43,7 @@ test('guest cart persists and queued additions share one cart; quantity and remo
  await Promise.all([store.addCart('p1'),store.addCart('p1')]);
  assert.equal(calls.filter(call=>call.path==='/cart'&&call.method==='POST').length,1);
  assert.equal(store.getShoppingSnapshot().cart.items[0].quantity,2);
+ assert.equal(store.getShoppingSnapshot().cartAddCount,2);
  assert.ok(storage.get('laylas_guest_cart'));
  await store.changeCart('p1',3);assert.equal(store.getShoppingSnapshot().cart.items[0].quantity,3);
  await store.syncShopping();assert.equal(store.getShoppingSnapshot().cart.items[0].quantity,3);
@@ -65,4 +66,5 @@ test('failed shopping mutation preserves list and exposes error',async()=>{
  await assert.rejects(store.addCart('soldout'),/Not enough stock/);
  assert.equal(store.getShoppingSnapshot().cart.items.length,1);
  assert.match(store.getShoppingSnapshot().error,/Not enough stock/);
+ assert.equal(store.getShoppingSnapshot().cartAddCount,1);
 });

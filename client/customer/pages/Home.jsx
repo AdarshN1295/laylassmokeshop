@@ -5,7 +5,6 @@ import { addCart, toggleWishlist } from "../src/lib/shoppingStore.js";
 import StoreHeader from "../src/components/StoreHeader.jsx";
 import { Link } from "react-router-dom";
 import { useCatalog, productPath } from "../src/lib/catalog.js";
-import { useState } from "react";
 
 // Tailwind utility groups keep the responsive design beside this page.
 // Original class names remain as hooks for descendant variants and custom artwork.
@@ -239,30 +238,9 @@ export default function Home() {
 
   const { products, loading, error, retry } = useCatalog();
   const { wishlistIds: wishlist, cartIds: cart, busy: shoppingBusy } = useShopping();
-  const [search, setSearch] = useState(false);
-  const [query, setQuery] = useState("");
   return (
     <div className={tw("smoke-home")} id="home">
-      <StoreHeader overlay onSearch={() => setSearch(!search)} cartCount={cart.length} />
-      {search && (
-        <form
-          className={tw("search-bar wrap")}
-          onSubmit={(e) => {
-            e.preventDefault();
-            document
-              .getElementById("arrivals")
-              .scrollIntoView({ behavior: "smooth" });
-          }}
-        >
-          <input
-            aria-label="Search products"
-            placeholder={cmsText("homepage", "general.text-1")}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          <button className={tw("smoke-button")}>{cmsText("homepage", "general.text-2")}</button>
-        </form>
-      )}
+      <StoreHeader overlay />
       <section
         className={tw("hero")}
         style={{ "--hero-image": `url(${cmsImage("homepage", "hero.image-18")})`, paddingTop: 86, marginTop: 0 }}
@@ -333,7 +311,7 @@ export default function Home() {
         </div>
       </section>
       <section
-        className={tw("feature")}
+        className={tw("feature") + " storefront-feature"}
         id="featured"
         style={{ "--feature-banner": `url(${cmsImage("homepage", "featured.image-11")})` }}
        hidden={cmsHidden("homepage", "featured")}>
@@ -369,9 +347,6 @@ export default function Home() {
         </Heading>
         <div className={tw("product-grid")}>
           {products
-            .filter(({ name }) =>
-              name.toLowerCase().includes(query.toLowerCase()),
-            )
             .slice(0, 8).map((item) => { const { name, price, image } = item; return (
               <article className={tw("product-card")} key={name}>
                 <div className={tw("product-image")}>
@@ -405,9 +380,7 @@ export default function Home() {
         </div>
         {loading && <p role="status">{cmsText("homepage", "arrivals.text-5")}</p>}
         {error && <p role="alert">{error} <button onClick={retry}>{cmsText("homepage", "arrivals.text-6")}</button></p>}
-        {!loading && !error && !products.some(({ name }) =>
-          name.toLowerCase().includes(query.toLowerCase()),
-        ) && <p>{cmsText("homepage", "arrivals.text-7")}</p>}
+        {!loading && !error && !products.length && <p>{cmsText("homepage", "arrivals.text-7")}</p>}
         <p className={tw("sr-only")} aria-live="polite">
           {cart.length}{cmsText("homepage", "arrivals.text-8")}</p>
       </section>
@@ -483,7 +456,7 @@ export default function Home() {
             <br />{storeDetails.hours}</p>
           <Button href={directionsUrl}>{cmsText("homepage", "store.text-5")}</Button>
         </div>
-        <div className={tw("store-map")}>
+        <div className={tw("store-map") + " storefront-map"}>
           <iframe
             title={cmsText("homepage", "store.text-6")}
             src={`https://maps.google.com/maps?q=${encodeURIComponent(storeDetails.address)}&output=embed`}

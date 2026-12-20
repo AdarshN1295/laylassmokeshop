@@ -26,4 +26,17 @@ async function evaluateRules(db,{customerId,delivery='home',state,zipCode}){
  if(rules.ageRequired){const customer=(await db.query('SELECT age_verified_at, age_verified_minimum FROM customers WHERE id=$1',[customerId])).rows[0];if(!customer?.age_verified_at || Number(customer.age_verified_minimum||0)<rules.minimumAge)throw new HttpError(403,'Age verification is required. Contact the store to complete verification before ordering.');}
  return {rules,state:destination,details:delivery==='pickup'?{address:rules.pickupAddress,instructions:rules.pickupInstructions}:delivery==='local'?{instructions:rules.localInstructions}:{}};
 }
-module.exports={defaults,readRules,validateRules,evaluateRules};
+// Checks every checkout must pass, whichever way it is paid: consents, age verification and
+// delivery restrictions. Returns the address to validate, the fee, and what to store on the order.
+async function prepareCheckout(db,{customerId,body}){
+ if(body.ageConfirmed!==true || body.termsAccepted!==true || body.privacyAcknowledged!==true) throw new HttpError(400,'Confirm your age and acknowledge the required policies before placing your order.');
+ const delivery=body.delivery||'home',input=body.shippingAddress;
+ const {rules,details}=await evaluateRules(db,{customerId,delivery,state:input?.state,zipCode:input?.zipCode});
+ return {
+  delivery,
+  address:delivery==='pickup'?{...rules.pickupAddress,fullName:input?.fullName,phone:input?.phone,country:'US'}:input,
+  shippingFee:delivery==='pickup'?0:delivery==='local'?rules.localFee:rules.homeFee,
+  details:{...details,consents:{ageConfirmed:true,declaredMinimumAge:18,termsAccepted:true,privacyAcknowledged:true,acceptedAt:new Date().toISOString(),termsPath:'/policies/terms-of-service',privacyPath:'/policies/privacy-policy'}},
+ };
+}
+module.exports={defaults,readRules,validateRules,evaluateRules,prepareCheckout};

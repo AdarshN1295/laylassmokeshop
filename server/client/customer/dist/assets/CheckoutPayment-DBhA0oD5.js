@@ -1,0 +1,1 @@
+import{k as e,l as t}from"./index-Cw2oI8-i.js";var n=t();function r(){return(0,n.jsx)(e,{to:`/checkout`,replace:!0})}export{r as default};
