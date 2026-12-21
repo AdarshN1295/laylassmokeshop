@@ -10,6 +10,7 @@ import {
   Settings,
   ChevronRight,
   ChevronLeft,
+  SlidersHorizontal,
 } from "lucide-react";
 import WebsitePageForm from "./WebsitePageForm";
 import PoliciesContentForm from "./PoliciesContentForm";
@@ -24,6 +25,7 @@ const SECTIONS = [
   { id: "faqs", label: "FAQs", icon: HelpCircle },
   { id: "blogs", label: "Blog page", icon: FileText },
   { id: "utility", label: "Header, footer & store", icon: Settings },
+  { id: "utilities", label: "Utility", icon: SlidersHorizontal },
   { id: "policies", label: "Policies", icon: FileText },
 ];
 

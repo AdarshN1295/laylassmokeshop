@@ -58,6 +58,11 @@ export function cmsText(section, key) {
   const definition = schema.pages[section]?.groups.flatMap(group => group.fields).find(field => field.key === key);
   return definition?.type === "url" ? safeWebsiteUrl(value) : typeof value === "string" ? value : "";
 }
+export function cmsNumber(section, key) {
+  const fields = snapshot(section).content.fields || {};
+  const value = Object.hasOwn(fields, key) ? fields[key] : fieldDefault(section, key);
+  return Number.isFinite(value) ? value : Number(fieldDefault(section, key)) || 0;
+}
 export function cmsImage(section, key) {
   const fields = snapshot(section).content.fields || {};
   const value = Object.hasOwn(fields, key) ? fields[key] : fieldDefault(section, key);
@@ -75,6 +80,9 @@ function resolveImages(value) {
     return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, resolveImages(entry)]));
   }
   return value;
+}
+export function cmsListDefault(section, key) {
+  return schema.pages[section]?.lists.find(item => item.key === key)?.default ?? [];
 }
 export function cmsList(section, key) {
   const lists = snapshot(section).content.lists || {};

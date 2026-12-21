@@ -396,8 +396,14 @@ export default function OrderDetailPanel({ order: orderProp, onClose, onViewCust
                   <span className="text-gray-800">{formatUSD(order.cod_fee)}</span>
                 </div>
               )}
+              {order.excise_amount > 0 && (
+                <div className="flex items-center justify-between text-gray-500">
+                  <span>Tobacco and vape tax</span>
+                  <span className="text-gray-800">{formatUSD(order.excise_amount)}</span>
+                </div>
+              )}
               <div className="flex items-center justify-between text-gray-500">
-                <span>Sales tax ({order.tax_rate}%)</span>
+                <span>{order.tax_label}</span>
                 <span className="text-gray-800">{formatUSD(order.tax_amount)}</span>
               </div>
               <div className="mt-1 flex items-center justify-between border-t border-gray-100 pt-2 text-sm font-semibold text-gray-900">

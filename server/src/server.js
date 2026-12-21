@@ -10,6 +10,7 @@ const { validateRuntimeEnv } = require("./config/runtimeEnv");
 const { UPLOAD_ROOT, UPLOAD_ROOT_SOURCE, ensureUploadSubdir } = require("./config/uploadPaths");
 const { normalizeUploadUrl } = require("./services/uploadPathResolver");
 const db = require("./config/db");
+const { pageHead, renderHead, sitemapXml, robotsTxt } = require("./services/seo");
 
 const app = express();
 const startedAt = new Date();
@@ -250,6 +251,17 @@ function sendSpaIndex(res, dir) {
     res.sendFile(path.join(dir, "index.html"));
 }
 
+// The storefront page with its own title, description and schema already in it.
+async function sendStorefrontPage(req, res, dir) {
+    const { search } = new URL(req.originalUrl, "http://localhost");
+    const [html, head] = await Promise.all([
+        fs.promises.readFile(path.join(dir, "index.html"), "utf8"),
+        pageHead(req.path, search),
+    ]);
+    res.setHeader("Cache-Control", isProduction ? "no-cache" : "no-store");
+    res.status(head.status).type("html").send(renderHead(html, head));
+}
+
 function sendMissingClientBuild(res, name) {
     res.status(503).type("text/plain").send(`${name} build is not deployed on this server.`);
 }
@@ -323,6 +335,12 @@ app.use("/api/customers", require("./routes/customerRoutes"));
 app.use("/api/settings", require("./routes/settingsRoutes"));
 app.use("/api/newsletter", require("./routes/newsletterRoutes"));
 app.use("/api/contact", require("./routes/contactRoutes"));
+app.get("/api/seo", async (req, res) => {
+    const target = typeof req.query.path === "string" && req.query.path.startsWith("/") ? req.query.path : "/";
+    const [pathname, ...search] = target.split("?");
+    const { title, tags } = await pageHead(pathname, search.join("?"));
+    res.json({ title, tags });
+});
 app.use("/api", userRoutes);
 
 app.use("/api", (req, res) => {
@@ -344,11 +362,19 @@ function mountClientApps() {
         });
     }
 
+    app.get("/robots.txt", (req, res) => {
+        res.type("text/plain").send(robotsTxt());
+    });
+    app.get("/sitemap.xml", async (req, res) => {
+        res.setHeader("Cache-Control", "public, max-age=3600");
+        res.type("application/xml").send(await sitemapXml());
+    });
+
     if (hasClientBuild(customerDistDir)) {
         app.use("/customer-assets", express.static(customerDistDir, clientStaticOptions()));
         app.use(express.static(customerDistDir, clientStaticOptions()));
-        app.get(/^\/(?!api(?:\/|$)|uploads(?:\/|$)|admin(?:\/|$)|customer-assets(?:\/|$)).*/, (req, res) => {
-            sendSpaIndex(res, customerDistDir);
+        app.get(/^\/(?!api(?:\/|$)|uploads(?:\/|$)|admin(?:\/|$)|customer-assets(?:\/|$)).*/, async (req, res) => {
+            await sendStorefrontPage(req, res, customerDistDir);
         });
     } else {
         app.get(/^\/(?!api(?:\/|$)|uploads(?:\/|$)|admin(?:\/|$)|customer-assets(?:\/|$)).*/, (req, res) => {

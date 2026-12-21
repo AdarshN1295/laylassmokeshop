@@ -51,7 +51,7 @@ export default function StoreHeader({ overlay = false }) {
                   </div>
                   <div className="min-w-0 flex-1 p-5 xl:p-8">
                     <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-                      <div><p className="m-0 mb-1 text-[10px] uppercase tracking-[0.22em] text-[#57dfd8]">{cmsText("utility", "header.text-8")}</p><h2 className="m-0 text-2xl font-semibold text-white">{categorySearch ? "Search categories" : (categories[activeCategory] || ["Categories", []])[0]}</h2></div>
+                      <div><p className="m-0 mb-1 text-[10px] uppercase tracking-[0.22em] text-[#57dfd8]">{cmsText("utility", "header.text-8")}</p><p className="m-0 text-2xl font-semibold text-white">{categorySearch ? "Search categories" : (categories[activeCategory] || ["Categories", []])[0]}</p></div>
                       <input type="search" aria-label="Search categories" placeholder={cmsText("utility", "header.text-9")} value={categorySearch} onChange={event => setCategorySearch(event.target.value)} className="w-full rounded-lg border border-solid border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-[#57dfd8] sm:w-52" />
                     </div>
                     <div className="grid gap-x-8 gap-y-1 sm:grid-cols-2">

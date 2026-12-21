@@ -124,6 +124,10 @@ router.put("/:section", async (req, res) => {
         return res.status(400).json({ success: false, message: "data must be an object" });
     }
 
+    if (req.params.section === "sales-tax-settings") {
+        try { require("../services/pricing").validateSalesTax(data); }
+        catch (error) { return res.status(400).json({ success: false, message: error.message }); }
+    }
     if(req.params.section === 'checkout-rules') {
         try { require('../services/checkoutRules').validateRules(data); }
         catch(error) { return res.status(400).json({success:false,message:error.message}); }

@@ -27,7 +27,7 @@ function timeAgo(isoString) {
 
 const PAGE_COPY = {
   security: { title: "Security", subtitle: "Manage account security and signed-in devices." },
-  taxation: { title: "Taxation", subtitle: "US sales tax and vape excise setup." },
+  taxation: { title: "Taxation", subtitle: "Sales tax rates and tax questions for the store owner." },
   home: {
     title: "Dashboard",
     subtitle: "Here's what's happening with your store today.",

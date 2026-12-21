@@ -6,6 +6,7 @@ function safeUrl(value, image = false) {
         (/^https?:\/\//i.test(text) || (!image && /^(mailto:|tel:|#)/i.test(text)) || (text.startsWith("/") && !text.startsWith("//"))));
 }
 function validateValue(value, definition, label) {
+    if (definition.optional && value === undefined) return;
     if (definition.type === "image") {
         if (value == null) return;
         const url = typeof value === "string" ? value : value?.url;
@@ -39,6 +40,26 @@ function validateWebsiteContent(section, data) {
         for (const field of group.fields) if (Object.hasOwn(data.fields, field.key)) validateValue(data.fields[field.key], field, `${group.title}: ${field.label}`);
         if (Object.hasOwn(data.hidden, group.id) && typeof data.hidden[group.id] !== "boolean") throw new Error("Section visibility must be true or false");
     }
+    const grid = section === "homepage" ? data.lists.gridProducts : null;
     for (const list of page.lists) if (Object.hasOwn(data.lists, list.key)) validateValue(data.lists[list.key], list, list.label);
+    if (grid && grid.perRow !== undefined && !(Number.isInteger(grid.perRow) && grid.perRow >= 2 && grid.perRow <= 6)) {
+        throw new Error("Product grid: products per row must be a whole number from 2 to 6");
+    }
+    if (grid && grid.maxProducts !== undefined && !(Number.isInteger(grid.maxProducts) && grid.maxProducts >= 1 && grid.maxProducts <= 100)) {
+        throw new Error("Product grid: the maximum must be a whole number from 1 to 100");
+    }
+    if (section === "utilities") validateShopFilters(data);
+}
+function validateShopFilters(data) {
+    const known = Object.keys(schema.pages.utilities.lists.find((list) => list.key === "filterOrder").itemTitles);
+    const order = data.lists.filterOrder;
+    if (order !== undefined) {
+        const ids = order.map((entry) => entry?.id);
+        if (new Set(ids).size !== ids.length || ids.some((id) => !known.includes(id))) throw new Error("Shop filters: each filter can appear only once");
+    }
+    const ratings = data.lists.ratingOptions;
+    if (ratings !== undefined && ratings.some((stars) => !Number.isInteger(stars) || stars < 1 || stars > 5)) throw new Error("Shop filters: rating options must be whole numbers from 1 to 5");
+    const brands = data.fields["filters.number-4"];
+    if (brands !== undefined && !(Number.isInteger(brands) && brands >= 1 && brands <= 100)) throw new Error("Shop filters: brands shown must be a whole number from 1 to 100");
 }
 module.exports = { validateWebsiteContent, safeUrl };

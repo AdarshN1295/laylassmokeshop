@@ -1,6 +1,7 @@
 const crypto = require("crypto");
 
 const XLSX = require("xlsx");
+const { TAX_TYPES, parseTaxType, parseTaxNumber } = require("./productTax");
 
 
 
@@ -38,6 +39,9 @@ const PRODUCT_IMPORT_COLUMNS = [
     "specifications",
     "image_text",
     "product_flag",
+    "tax_type",
+    "tax_units",
+    "wholesale_cost",
     "track_quantity",
     "variants_json",
 
@@ -80,6 +84,9 @@ const FIELD_HELP = [
     ["specifications","No","Material: glass","Product specifications."],
     ["image_text","No","GLASS","Image overlay, up to 120 characters."],
     ["product_flag","No","New","Storefront badge, up to 40 characters."],
+    ["tax_type","No","accessories",`One of: ${TAX_TYPES.map(([key]) => key).join(", ")}. Blank keeps the current type.`],
+    ["tax_units","No","30","mL or grams in one item, for taxes charged per mL or gram."],
+    ["wholesale_cost","No","7.50","What the store pays for one item, for taxes based on wholesale cost. Never shown to customers."],
     ["track_quantity","No","true","Set false for untracked stock. If omitted, enter quantity to track stock."],
     ["variants_json","No","[{\"title\":\"Blue\",\"sku\":\"BLUE-01\",\"selling_price\":19.99,\"compare_price\":24.99,\"quantity\":5,\"image\":\"/uploads/blue.png\",\"available\":true}]","One JSON array per product. Blank keeps variants, [] removes them."],
     ["images", "No", "/uploads/products/a.png, /uploads/products/b.png", "Comma-separated image URLs. Blank keeps existing images when updating."],
@@ -114,6 +121,7 @@ const EXAMPLE_PRODUCT = {
     specifications: "Material: glass; length: 4 inches",
     image_text: "4 INCHES",
     product_flag: "New",
+    tax_type: "accessories",
     track_quantity: true,
     variants_json: JSON.stringify([{
         title: "Blue", sku: "EXAMPLE-BLUE", selling_price: 19.99, compare_price: 24.99,
@@ -467,6 +475,9 @@ function normalizeProduct(row, rowNumber) {
         specifications: optionalText(row.specifications, "Specifications", 100000),
         image_text: optionalText(row.image_text, "Image text", 120),
         product_flag: optionalText(row.product_flag, "Product flag", 40),
+        tax_type: parseTaxType(row.tax_type),
+        tax_units: parseTaxNumber(row.tax_units, "tax_units"),
+        wholesale_cost: parseTaxNumber(row.wholesale_cost, "wholesale_cost"),
         variants: parseVariants(row.variants_json, rowNumber),
 
     };
@@ -547,6 +558,9 @@ async function upsertProduct(client, product, existingProduct) {
         product.specifications,
         product.image_text,
         product.product_flag,
+        product.tax_type,
+        product.tax_units,
+        product.wholesale_cost,
 
     ];
 
@@ -590,10 +604,13 @@ async function upsertProduct(client, product, existingProduct) {
                  specifications = COALESCE($17, specifications),
                  image_text = COALESCE($18, image_text),
                  product_flag = COALESCE($19, product_flag),
+                 tax_type = COALESCE($20, tax_type),
+                 tax_units = COALESCE($21, tax_units),
+                 wholesale_cost = COALESCE($22, wholesale_cost),
 
                  updated_at = CURRENT_TIMESTAMP
 
-             WHERE id = $20`,
+             WHERE id = $23`,
 
             [...values, id]
 
@@ -609,9 +626,9 @@ async function upsertProduct(client, product, existingProduct) {
 
         `INSERT INTO products
 
-            (id, title, tagline, description, handle, vendor, selling_price, compare_price, quantity, available, status, tags, low_stock_alert, sku, images, how_to_use, benefits, specifications, image_text, product_flag)
+            (id, title, tagline, description, handle, vendor, selling_price, compare_price, quantity, available, status, tags, low_stock_alert, sku, images, how_to_use, benefits, specifications, image_text, product_flag, tax_type, tax_units, wholesale_cost)
 
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)`,
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)`,
 
         [id, ...values]
 
@@ -777,6 +794,8 @@ async function importProductsFromWorkbook(pool, buffer) {
             created,
 
             updated,
+
+            statuses: validProducts.reduce((counts, { product }) => ({ ...counts, [product.status]: (counts[product.status] || 0) + 1 }), {}),
 
             errors: [],
 

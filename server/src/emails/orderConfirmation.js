@@ -14,6 +14,8 @@
 
 
 
+const { salesTaxLabel } = require("../services/productTax");
+
 const SUPPORT_EMAIL = "help@laylas.info";
 
 const SUPPORT_PHONE = process.env.STORE_SUPPORT_PHONE || "";
@@ -250,7 +252,9 @@ function buildOrderConfirmationEmail(order, storefrontUrl) {
 
                 ${Number(order.cod_fee) > 0 ? totalRow("COD Fee", formatUSD(order.cod_fee)) : ""}
 
-                ${totalRow(`Sales tax (${order.tax_rate}%)`, formatUSD(order.tax_amount))}
+                ${Number(order.excise_amount) > 0 ? totalRow("Tobacco and vape tax", formatUSD(order.excise_amount)) : ""}
+
+                ${totalRow(salesTaxLabel(order.tax_details, order.tax_rate), formatUSD(order.tax_amount))}
 
                 <tr><td colspan="2" style="border-top:1px solid ${BORDER};padding-top:4px;"></td></tr>
 
@@ -530,7 +534,9 @@ function buildAdminOrderNotificationEmail(order, storefrontUrl) {
 
                 ${Number(order.cod_fee) > 0 ? totalRow("COD Fee", formatUSD(order.cod_fee)) : ""}
 
-                ${totalRow(`Sales tax (${order.tax_rate}%)`, formatUSD(order.tax_amount))}
+                ${Number(order.excise_amount) > 0 ? totalRow("Tobacco and vape tax", formatUSD(order.excise_amount)) : ""}
+
+                ${totalRow(salesTaxLabel(order.tax_details, order.tax_rate), formatUSD(order.tax_amount))}
 
                 <tr><td colspan="2" style="border-top:1px solid ${BORDER};padding-top:4px;"></td></tr>
 

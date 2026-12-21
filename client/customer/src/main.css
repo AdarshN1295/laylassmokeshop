@@ -890,7 +890,7 @@
   font: 700 40px/1 Barlow, Arial, sans-serif;
 }
 .age-gate-content { padding: clamp(24px, 4.5vw, 42px); }
-.age-gate h1 { margin: 0 0 8px; font-size: clamp(28px, 5vw, 40px); line-height: 1.05; font-weight: 700; }
+.age-gate h2 { margin: 0 0 8px; font-size: clamp(28px, 5vw, 40px); line-height: 1.05; font-weight: 700; }
 .age-gate p { margin: 0; color: #b4c7d9; line-height: 1.5; }
 .age-gate-actions { display: grid; gap: 10px; margin: 22px 0 16px; }
 .age-gate-birthdate { min-inline-size: 0; margin: 0 0 5px; padding: 0; border: 0; }
@@ -918,7 +918,7 @@
 .age-gate .age-gate-note { padding-top: 14px; border-top: 1px solid #33485d; font-size: 12px; }
 .age-gate button:focus-visible { outline: 2px solid #a5dbff; outline-offset: 3px; }
 .age-gate select:focus-visible { outline: none; border-color: #a5dbff; }
-.age-gate h1:focus { outline: none; }
+.age-gate h2:focus { outline: none; }
 .age-gate #age-gate-error { color: #ffb6c1; font-size: 14px; }
 @media (max-width: 620px) {
   .age-gate-layout { grid-template-columns: 1fr; }

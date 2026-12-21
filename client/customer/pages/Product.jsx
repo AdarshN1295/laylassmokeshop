@@ -281,7 +281,7 @@ export default function Product() {
           <span>›</span>
           <Link to={cmsText("product-page", "general.url-8")}>{cmsText("product-page", "general.text-9")}</Link>
           <span>›</span>
-          <span>{cmsText("product-page", "general.text-10")}</span>
+          <span aria-current="page">{product.name}</span>
         </nav>
         <section
           className={tw("pd-product-layout")}
@@ -333,7 +333,7 @@ export default function Product() {
                     <button key={item.image ?? index} type="button" aria-label={"Show product image " + (index + 1)}
                       aria-pressed={imageIndex === index} onClick={() => setImageIndex(index)}
                       className={"grid size-14 shrink-0 place-items-center overflow-hidden rounded-lg border border-solid bg-[#0b1220] p-1 text-[#a9bfd4] focus-visible:outline-2 focus-visible:outline-[#57dfd8] sm:size-16 " + (imageIndex === index ? "border-[#57dfd8]" : "border-[#3c5369] hover:border-[#a5dbff]")}>
-                      {item.image ? <img src={item.image} alt="" loading="lazy" className="h-full w-full object-contain" /> : <Icon name="image" />}
+                      {item.image ? <img src={item.image} alt={`${product.name}, image ${index + 1}`} loading="lazy" className="h-full w-full object-contain" /> : <Icon name="image" />}
                     </button>
                   ))}
                 </div>
@@ -398,7 +398,7 @@ export default function Product() {
                         <input className="sr-only" type="radio" name="product-variant" value={variant.id}
                           checked={selectedVariant?.id === variant.id} disabled={disabled}
                           onChange={() => { setChosenVariant(String(variant.id)); setImageIndex(0); setQuantity(1); }} />
-                        <span className="product-option-art">{image ? <img src={image} alt="" /> : <span aria-hidden="true">{variant.title.slice(0, 1)}</span>}</span>
+                        <span className="product-option-art">{image ? <img src={image} alt={`${product.name}, ${variant.title}`} /> : <span aria-hidden="true">{variant.title.slice(0, 1)}</span>}</span>
                         <span className="product-option-title">{variant.title}</span>
                         {disabled && <small>Out of stock</small>}
                       </label>
@@ -559,6 +559,7 @@ export default function Product() {
             <div className={tw("pd-detail-copy")}>
               <h2>{[product.name, "HOW TO USE", "BENEFITS OF USE", "SPECIFICATIONS"][tab]}</h2>
               <ProductRichText
+                imageAlt={product.name}
                 value={[product.description, product.how_to_use, product.benefits, product.specifications][tab]}
               />
             </div>

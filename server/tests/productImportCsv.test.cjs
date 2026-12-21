@@ -43,7 +43,7 @@ test('four CSV rows with repeated handles and IDs produce four products', async 
         ...labels.map((label, index) => [index < 3 ? '11111111111' : '', label, 'shared', 19.99]),
     ]);
     const result = await importProductsFromWorkbook({ connect: async () => client }, file);
-    assert.deepEqual(result, { success: true, totalRows: 4, created: 4, updated: 0, errors: [] });
+    assert.deepEqual(result, { success: true, totalRows: 4, created: 4, updated: 0, statuses: { active: 4 }, errors: [] });
     assert.deepEqual(products.map((item) => item.title), labels);
     assert.deepEqual(products.map((item) => item.handle), ['shared', 'shared-2', 'shared-3', 'shared-4']);
     assert.equal(new Set(products.map((item) => item.id)).size, 4);

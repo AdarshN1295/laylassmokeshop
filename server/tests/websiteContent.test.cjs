@@ -33,3 +33,15 @@ test('Website admin saves publish to the public page reader, preserving empty va
   assert.equal((await call('unknown','PUT',{},token)).status,404);
  }finally{if(server)await new Promise(resolve=>server.close(resolve));await connection.query('ROLLBACK');connection.release();await pool.end();}
 });
+test('homepage product grid accepts per-row and maximum settings, older saved settings, and rejects bad numbers',()=>{
+ const data=defaults(schema.pages.homepage);
+ data.lists.gridProducts={productIds:['a','b'],perRow:4,maxProducts:8,rangeEnabled:true,rangeCategory:'Vapes'};assert.doesNotThrow(()=>validateWebsiteContent('homepage',data));
+ for(const bad of [{perRow:1},{perRow:7},{perRow:3.5},{maxProducts:0},{maxProducts:101},{maxProducts:2.5}]){const copy=structuredClone(data);Object.assign(copy.lists.gridProducts,bad);assert.throws(()=>validateWebsiteContent('homepage',copy),/Product grid/);}
+ data.lists.gridProducts={productIds:[],rangeEnabled:true,rangeCategory:'',rangeFrom:1,rangeTo:8};assert.doesNotThrow(()=>validateWebsiteContent('homepage',data));
+});
+test('utility shop filters accept reordering and hiding, and reject repeated filters or bad ratings',()=>{
+ const data=defaults(schema.pages.utilities);
+ data.lists.filterOrder=[...data.lists.filterOrder].reverse().map((entry,index)=>({...entry,show:index%2===0}));assert.doesNotThrow(()=>validateWebsiteContent('utilities',data));
+ for(const [key,bad] of [['filterOrder',[{id:'price',title:'a',show:true},{id:'price',title:'b',show:true}]],['filterOrder',[{id:'colour',title:'a',show:true}]],['ratingOptions',[6]],['ratingOptions',[2.5]]]){const copy=structuredClone(data);copy.lists[key]=bad;assert.throws(()=>validateWebsiteContent('utilities',copy),/Shop filters/);}
+ const copy=structuredClone(data);copy.fields['filters.number-4']=0;assert.throws(()=>validateWebsiteContent('utilities',copy),/Shop filters/);
+});

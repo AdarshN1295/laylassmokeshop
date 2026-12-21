@@ -1,10 +1,10 @@
 import { useWebsiteContent, cmsText, cmsImage, cmsList, cmsHidden } from "../src/lib/websiteContent.js";
 import { useStoreDetails } from "../src/lib/storeDetails.js";
 import { useShopping } from "../src/lib/useShopping.js";
-import { addCart, toggleWishlist } from "../src/lib/shoppingStore.js";
 import StoreHeader from "../src/components/StoreHeader.jsx";
-import { Link } from "react-router-dom";
-import { useCatalog, productPath } from "../src/lib/catalog.js";
+import ShopProductCard from "../src/components/ShopProductCard.jsx";
+import { useCatalog } from "../src/lib/catalog.js";
+import { gridPerRow, selectGridProducts } from "../../shared/homepageProducts.js";
 
 // Tailwind utility groups keep the responsive design beside this page.
 // Original class names remain as hooks for descendant variants and custom artwork.
@@ -26,7 +26,7 @@ const pageClasses = {
     "[@layer_rp]:relative [@layer_rq]:[&_small]:absolute [@layer_rq]:[&_small]:[right:-7px] [@layer_rq]:[&_small]:[top:-7px] [@layer_rq]:[&_small]:[background:var(--cyan)] [@layer_rq]:[&_small]:[color:#07171c] [@layer_rq]:[&_small]:[border-radius:50%] [@layer_rq]:[&_small]:[font-size:9px] [@layer_rq]:[&_small]:[width:16px] [@layer_rq]:[&_small]:text-center",
   "search-bar":
     "[@layer_rs]:flex [@layer_rs]:[padding-bottom:20px] [@layer_rs]:[gap:10px] [@layer_rt]:[&_input]:[flex:1] [@layer_rt]:[&_input]:[background:#171e25] [@layer_rt]:[&_input]:[border:1px_solid_#43505c] [@layer_rt]:[&_input]:[color:white] [@layer_rt]:[&_input]:[padding:12px] [@layer_rt]:[&_input]:[border-radius:5px]",
-  hero: "[@layer_ru]:[margin-top:-88px] [@layer_ru]:[padding-top:88px] [@layer_ru]:relative [@layer_ru]:[min-height:590px] [@layer_ru]:[background-image:linear-gradient(90deg,#050a10_4%,#071019b8_45%,#05080a25_75%,#03060978),var(--hero-image)] [@layer_ru]:[background-size:cover] [@layer_ru]:[background-position:center,center_38%] [@layer_r10]:[&_h1]:[font-family:'Barlow_Condensed',Impact,sans-serif] [@layer_r10]:[&_h1]:[font-size:clamp(55px,6.5vw,100px)] [@layer_r10]:[&_h1]:[letter-spacing:-2px] [@layer_r10]:[&_h1]:[line-height:1] [@layer_r10]:[&_h1]:[margin:0_0_22px] [@layer_r10]:[&_h1]:font-extrabold [@layer_r11]:[&_h3]:[font-size:23px] [@layer_r11]:[&_h3]:font-semibold [@layer_r18]:[&_.ui-smoke-button]:[border-radius:30px] min-[1500px]:[@layer_r58]:[min-height:650px] max-[1100px]:[@layer_r5e]:[&_h1]:[font-size:75px] max-[800px]:[@layer_r5q]:[margin-top:-75px] max-[800px]:[@layer_r5q]:[padding-top:75px] max-[800px]:[@layer_r5q]:[min-height:560px] max-[800px]:[@layer_r5u]:[&_h1]:[font-size:68px] max-[800px]:[@layer_r5v]:[&_h3]:[font-size:19px] max-[800px]:[@layer_r5y]:[background-position:65%_center] max-[480px]:[@layer_r6p]:[min-height:540px] max-[480px]:[@layer_r6p]:[background-image:linear-gradient(90deg,#050a10ed,#071019a0),var(--hero-image)] max-[480px]:[@layer_r6q]:[&_h1]:[font-size:58px] max-[480px]:[@layer_r6q]:[&_h1]:[max-width:350px] max-[480px]:[@layer_r6q]:[&_h1]:[letter-spacing:-1px] max-[480px]:[@layer_r6s]:[&_h3]:[font-size:16px] max-[480px]:[@layer_r6s]:[&_h3]:[max-width:260px] max-[480px]:[@layer_r6s]:[&_h3]:[margin-top:15px]",
+  hero: "[@layer_ru]:[margin-top:-88px] [@layer_ru]:[padding-top:88px] [@layer_ru]:relative [@layer_ru]:[min-height:590px] [@layer_ru]:[background-image:linear-gradient(90deg,#050a10_4%,#071019b8_45%,#05080a25_75%,#03060978),var(--hero-image)] [@layer_ru]:[background-size:cover] [@layer_ru]:[background-position:center,center_38%] [@layer_r10]:[&_h1]:[font-family:'Barlow_Condensed',Impact,sans-serif] [@layer_r10]:[&_h1]:[font-size:clamp(55px,6.5vw,100px)] [@layer_r10]:[&_h1]:[letter-spacing:-2px] [@layer_r10]:[&_h1]:[line-height:1] [@layer_r10]:[&_h1]:[margin:0_0_22px] [@layer_r10]:[&_h1]:font-extrabold [@layer_r11]:[&_.hero-subtitle]:[font-size:23px] [@layer_r11]:[&_.hero-subtitle]:font-semibold [@layer_r18]:[&_.ui-smoke-button]:[border-radius:30px] min-[1500px]:[@layer_r58]:[min-height:650px] max-[1100px]:[@layer_r5e]:[&_h1]:[font-size:75px] max-[800px]:[@layer_r5q]:[margin-top:-75px] max-[800px]:[@layer_r5q]:[padding-top:75px] max-[800px]:[@layer_r5q]:[min-height:560px] max-[800px]:[@layer_r5u]:[&_h1]:[font-size:68px] max-[800px]:[@layer_r5v]:[&_.hero-subtitle]:[font-size:19px] max-[800px]:[@layer_r5y]:[background-position:65%_center] max-[480px]:[@layer_r6p]:[min-height:540px] max-[480px]:[@layer_r6p]:[background-image:linear-gradient(90deg,#050a10ed,#071019a0),var(--hero-image)] max-[480px]:[@layer_r6q]:[&_h1]:[font-size:58px] max-[480px]:[@layer_r6q]:[&_h1]:[max-width:350px] max-[480px]:[@layer_r6q]:[&_h1]:[letter-spacing:-1px] max-[480px]:[@layer_r6s]:[&_.hero-subtitle]:[font-size:16px] max-[480px]:[@layer_r6s]:[&_.hero-subtitle]:[max-width:260px] max-[480px]:[@layer_r6s]:[&_.hero-subtitle]:[margin-top:15px]",
   "hero-haze":
     "[@layer_rv]:absolute [@layer_rv]:[inset:0] [@layer_rv]:[pointer-events:none] [@layer_rv]:[background:radial-gradient(ellipse_at_40%_53%,#06a5b32b,transparent_47%),radial-gradient(ellipse_at_67%_30%,#ac43ae33,transparent_35%)]",
   "hero-inner":
@@ -58,7 +58,7 @@ const pageClasses = {
   "category-grid":
     "[@layer_r1q]:grid [@layer_r1q]:[grid-template-columns:repeat(6,minmax(0,1fr))] [@layer_r1q]:[gap:20px] max-[800px]:[@layer_r61]:[grid-template-columns:repeat(2,1fr)] max-[480px]:[@layer_r72]:[gap:12px]",
   "product-grid":
-    "[@layer_r1r]:grid [@layer_r1r]:[grid-template-columns:repeat(4,1fr)] [@layer_r1r]:[gap:20px] max-[800px]:[@layer_r62]:[grid-template-columns:repeat(2,1fr)] max-[480px]:[@layer_r73]:[gap:12px]",
+    "[@layer_r1r]:grid [@layer_r1r]:[grid-template-columns:repeat(var(--grid-cols,4),minmax(0,1fr))] max-[1100px]:[@layer_r5c]:[grid-template-columns:repeat(var(--grid-cols-md,3),minmax(0,1fr))] [@layer_r1r]:[gap:20px] max-[800px]:[@layer_r62]:[grid-template-columns:repeat(2,1fr)] max-[480px]:[@layer_r73]:[gap:12px]",
   "category-card":
     "block min-w-0 [&_img]:transition-[filter] [&_img]:duration-200 hover:[&_img]:drop-shadow-[0_0_8px_#08e2ee55] focus-visible:[&_img]:drop-shadow-[0_0_8px_#08e2ee55] hover:[&_.ui-circle-arrow]:border-cyan-300 hover:[&_.ui-circle-arrow]:text-cyan-300 [&_.ui-circle-arrow]:transition-colors [&_.ui-circle-arrow]:duration-200",
   "category-image":
@@ -87,19 +87,6 @@ const pageClasses = {
     "[@layer_r2u]:relative [@layer_r2u]:[height:285px] [@layer_r2v]:[&_.ui-object-art]:[height:245px] [@layer_r2v]:[&_.ui-object-art]:[width:110px] [@layer_r2v]:[&_.ui-object-art]:[top:25px] [@layer_r2v]:[&_.ui-object-art]:[transform:translateX(-65%)_rotate(13deg)] [@layer_r2v]:[&_.ui-object-art]:[box-shadow:30px_20px_45px_#0008,0_0_55px_#74cbe42b] [@layer_r2w]:[&>.ui-handwritten]:absolute [@layer_r2w]:[&>.ui-handwritten]:[right:-3%] [@layer_r2w]:[&>.ui-handwritten]:[top:90px] [@layer_r2w]:[&>.ui-handwritten]:[font-size:37px] [@layer_r2w]:[&>.ui-handwritten]:[transform:rotate(-10deg)] [@layer_r2w]:[&>.ui-handwritten]:[color:#a3b6d6] max-[1100px]:[@layer_r5j]:[&>.ui-handwritten]:[font-size:30px] max-[480px]:[@layer_r7e]:[height:230px] max-[480px]:[@layer_r7f]:[&_.ui-object-art]:[width:80px] max-[480px]:[@layer_r7f]:[&_.ui-object-art]:[height:180px] max-[480px]:[@layer_r7f]:[&_.ui-object-art]:[top:25px] max-[480px]:[@layer_r7f]:[&_.ui-object-art]:[transform:translateX(-50%)_rotate(13deg)] max-[480px]:[@layer_r7g]:[&>.ui-handwritten]:[right:-8px] max-[480px]:[@layer_r7g]:[&>.ui-handwritten]:[top:130px] max-[480px]:[@layer_r7g]:[&>.ui-handwritten]:[font-size:26px]",
   "feature-benefits":
     "[@layer_r2x]:[&>div]:flex [@layer_r2x]:[&>div]:items-center [@layer_r2x]:[&>div]:[gap:17px] [@layer_r2x]:[&>div]:[margin:18px_0] [@layer_r2y]:[&_p]:[margin:0] [@layer_r2z]:[&_strong]:block [@layer_r2z]:[&_strong]:[font-size:13px] [@layer_r30]:[&_small]:block [@layer_r30]:[&_small]:[font-size:13px] [@layer_r31]:[&_small]:[color:#a5aab6] [@layer_r31]:[&_small]:[font-size:11px] [@layer_r32]:[&_.ui-circle-arrow]:[height:43px] [@layer_r32]:[&_.ui-circle-arrow]:[width:43px] max-[800px]:[@layer_r65]:[grid-column:1/-1] max-[800px]:[@layer_r65]:grid max-[800px]:[@layer_r65]:[grid-template-columns:repeat(2,1fr)] max-[800px]:[@layer_r65]:[gap:0_20px] max-[800px]:[@layer_r66]:[&>div]:[margin:8px_0] max-[480px]:[@layer_r7h]:[&_strong]:[font-size:11px] max-[480px]:[@layer_r7i]:[&_small]:[font-size:9px] max-[480px]:[@layer_r7j]:[&>div]:[gap:10px] max-[480px]:[@layer_r7k]:[&_.ui-circle-arrow]:[width:32px] max-[480px]:[@layer_r7k]:[&_.ui-circle-arrow]:[height:32px] max-[480px]:[@layer_r7k]:[&_.ui-circle-arrow]:shrink-0",
-  "product-card":
-    "[@layer_r33]:[border:1px_solid_#3f4047] [@layer_r33]:[border-radius:7px] [@layer_r33]:overflow-hidden [@layer_r33]:[background:linear-gradient(135deg,#171a20,#080d11)] [@layer_r33]:[box-shadow:0_2px_0_#7773]",
-  "product-image":
-    "[@layer_r34]:[height:185px] [@layer_r34]:relative [@layer_r34]:[background:radial-gradient(ellipse_at_50%_100%,#727a88,#16181d_70%)] [@layer_r34]:overflow-hidden [@layer_r35]:[&_.ui-object-art]:[top:45px] [@layer_r36]:[&_.ui-torch]:[top:30px] max-[480px]:[@layer_r7l]:[height:165px] max-[480px]:[@layer_r7m]:[&_.ui-object-art]:[transform:translateX(-50%)_scale(.8)]",
-  wish: "[@layer_r37]:absolute [@layer_r37]:[top:12px] [@layer_r37]:[right:12px] [@layer_r37]:[border:0] [@layer_r37]:[background:none] [@layer_r37]:[color:#93979d] [@layer_r37]:[z-index:1] [@layer_r37]:[padding:0] [@layer_r38]:[&.ui-active]:[color:var(--cyan)] [@layer_r39]:[&.ui-active_svg]:[fill:#08e2ee33]",
-  "product-details":
-    "[@layer_r3a]:[padding:10px] [@layer_r3b]:[&_h3]:[font-size:13px] [@layer_r3b]:[&_h3]:font-semibold max-[480px]:[@layer_r7n]:[&_h3]:[font-size:11px] max-[480px]:[@layer_r7n]:[&_h3]:[min-height:32px] max-[480px]:[@layer_r7n]:[&_h3]:[line-height:1.4] max-[480px]:[@layer_r7o]:[padding:8px]",
-  stars:
-    "[@layer_r3c]:[color:#ffca30] [@layer_r3c]:[letter-spacing:1px] [@layer_r3c]:[font-size:15px] [@layer_r3d]:[&_small]:[font-size:10px] [@layer_r3d]:[&_small]:[color:#b7bcc3] [@layer_r3d]:[&_small]:[letter-spacing:0] max-[480px]:[@layer_r7p]:[font-size:12px]",
-  price:
-    "[@layer_r3e]:block [@layer_r3e]:[color:var(--cyan)] [@layer_r3e]:[margin:2px_0_12px] [@layer_r3e]:[font-size:17px] max-[480px]:[@layer_r7q]:[font-size:15px]",
-  "add-cart":
-    "[@layer_r3f]:[width:100%] [@layer_r3f]:flex [@layer_r3f]:items-center [@layer_r3f]:justify-center [@layer_r3f]:[gap:8px] [@layer_r3f]:[background:#060e12] [@layer_r3f]:[border:1px_solid_#087f8a] [@layer_r3f]:[border-radius:5px] [@layer_r3f]:[color:var(--cyan)] [@layer_r3f]:[padding:7px] [@layer_r3f]:[font-size:12px] [@layer_r3f]:font-semibold [@layer_r3g]:[&:hover]:[background:#103139] [@layer_r3h]:[&_svg]:[width:17px] [@layer_r3h]:[&_svg]:[height:17px] max-[480px]:[@layer_r7r]:[font-size:11px]",
   story:
     "[@layer_r3i]:[background-image:linear-gradient(90deg,#141021_0%,#0b1420e0_34%,#0b101b44_65%,#050a0e33),var(--story-image)] [@layer_r3i]:[background-size:cover] [@layer_r3i]:[background-position:center] [@layer_r3i]:[aspect-ratio:2159/728] [@layer_r3i]:flex [@layer_r3i]:items-center [@layer_r3i]:[padding:40px_0] [@layer_r3j]:[&_h2]:[font-family:Georgia,serif] [@layer_r3j]:[&_h2]:[font-size:34px] [@layer_r3j]:[&_h2]:[line-height:1.2] [@layer_r3j]:[&_h2]:[letter-spacing:1px] [@layer_r3k]:[&_h2_span]:[font-size:24px] [@layer_r3l]:[&_p]:[color:#d0d2dc] [@layer_r3l]:[&_p]:[font-size:16px] [@layer_r3l]:[&_p]:[line-height:1.5] max-[480px]:[@layer_r7s]:[padding-block:32px] max-[480px]:[@layer_r7t]:[&_h2]:[font-size:27px] max-[480px]:[@layer_r7u]:[&_h2_span]:[font-size:18px] max-[480px]:[@layer_r7v]:[&_p]:[font-size:13px]",
   "culture-photo":
@@ -122,10 +109,11 @@ const pageClasses = {
     "[@layer_r44]:flex [@layer_r44]:justify-center [@layer_r44]:[gap:11px] [@layer_r44]:[margin-top:22px] [@layer_r45]:[&_button]:[width:7px] [@layer_r45]:[&_button]:[height:7px] [@layer_r45]:[&_button]:[padding:0] [@layer_r45]:[&_button]:[border:1px_solid_#69717b] [@layer_r45]:[&_button]:[background:transparent] [@layer_r45]:[&_button]:[border-radius:50%] [@layer_r46]:[&_.ui-selected]:[background:white] [@layer_r46]:[&_.ui-selected]:[border-color:white]",
   "social-section":
     "[@layer_r47]:[padding:26px_0_15px] [@layer_r47]:[background:linear-gradient(100deg,#161025,#020a0e_65%)]",
+  // One row on computers; a swipeable carousel on tablets and phones.
   "social-grid":
-    "[@layer_r48]:grid [@layer_r48]:[grid-template-columns:repeat(5,minmax(0,1fr))] [@layer_r48]:[gap:12px] [@layer_r48]:[padding:0_10px] max-[800px]:[@layer_r6b]:[grid-template-columns:repeat(3,1fr)] max-[480px]:[@layer_r83]:[gap:7px] max-[480px]:[@layer_r83]:[padding:0_7px]",
+    "mx-auto grid w-[85%] max-w-[1180px] grid-cols-6 gap-3 max-[1100px]:w-[88%] max-[800px]:flex max-[800px]:w-full max-[800px]:snap-x max-[800px]:snap-mandatory max-[800px]:scroll-px-[7%] max-[800px]:overflow-x-auto max-[800px]:px-[7%] max-[800px]:[scrollbar-width:none] max-[480px]:scroll-px-[5%] max-[480px]:px-[5%]",
   "social-tile":
-    "block min-w-0 overflow-hidden rounded-md [&>img]:block [&>img]:w-full [&>img]:h-auto",
+    "aspect-[4/5] min-w-0 overflow-hidden rounded-lg min-[801px]:nth-[n+7]:hidden max-[800px]:w-[27%] max-[800px]:shrink-0 max-[800px]:snap-start max-[480px]:w-[42%] [&>img]:block [&>img]:h-full [&>img]:w-full [&>img]:object-cover",
   "tile-0":
     "[@layer_r4b]:[background:linear-gradient(135deg,#0a1727,#21317d,#64216b,#045875)]",
   "tile-3":
@@ -199,15 +187,6 @@ function Icon({ name, ...props }) {
     </svg>
   );
 }
-function ObjectArt({ type }) {
-  return (
-    <div className={tw(`object-art ${type}`)} aria-hidden="true">
-      <span />
-      <i />
-      <b>{type === "papers" ? "RAW" : ""}</b>
-    </div>
-  );
-}
 function Button({ href, children, outline = false }) {
   return (
     <a className={tw(`smoke-button ${outline ? "outline" : ""}`)} href={href}>
@@ -231,13 +210,18 @@ function Heading({ first, accent, text, children }) {
 }
 export default function Home() {
   const { storeDetails, directionsUrl } = useStoreDetails();
-  useWebsiteContent("homepage");
+  const { loading: contentLoading } = useWebsiteContent("homepage");
   const categories = cmsList("homepage", "categories");
   const photos = cmsList("homepage", "photos");
   const instagramImages = cmsList("homepage", "instagramImages");
 
-  const { products, loading, error, retry } = useCatalog();
-  const { wishlistIds: wishlist, cartIds: cart, busy: shoppingBusy } = useShopping();
+  const { products, loading: catalogLoading, error, retry } = useCatalog();
+  // Wait for the saved selection too, so the default products never flash first.
+  const loading = catalogLoading || contentLoading;
+  const gridSettings = cmsList("homepage", "gridProducts");
+  const gridProducts = loading ? [] : selectGridProducts(products, gridSettings);
+  const perRow = gridPerRow(gridSettings);
+  const { cartIds: cart } = useShopping();
   return (
     <div className={tw("smoke-home")} id="home">
       <StoreHeader overlay />
@@ -251,7 +235,7 @@ export default function Home() {
             <span className={tw("handwritten")}>{cmsText("homepage", "hero.text-1")}</span>
             <h1>{cmsText("homepage", "hero.text-2")}<em>{cmsText("homepage", "hero.text-3")}</em>
             </h1>
-            <h3>{cmsText("homepage", "hero.text-4")}</h3>
+            <div className="hero-subtitle">{cmsText("homepage", "hero.text-4")}</div>
             <p>
               <em>{cmsText("homepage", "hero.text-5")}</em>{cmsText("homepage", "hero.text-6")}</p>
             <div className={tw("button-row")}>
@@ -295,7 +279,7 @@ export default function Home() {
               <img
                 className={tw("category-image")}
                 src={image}
-                alt={name}
+                alt={`${name} at Layla's Smoke Shop in Columbus, Ohio`}
                 width={360}
                 height={336}
                 loading="lazy"
@@ -345,42 +329,12 @@ export default function Home() {
           <a className={tw("text-link")} href={cmsText("homepage", "arrivals.url-3")}>{cmsText("homepage", "arrivals.text-4")}<Icon name="arrow" />
           </a>
         </Heading>
-        <div className={tw("product-grid")}>
-          {products
-            .slice(0, 8).map((item) => { const { name, price, image } = item; return (
-              <article className={tw("product-card")} key={name}>
-                <div className={tw("product-image")}>
-                  {image ? <img src={image} alt={name} loading="lazy" className="h-full w-full object-contain" /> : <ObjectArt type="vape" />}
-                  <button
-                    className={tw(
-                      wishlist.includes(item.id) ? "wish active" : "wish",
-                    )}
-                    aria-label={`${wishlist.includes(item.id) ? "Remove" : "Save"} ${name} ${wishlist.includes(item.id) ? "from" : "to"} wishlist`}
-                    aria-pressed={wishlist.includes(item.id)}
-                    onClick={() => { toggleWishlist(item.id); }}
-                  >
-                    <Icon name="heart" />
-                  </button>
-                </div>
-                <div className={tw("product-details")}>
-                  <h3><Link to={productPath(item)}>{name}</Link></h3>
-                  <p className="text-xs text-[#9bb3c9]">{item.inStock ? "In stock" : "Out of stock"}</p>
-                  <strong className={tw("price")}>${price.toFixed(2)}</strong>
-                  <button
-                    className={tw("add-cart")}
-                    disabled={!item.inStock || shoppingBusy}
-                    onClick={() => { addCart(item.id); }}
-                  >
-                    <Icon name="cart" />
-                    {cart.includes(item.id) ? "Add Another" : "Add to Cart"}
-                  </button>
-                </div>
-              </article>
-            ); })}
+        <div className={tw("product-grid")} style={{ "--grid-cols": perRow, "--grid-cols-md": Math.min(perRow, 3) }}>
+          {gridProducts.map((item) => <ShopProductCard key={item.id} product={item} />)}
         </div>
         {loading && <p role="status">{cmsText("homepage", "arrivals.text-5")}</p>}
         {error && <p role="alert">{error} <button onClick={retry}>{cmsText("homepage", "arrivals.text-6")}</button></p>}
-        {!loading && !error && !products.length && <p>{cmsText("homepage", "arrivals.text-7")}</p>}
+        {!loading && !error && !gridProducts.length && <p>{cmsText("homepage", "arrivals.text-7")}</p>}
         <p className={tw("sr-only")} aria-live="polite">
           {cart.length}{cmsText("homepage", "arrivals.text-8")}</p>
       </section>
@@ -422,24 +376,28 @@ export default function Home() {
       <section className={tw("social-section")} hidden={cmsHidden("homepage", "social-section")}>
         <div className={tw("wrap")}>
           <Heading
-            first={cmsText("homepage", "social-section.text-1")}
-            accent={cmsText("homepage", "social-section.text-2")}
-            text={cmsText("homepage", "social-section.textarea-3")}
+            first={cmsText("homepage", "social-section.text-6")}
+            accent={cmsText("homepage", "social-section.text-7")}
+            text={cmsText("homepage", "social-section.textarea-8")}
           >
             <a
-              className={tw("text-link")}
+              className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#7a3ff2] via-[#d62976] to-[#e8590c] px-4 py-2 text-[13px] font-semibold text-white"
               href={cmsText("homepage", "social-section.url-4")}
               target="_blank"
               rel="noreferrer"
-            >{cmsText("homepage", "social-section.text-5")}</a>
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="!h-4 !w-4" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" strokeLinecap="round" />
+              </svg>
+              {cmsText("homepage", "social-section.text-9")}</a>
           </Heading>
         </div>
-        <div className={tw("social-grid")}>
+        <div className={tw("social-grid")} role="group" aria-label="Instagram photos" tabIndex={0}>
           {instagramImages.map((image, i) => (
             <div key={image} className={tw("social-tile")}>
               <img
                 src={image}
-                alt={`Layla Smokeshop Instagram photo ${i + 1}`}
+                alt={`Layla's Smoke Shop Columbus on Instagram, photo ${i + 1}`}
                 loading="lazy"
               />
             </div>

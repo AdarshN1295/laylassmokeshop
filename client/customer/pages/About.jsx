@@ -223,7 +223,7 @@ export default function About() {
             <span>{cmsText("about", "ab-hero.text-3")}</span>
           </div>
           <div className={tw("ab-hero-copy")}>
-            <h2 className={tw("ab-gradient-heading ab-eyebrow")}>{cmsText("about", "ab-hero.text-4")}</h2>
+            <div className={tw("ab-gradient-heading ab-eyebrow")}>{cmsText("about", "ab-hero.text-4")}</div>
             <h1>{cmsText("about", "ab-hero.text-5")}<br />
               <span>{cmsText("about", "ab-hero.text-6")}</span>
             </h1>

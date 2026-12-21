@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Search, Plus, Pencil, Trash2, Package, ChevronLeft, ChevronRight, AlertTriangle, Loader2, Download, Upload, Eye, Settings } from "lucide-react";
+import { Search, Plus, Pencil, Trash2, Package, ChevronLeft, ChevronRight, AlertTriangle, Loader2, Download, Upload, Eye, Settings, Images } from "lucide-react";
 import AddProduct from "../toolkit/AddProducts";
 import ConfirmActionModal from "../toolkit/ConfirmDeleteModal";
+import BulkImageUpload from "../toolkit/BulkImageUpload";
+import { PRODUCT_TYPES } from "../toolkit/taxQuestions";
 import api from '../lib/api';
 import { resolveUploadUrl } from "../lib/uploads";
 import { productPreviewUrl } from "../lib/storefront";
@@ -94,6 +96,7 @@ const [products, setProducts] = useState([]);
   const [downloadingTemplate, setDownloadingTemplate] = useState(false);
   const [importingProducts, setImportingProducts] = useState(false);
   const [importNotice, setImportNotice] = useState(null);
+  const [bulkImagesOpen, setBulkImagesOpen] = useState(false);
 
   // Pulled out of the effect so Edit-save and Delete can both call it again
   // to refresh the list, instead of duplicating the fetch in three places.
@@ -199,7 +202,7 @@ const [products, setProducts] = useState([]);
       const result = response.data;
       setImportNotice({
         type: "success",
-        message: `Imported ${result.totalRows || 0} rows: ${result.created || 0} created, ${result.updated || 0} updated.`,
+        message: `Imported ${result.totalRows || 0} rows: ${result.created || 0} created, ${result.updated || 0} updated.${result.statuses ? ` Status from the file: ${["active", "draft", "archived"].filter((key) => result.statuses[key]).map((key) => `${result.statuses[key]} ${key}`).join(", ")}.` : ""}`,
       });
       await loadProducts();
     } catch (error) {
@@ -287,6 +290,26 @@ const [products, setProducts] = useState([]);
     }
   }
 
+  // --- Set tax type on selected ---
+  const [settingTaxType, setSettingTaxType] = useState(false);
+
+  async function setTaxType(taxType) {
+    if (!taxType) return;
+    setSettingTaxType(true);
+    setImportNotice(null);
+    try {
+      await api.put("/product/tax-type", { ids: selected, taxType });
+      const name = PRODUCT_TYPES.find(([key]) => key === taxType)[1];
+      setImportNotice({ type: "success", message: `Tax type for ${selectedLabel} set to ${name}.` });
+      setSelected([]);
+      await loadProducts();
+    } catch (err) {
+      setImportNotice({ type: "error", message: err.response?.data?.message || "Couldn't reach the server. Please try again." });
+    } finally {
+      setSettingTaxType(false);
+    }
+  }
+
   // --- Delete all ---
   const [deleteAllOpen, setDeleteAllOpen] = useState(false);
   const [deleteAllText, setDeleteAllText] = useState("");
@@ -360,7 +383,7 @@ const [products, setProducts] = useState([]);
             className="w-full rounded-full border border-gray-200 bg-gray-50 py-2 pl-11 pr-4 text-sm text-gray-700 placeholder:text-gray-400 focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-100"
           />
         </div>
-        <div className="flex flex-wrap items-center gap-2 whitespace-nowrap lg:flex-nowrap lg:border-l lg:border-gray-200 lg:pl-3">
+        <div className="flex flex-wrap items-center gap-2 whitespace-nowrap xl:flex-nowrap lg:border-l lg:border-gray-200 lg:pl-3">
           <button type="button" onClick={exportProducts} disabled={exporting} className="flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-admin-panel px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"><Download className="h-4 w-4" />{exporting ? 'Exporting...' : 'Export CSV'}</button>
           <button
             type="button"
@@ -378,6 +401,14 @@ const [products, setProducts] = useState([]);
             className="hidden"
             onChange={handleImportFileSelected}
           />
+          <button
+            type="button"
+            onClick={() => setBulkImagesOpen(true)}
+            className="flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-800 hover:bg-emerald-100"
+          >
+            <Images className="h-4 w-4" />
+            Bulk Images
+          </button>
           <button
             onClick={() => setView("add")}
             className="flex items-center justify-center gap-1.5 rounded-lg bg-admin-accent-hover px-4 py-2 text-sm font-medium text-white hover:bg-admin-accent-hover"
@@ -448,7 +479,17 @@ const [products, setProducts] = useState([]);
       {selected.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-admin-panel px-4 py-3 text-sm">
           <span className="font-medium text-gray-700">{selectedLabel} selected</span>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Set tax type for selected products"
+              value=""
+              disabled={settingTaxType}
+              onChange={(e) => setTaxType(e.target.value)}
+              className="rounded-lg border border-gray-200 bg-admin-panel px-3 py-1.5 font-medium text-gray-700 disabled:opacity-50"
+            >
+              <option value="">{settingTaxType ? "Saving..." : "Set tax type"}</option>
+              {PRODUCT_TYPES.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+            </select>
             <button
               type="button"
               onClick={() => setSelected([])}
@@ -473,7 +514,7 @@ const [products, setProducts] = useState([]);
 
       <div className="overflow-hidden rounded-2xl border border-gray-100 bg-admin-panel">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] text-left text-sm">
+          <table className="w-full min-w-[900px] text-left text-sm">
             <thead>
               <tr className="border-b border-gray-100 bg-gray-50/60 text-xs uppercase tracking-wide text-gray-400">
                 <th className="w-10 px-5 py-3">
@@ -552,16 +593,22 @@ const [products, setProducts] = useState([]);
                         <span className="ml-2 text-xs text-gray-400 line-through">{comparePrice}</span>
                       )}
                     </td>
-                    <td className="px-3 py-3.5">
-                      <div className="flex flex-wrap gap-1">
+                    <td className="min-w-[160px] px-3 py-3.5">
+                      <div className="flex max-w-[200px] flex-wrap gap-1">
                         {(product.tags || []).slice(0, 2).map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-full bg-gray-50 px-2 py-0.5 text-[11px] font-medium text-gray-500"
+                            title={tag}
+                            className="max-w-full truncate whitespace-nowrap rounded-full bg-gray-50 px-2 py-0.5 text-[11px] font-medium text-gray-500"
                           >
                             {tag}
                           </span>
                         ))}
+                        {(product.tags || []).length > 2 && (
+                          <span title={product.tags.slice(2).join(", ")} className="whitespace-nowrap rounded-full px-1.5 py-0.5 text-[11px] text-gray-400">
+                            +{product.tags.length - 2}
+                          </span>
+                        )}
                       </div>
                     </td>
                     <td className="px-3 py-3.5 text-right">
@@ -639,7 +686,7 @@ const [products, setProducts] = useState([]);
 
             {getPageNumbers(safePage, totalPages).map((page, idx, arr) => (
               <React.Fragment key={page}>
-                {idx > 0 && page - arr[idx - 1] > 1 && <span className="px-1 text-gray-300">\u2026</span>}
+                {idx > 0 && page - arr[idx - 1] > 1 && <span className="px-1 text-gray-300">…</span>}
                 <button
                   onClick={() => setCurrentPage(page)}
                   className={`flex h-8 w-8 items-center justify-center rounded-md text-xs font-medium ${
@@ -663,6 +710,10 @@ const [products, setProducts] = useState([]);
           </div>
         </div>
       </div>
+
+      {bulkImagesOpen && (
+        <BulkImageUpload onClose={() => setBulkImagesOpen(false)} onUpdated={loadProducts} />
+      )}
 
       {deleteTarget && (
         <ConfirmDeleteModal

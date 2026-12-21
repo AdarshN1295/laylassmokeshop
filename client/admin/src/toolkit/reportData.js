@@ -109,9 +109,10 @@ function buildSalesReport(orders, _customers, _products, from, to) {
         const gross = round2(dayOrders.reduce((sum, o) => sum + Number(o.subtotal_amount || 0), 0));
         const discount = round2(dayOrders.reduce((sum, o) => sum + Number(o.discount_amount || 0), 0));
         const tax = round2(dayOrders.reduce((sum, o) => sum + Number(o.tax_amount || 0), 0));
+        const excise = round2(dayOrders.reduce((sum, o) => sum + Number(o.excise_amount || 0), 0));
         const net = round2(dayOrders.reduce((sum, o) => sum + Number(o.total_amount || 0), 0));
 
-        return { date, orders: dayOrders.length, units, gross, discount, tax, net };
+        return { date, orders: dayOrders.length, units, gross, discount, tax, excise, net };
     });
 
     const sum = (key) => round2(rows.reduce((total, row) => total + row[key], 0));
@@ -126,6 +127,7 @@ function buildSalesReport(orders, _customers, _products, from, to) {
             { key: "gross", label: "Gross Sales", align: "right", format: formatCurrency },
             { key: "discount", label: "Discounts", align: "right", format: formatCurrency },
             { key: "tax", label: "Sales tax", align: "right", format: formatCurrency },
+            { key: "excise", label: "Tobacco and vape tax", align: "right", format: formatCurrency },
             { key: "net", label: "Net Sales", align: "right", format: formatCurrency },
         ],
         rows,
@@ -277,32 +279,53 @@ function buildTaxReport(orders, _customers, _products, from, to) {
     const months = [...new Set(inRange.map((o) => orderDate(o).slice(0, 7)))].sort();
 
     const rows = months.map((month) => {
-        const monthOrders = inRange.filter((o) => orderDate(o).startsWith(month));
-        const taxableValue = round2(
-            monthOrders.reduce((sum, o) => sum + Number(o.subtotal_amount || 0) - Number(o.discount_amount || 0), 0)
-        );
-        const totalTax = round2(monthOrders.reduce((sum, o) => sum + Number(o.tax_amount || 0), 0));
-        const rate = monthOrders[0] ? Number(monthOrders[0].tax_rate) : null;
-
-        return { period: `${month}-01`, rate, taxableValue, totalTax };
+        const row = { period: `${month}-01`, rates: [], taxable: 0, untaxed: 0, salesTax: 0, excise: 0 };
+        for (const order of inRange.filter((o) => orderDate(o).startsWith(month))) {
+            // Orders placed before product tax types existed have one rate.
+            const net = Number(order.subtotal_amount || 0) - Number(order.discount_amount || 0);
+            const lines = order.tax_details?.rates || [{ rate: Number(order.tax_rate || 0), taxable: net }];
+            for (const line of lines) {
+                row[line.rate > 0 ? "taxable" : "untaxed"] += Number(line.taxable);
+                if (line.rate > 0 && !row.rates.includes(line.rate)) row.rates.push(line.rate);
+            }
+            row.salesTax += Number(order.tax_amount || 0);
+            row.excise += Number(order.excise_amount || 0);
+        }
+        return {
+            period: row.period,
+            rate: row.rates.sort((a, b) => a - b).map((rate) => `${rate}%`).join(" / ") || "—",
+            taxable: round2(row.taxable),
+            untaxed: round2(row.untaxed),
+            salesTax: round2(row.salesTax),
+            excise: round2(row.excise),
+        };
     });
 
     const sum = (key) => round2(rows.reduce((total, row) => total + row[key], 0));
 
+    // Tobacco and vape tax by product type, for the separate excise return.
+    const byType = new Map();
+    for (const order of inRange) {
+        for (const { label, amount } of order.tax_details?.excise || []) {
+            byType.set(label, round2((byType.get(label) || 0) + Number(amount)));
+        }
+    }
+
     return {
         columns: [
             { key: "period", label: "Month", format: (v) => formatDate(v).slice(3) },
-            { key: "rate", label: "Sales tax Rate", align: "right", format: (v) => (v == null ? "—" : `${v}%`) },
-            { key: "taxableValue", label: "Taxable Value", align: "right", format: formatCurrency },
-            { key: "totalTax", label: "Total Sales tax", align: "right", format: formatCurrency },
+            { key: "rate", label: "Sales tax rates", align: "right" },
+            { key: "taxable", label: "Taxed amount", align: "right", format: formatCurrency },
+            { key: "untaxed", label: "Untaxed amount", align: "right", format: formatCurrency },
+            { key: "salesTax", label: "Sales tax", align: "right", format: formatCurrency },
+            { key: "excise", label: "Tobacco and vape tax", align: "right", format: formatCurrency },
         ],
         rows,
         summary: [
-            { label: "Taxable value", value: formatCurrency(sum("taxableValue")) },
-            { label: "Total Sales tax", value: formatCurrency(sum("totalTax")) },
-            // This store doesn't record which state it ships from, so an
-            // inter-/intra-state split (state/county/city components) can't be derived.
-            { label: "State / county / city breakdown", value: "Data not available yet" },
+            { label: "Taxed amount", value: formatCurrency(sum("taxable")) },
+            { label: "Total sales tax", value: formatCurrency(sum("salesTax")) },
+            { label: "Total tobacco and vape tax", value: formatCurrency(sum("excise")) },
+            ...[...byType].map(([label, amount]) => ({ label: `Tobacco and vape tax: ${label}`, value: formatCurrency(amount) })),
         ],
     };
 }
@@ -422,7 +445,7 @@ export const REPORT_TYPES = [
     {
         id: "tax",
         name: "Tax Report",
-        description: "Sales tax collected, by month.",
+        description: "Sales tax and tobacco or vape tax collected, by month.",
         build: buildTaxReport,
     },
     {

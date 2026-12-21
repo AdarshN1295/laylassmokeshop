@@ -1,39 +1,170 @@
-import clientInstructions from "../toolkit/usTaxProfileDefaults.json";
-import { useEffect, useState } from 'react';
-import api from '../lib/api';
+import { useEffect, useState } from "react";
+import { Download } from "lucide-react";
+import api, { errorMessage } from "../lib/api";
+import earlierNotes from "../toolkit/usTaxProfileDefaults.json";
+import { Card, Field, TextInput, inputClasses } from "../toolkit/FormControls";
+import { downloadBlob, toCsv } from "../toolkit/reportExport";
+import SalesTaxForm from "../toolkit/SalesTaxForm";
+import { PRODUCT_FIELDS, PRODUCT_TYPES, QUESTION_KEYS, SECTIONS, answerRows, productAnswered } from "../toolkit/taxQuestions";
 
-const placeholders = {
-  originAddress: 'Enter the exact street address used to accept and ship orders',
-  city: 'Enter store city', state: 'Example: OH', zip: 'Enter store ZIP code',
-  salesAtLocation: 'Yes or no; describe where online orders are accepted',
-  vendorLicenseNumber: 'Enter the Ohio vendor licence number',
-  vendorLicenseStatus: 'Active, pending or unknown; include verification date',
-  registeredStates: 'List confirmed registrations and their status',
-  otherRegisteredStates: 'List registered states, or enter None',
-  taxProvider: 'Enter the provider, or Not selected yet',
-  ageVerificationProvider: 'Enter the provider, or Not selected yet',
-  shippingPartner: 'To be discussed with the client',
-  regulatedInventory: 'Yes or no; list any CBD, Delta-8 or THC products',
-  permits: 'Enter permit references, status and expiry dates',
-};
-const groups = [
-  ['Business and registrations', [['legalName','Legal business name'],['ein','Federal EIN (optional reference)'],['originAddress','Ship-from street address'],['city','Ship-from city'],['state','Ship-from state code'],['zip','Ship-from ZIP'],['businessRole','Business role: retailer, distributor, manufacturer or importer'],['accountant','Tax adviser contact'],['salesAtLocation','Are sales accepted at this location?'],['vendorLicenseNumber','Ohio vendor licence number'],['vendorLicenseStatus','Ohio vendor licence active status']]],
-  ['Sales tax collection', [['registeredStates','States where registered to collect sales tax'],['otherRegisteredStates','Sales tax registrations outside Ohio'],['taxProvider','Tax and address lookup provider'],['nexusNotes','Physical/economic nexus assessment and review date'],['permits','Sales tax permit references and expiry dates'],['sourcing','Origin/destination sourcing instructions'],['localTax','County, city and district rate lookup/provider'],['exemptions','Exemptions and certificate retention instructions'],['shippingTax','Shipping/handling taxability instructions'],['discountTax','Discount and coupon treatment']]],
-  ['Vape, nicotine and tobacco excise taxes', [['productClasses','Taxable categories: e-liquid, disposables, devices, tobacco, accessories'],['nicotineRules','Nicotine / nicotine-free / synthetic nicotine treatment'],['exciseJurisdictions','State and local jurisdictions requiring excise collection'],['exciseBasis','Basis per jurisdiction: retail price, wholesale cost, mL, unit or weight'],['exciseRates','Approved excise rates, units and effective dates'],['taxPaidStock','Supplier tax-paid evidence and distributor liability'],['taxStacking','Whether excise is included in the sales tax base'],['licenses','Tobacco/vape licences, account references and expiry dates']]],
-  ['Filing and operational review', [['ageVerificationProvider','Age-verification provider'],['shippingPartner','Shipping partner'],['regulatedInventory','CBD, Delta-8 or THC currently stocked?'],['filing','Agency, filing frequency, due dates and responsible person'],['reporting','PACT / state reporting requirements and responsible person'],['retention','Invoice, purchase and tax record retention instructions'],['restrictedDestinations','Restricted states/localities and delivery rules to verify'],['sourceLinks','Official state/local authority links'],['reviewedBy','Reviewed by and review date'],['clientNotes','Client instructions and questions awaiting confirmation']]],
+const LINKS = [
+  ["Ohio tobacco tax", "https://tax.ohio.gov/wps/portal/gov/tax/business/tobacco-tax/tobacco-tax"],
+  ["Ohio vapor tax", "https://tax.ohio.gov/business/tobacco-tax/vapor-products"],
+  ["Federal vape shipping rules (ATF)", "https://www.atf.gov/alcohol-tobacco/vapes-and-e-cigarettes"],
 ];
+
+function Select({ value, options, ...props }) {
+  // Answers typed into the older free-text form stay visible and selectable.
+  const all = value && !options.includes(value) ? [value, ...options] : options;
+  return (
+    <select value={value} className={inputClasses} {...props}>
+      <option value="">Choose</option>
+      {all.map((option) => <option key={option}>{option}</option>)}
+    </select>
+  );
+}
+
+function Question({ label, value, hint, options, type, onChange }) {
+  const props = { value, onChange: (event) => onChange(event.target.value) };
+  return (
+    <Field label={label} hint={hint}>
+      {options ? <Select options={options} {...props} />
+        : type === "long" ? <textarea rows={3} maxLength={4000} className={inputClasses} {...props} />
+          : <TextInput type={type === "date" ? "date" : "text"} maxLength={4000} {...props} />}
+    </Field>
+  );
+}
+
 export default function Taxation() {
-  const [draft,setDraft]=useState({}); const [loading,setLoading]=useState(true); const [busy,setBusy]=useState(false); const [message,setMessage]=useState(''); const [error,setError]=useState(''); const [loadFailed,setLoadFailed]=useState(false);
-  async function load() { setLoading(true); setError(''); setLoadFailed(false); try { const {data}=await api.get('/settings/us-tax-profile'); setDraft({ ...clientInstructions, ...(data.settings || {}) }); } catch { setLoadFailed(true); setError('Unable to load tax setup. Retry before editing.'); } finally {setLoading(false);} }
-  useEffect(()=>{load();},[]);
-  async function save(event) {event.preventDefault();setBusy(true);setMessage('');setError('');try {await api.put('/settings/us-tax-profile',{data:draft});setMessage('Tax planning details saved. Checkout rates were not changed.');}catch {setError('Unable to save tax setup. Your entries remain here.');}finally{setBusy(false);}}
-  if(loading)return <p role="status">Loading tax setup...</p>;
-  return <div className="space-y-5">
-    <div className="rounded-2xl border border-gray-200 bg-admin-panel p-5"><h2 className="text-xl font-semibold">US taxation setup</h2><p className="mt-2 text-sm text-gray-500">Collect the store owner's approved tax instructions here. Requirements depend on business location, destination, product and business role. Client instructions are prefilled for review. Save to store them; existing saved entries take priority. Blank entries mean awaiting review.</p><p className="mt-3 text-sm text-amber-600">Planning settings only: excise tax, local address-based tax lookup, filing and restricted-destination enforcement are not activated by this form. Existing checkout sales tax settings remain in use.</p><p className="mt-3 text-sm"><a href="https://tax.ohio.gov/business/sales-and-use-tax" target="_blank" rel="noreferrer" className="underline">Ohio official sales tax and sourcing guidance</a></p></div>
-    {error&&<div role="alert" className="text-red-600">{error} <button onClick={load} type="button" className="underline">Reload</button></div>}
-    <form onSubmit={save} className="space-y-5"><fieldset disabled={busy || loadFailed} className="space-y-5">
-      {groups.map(([title,fields])=><section key={title} className="rounded-2xl border border-gray-200 bg-admin-panel p-5"><h3 className="mb-4 font-semibold">{title}</h3><div className="grid gap-4 md:grid-cols-2">{fields.map(([key,label])=><label key={key} className="block text-sm">{label}<textarea value={draft[key]||''} placeholder={placeholders[key] || 'Enter client-confirmed details'} maxLength={4000} rows={1} onChange={event=>setDraft({...draft,[key]:event.target.value})} className="mt-2 block w-full rounded-lg border border-gray-200 bg-admin-panel px-3 py-2 min-h-[38px] resize-y" /></label>)}</div></section>)}
-      <button className="rounded-lg bg-admin-accent px-5 py-3" disabled={busy}>{busy?'Saving...':'Save tax planning details'}</button>
-    </fieldset></form>{message&&<p role="status" className="text-emerald-600">{message}</p>}
-  </div>;
+  const [salesTax, setSalesTax] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState(null);
+
+  async function load() {
+    setLoadFailed(false);
+    try {
+      const [tax, answers] = await Promise.all([
+        api.get("/settings/sales-tax-settings"),
+        api.get("/settings/us-tax-profile"),
+      ]);
+      setSalesTax(tax.data.settings || {});
+      setProfile(answers.data.settings || {});
+    } catch {
+      setLoadFailed(true);
+    }
+  }
+
+  useEffect(() => { load(); }, []);
+
+  if (loadFailed) {
+    return <p role="alert" className="text-sm text-red-700">Unable to load tax settings. <button type="button" onClick={load} className="underline">Try again</button></p>;
+  }
+  if (!profile || !salesTax) return <p role="status" className="text-sm text-gray-500">Loading tax settings...</p>;
+
+  const change = (patch) => { setNotice(null); setProfile((current) => ({ ...current, ...patch })); };
+  const changeProduct = (key, field, value) =>
+    change({ products: { ...profile.products, [key]: { ...profile.products?.[key], [field]: value } } });
+
+  const total = QUESTION_KEYS.length + PRODUCT_TYPES.length;
+  const answered = QUESTION_KEYS.filter((key) => String(profile[key] || "").trim()).length
+    + PRODUCT_TYPES.filter(([key]) => productAnswered(profile.products?.[key])).length;
+
+  // Notes collected before this form existed, including saved answers to
+  // questions it no longer asks. Saving keeps them.
+  const notes = Object.entries({ ...earlierNotes, ...profile })
+    .filter(([key, value]) => typeof value === "string" && value.trim() && (!QUESTION_KEYS.includes(key) || value !== profile[key]));
+
+  async function save(event) {
+    event.preventDefault();
+    setBusy(true);
+    setNotice(null);
+    try {
+      await api.put("/settings/us-tax-profile", { data: profile });
+      setNotice({ ok: true, text: "Answers saved. You can come back and finish later." });
+    } catch (error) {
+      setNotice({ text: errorMessage(error, "Unable to save. Your answers are still here.") });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function download() {
+    const columns = ["section", "question", "answer"].map((key) => ({ key, label: key }));
+    downloadBlob("tax-answers.csv", "text/csv;charset=utf-8", `\uFEFF${toCsv(columns, answerRows(profile))}`);
+  }
+
+  return (
+    <div className="space-y-5">
+      <SalesTaxForm saved={salesTax} onSaved={setSalesTax} />
+
+      <form onSubmit={save} className="space-y-5">
+        <Card title="Tax questions for the store owner" description="For records only. These answers do not change checkout.">
+          <p className="text-sm text-gray-700">
+            Fill in what you know with your accountant. If you are unsure, choose “Not sure” and save. Nothing here is required.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <progress value={answered} max={total} aria-label="Questions answered" className="h-2 w-48 accent-emerald-600" />
+            <span className="text-sm text-gray-500">{answered} of {total} answered</span>
+            <button type="button" onClick={download} className="flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:ml-auto">
+              <Download className="h-4 w-4" /> Download for accountant
+            </button>
+          </div>
+        </Card>
+
+        <fieldset disabled={busy} className="space-y-5">
+          <Card title="What you sell and how it is taxed" description="Tobacco and vapes can carry an extra state tax on top of sales tax. It is often paid by the supplier.">
+            <div className="divide-y divide-gray-100">
+              {PRODUCT_TYPES.map(([key, name]) => {
+                const answer = profile.products?.[key] || {};
+                return (
+                  <fieldset key={key} className="py-4 first:pt-0 last:pb-0">
+                    <legend className="float-left mb-3 w-full text-sm font-semibold text-gray-900">{name}</legend>
+                    <div className="clear-both grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                      {PRODUCT_FIELDS.filter(([field]) => field === "sold" || answer.sold !== "No").map(([field, label, options]) => (
+                        <Question key={field} label={label} options={options} value={answer[field] || ""} onChange={(value) => changeProduct(key, field, value)} />
+                      ))}
+                    </div>
+                  </fieldset>
+                );
+              })}
+            </div>
+          </Card>
+
+          {SECTIONS.map((section) => (
+            <Card key={section.title} title={section.title} description={section.description}>
+              <div className="grid gap-4 md:grid-cols-2">
+                {section.questions.map(([key, label, config]) => (
+                  <Question key={key} label={label} {...config} value={profile[key] || ""} onChange={(value) => change({ [key]: value })} />
+                ))}
+              </div>
+            </Card>
+          ))}
+        </fieldset>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <button disabled={busy} className="rounded-lg bg-admin-accent-hover px-4 py-2 text-sm font-medium text-white disabled:opacity-60">{busy ? "Saving..." : "Save answers"}</button>
+          {notice && <p role={notice.ok ? "status" : "alert"} className={`text-sm ${notice.ok ? "text-emerald-700" : "text-red-700"}`}>{notice.text}</p>}
+        </div>
+      </form>
+
+      <Card title="Reference">
+        <p className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          {LINKS.map(([label, url]) => <a key={url} href={url} target="_blank" rel="noreferrer" className="underline">{label}</a>)}
+        </p>
+        <details className="mt-4 text-sm text-gray-700">
+          <summary className="cursor-pointer font-medium">Earlier tax notes, to be checked by the accountant</summary>
+          <dl className="mt-3 space-y-3">
+            {notes.map(([key, value]) => (
+              <div key={key}>
+                <dt className="font-medium">{key.replace(/([A-Z])/g, " $1").replace(/^./, (letter) => letter.toUpperCase())}</dt>
+                <dd className="whitespace-pre-line break-words text-gray-500">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      </Card>
+    </div>
+  );
 }

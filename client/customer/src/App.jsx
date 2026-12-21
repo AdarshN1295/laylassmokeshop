@@ -1,5 +1,6 @@
 import CartSuccess from "./components/CartSuccess.jsx";
 import AgeGate from "./components/AgeGate.jsx";
+import PageSeo from "./components/PageSeo.jsx";
 import LayoutInteractions from "./components/LayoutInteractions.jsx";
 import RouteScroll from "./components/RouteScroll.jsx";
 import StoreFooter from "./components/StoreFooter.jsx";
@@ -33,7 +34,7 @@ export default function App() {
         const target = document.querySelector("#main-content h1") || document.getElementById("main-content");
         target.setAttribute("tabindex", "-1"); target.focus(); target.scrollIntoView({ block: "start" });
       }}>Skip to main content</a>
-      <LayoutInteractions /><RouteScroll />
+      <PageSeo /><LayoutInteractions /><RouteScroll />
       <Suspense
         fallback={
           <div

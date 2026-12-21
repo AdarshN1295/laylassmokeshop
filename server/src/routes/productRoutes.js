@@ -391,5 +391,8 @@ router.put("/:productId/variants", requireAdmin, async (req, res) => {
 
 
 
+// Bulk image upload from a CSV of product names and Drive links.
+router.use("/bulk-images", requireAdmin, require("./productBulkImageRoutes"));
+
 module.exports = router;
 

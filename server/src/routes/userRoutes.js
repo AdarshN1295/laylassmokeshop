@@ -2,6 +2,8 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../config/db");
 const { requireAdmin } = require("../middleware/requireAdmin");
+const { getGstSettings } = require("../services/pricing");
+const { HOME_STATE, parseTaxType, parseTaxNumber, productRule, missingTaxData } = require("../services/productTax");
 const { normalizeUploadUrl, normalizeUploadUrls } = require("../services/uploadPathResolver");
 
 // Reading the catalog stays public — the storefront needs it. Everything that
@@ -96,6 +98,9 @@ function productContent(body) {
         specifications: textValue(body.specifications, "Specifications", 100000),
         imageText: textValue(body.image_text, "Image text", 120),
         productFlag: textValue(body.product_flag, "Product flag", 40),
+        taxType: parseTaxType(body.tax_type),
+        taxUnits: parseTaxNumber(body.tax_units, "mL or grams"),
+        wholesaleCost: parseTaxNumber(body.wholesale_cost, "Wholesale cost"),
         keyIngredients,
         shelfLife: textList(body.shelf_life, "Shelf life item", 100),
         faqs,
@@ -125,6 +130,12 @@ function productRow(row) {
     };
 }
 
+// Storefront responses must not reveal what the store pays its suppliers.
+function publicProductRow(row) {
+    const { wholesale_cost: _cost, ...product } = productRow(row);
+    return product;
+}
+
 async function findProduct(id) {
     const result = await pool.query("SELECT * FROM products WHERE id = $1", [id]);
     return productRow(result.rows[0]);
@@ -141,7 +152,7 @@ router.get("/product/get/data", async (req, res)=>{
         res.status(200).json({
             success: true,
             count: result.rows.length,
-            body: result.rows.map(productRow),
+            body: result.rows.map(publicProductRow),
         })
     } catch (error) {
         console.error(error);
@@ -158,7 +169,7 @@ router.post("/product/get/order-details", async (req, res)=>{
         res.status(200).json({
             success: true,
             count: result.rows.length,
-            body: result.rows.map(productRow),
+            body: result.rows.map(publicProductRow),
         })
     } catch (error) {
         console.error(error);
@@ -174,13 +185,14 @@ router.post("/product/add/new-product", requireAdmin, async (req, res)=>{
         const content = productContent(req.body);
         await pool.query(
             `INSERT INTO products
-                (id, title, tagline, description, handle, vendor, selling_price, compare_price, quantity, available, status, tags, low_stock_alert, sku, images, why_this_duo, benefits, how_to_use, key_ingredients, shelf_life, faqs, specifications, image_text, product_flag)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24)`,
+                (id, title, tagline, description, handle, vendor, selling_price, compare_price, quantity, available, status, tags, low_stock_alert, sku, images, why_this_duo, benefits, how_to_use, key_ingredients, shelf_life, faqs, specifications, image_text, product_flag, tax_type, tax_units, wholesale_cost)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27)`,
             [
                 id, title, tagline, description, handle, vendor, selling_price, compare_price, quantity, available, status,
                 JSON.stringify(parseArrayField(tags)), low_stock_alert, sku, JSON.stringify(parseArrayField(images)),
                 content.whyThisDuo, JSON.stringify(content.benefits), JSON.stringify(content.howToUse),
                 JSON.stringify(content.keyIngredients), JSON.stringify(content.shelfLife), JSON.stringify(content.faqs), content.specifications, content.imageText, content.productFlag,
+                content.taxType, content.taxUnits, content.wholesaleCost,
             ]);
         const product = await findProduct(id);
         res.status(201).json({
@@ -248,8 +260,11 @@ router.put("/product/update/:id", requireAdmin, async (req, res) => {
                  faqs = $20,
                  specifications = $21,
                  image_text = $22,
-                 product_flag = $23
-             WHERE id = $24`,
+                 product_flag = $23,
+                 tax_type = $24,
+                 tax_units = $25,
+                 wholesale_cost = $26
+             WHERE id = $27`,
             [
                 title,
                 tagline,
@@ -274,6 +289,9 @@ router.put("/product/update/:id", requireAdmin, async (req, res) => {
                 content.specifications,
                 content.imageText,
                 content.productFlag,
+                content.taxType,
+                content.taxUnits,
+                content.wholesaleCost,
                 id,
             ]
         );
@@ -300,6 +318,52 @@ router.put("/product/update/:id", requireAdmin, async (req, res) => {
             success: false,
             message: "Internal Server Error",
         });
+    }
+});
+
+// Sets one tax type on many products at once. Changes nothing else.
+router.put("/product/tax-type", requireAdmin, async (req, res) => {
+    const ids = Array.isArray(req.body?.ids) ? [...new Set(req.body.ids)] : [];
+    if (!ids.length || ids.length > 5000 || ids.some((id) => typeof id !== "string" || !id)) {
+        return res.status(400).json({ success: false, message: "Select between 1 and 5000 products" });
+    }
+
+    let taxType;
+    try {
+        taxType = parseTaxType(req.body.taxType);
+    } catch (error) {
+        return res.status(400).json({ success: false, message: error.message });
+    }
+    if (!taxType) return res.status(400).json({ success: false, message: "Choose a tax type" });
+
+    try {
+        const placeholders = ids.map((_, index) => `$${index + 2}`).join(", ");
+        await pool.query(`UPDATE products SET tax_type = $1 WHERE id IN (${placeholders})`, [taxType, ...ids]);
+        res.json({ success: true, updated: ids.length });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: "Unable to set the tax type" });
+    }
+});
+
+// Products the saved tax rates can't be applied to properly yet.
+router.get("/product/tax-check", requireAdmin, async (req, res) => {
+    try {
+        const { rows } = await pool.query(
+            "SELECT id, title, tax_type, tax_units, wholesale_cost FROM products WHERE status <> 'archived' ORDER BY title"
+        );
+        const settings = await getGstSettings().catch(() => ({}));
+        res.json({
+            success: true,
+            untyped: rows.filter((row) => !row.tax_type).length,
+            incomplete: rows.flatMap((row) => {
+                const missing = missingTaxData(productRule(settings, HOME_STATE, row.tax_type), row);
+                return missing ? [{ id: row.id, title: row.title, missing }] : [];
+            }),
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: "Unable to check product taxes" });
     }
 });
 

@@ -153,7 +153,7 @@ function ArticleImage({ article, featuredImage = false }) {
       )}
     >
       {article.image ? (
-        <img src={article.image} alt={article.title} loading="lazy" />
+        <img src={article.image} alt={article.coverAlt || article.title} loading="lazy" />
       ) : (
         <div className={tw("bl-image-placeholder")}>
           <Icon name="image" />

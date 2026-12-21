@@ -149,13 +149,10 @@ function main() {
 
     fs.rmSync(zipPath, { force: true });
     if (process.platform === "win32") {
-        execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
-            "Add-Type -AssemblyName System.IO.Compression.FileSystem; " +
-            "[IO.Compression.ZipFile]::CreateFromDirectory($env:LAYLAS_ZIP_SOURCE, $env:LAYLAS_ZIP_TARGET)"
-        ], {
-            stdio: "inherit",
-            env: { ...process.env, LAYLAS_ZIP_SOURCE: stagingDir, LAYLAS_ZIP_TARGET: zipPath },
-        });
+        // Windows' own tar, not PowerShell's zip: that one writes "\\" in entry
+        // names, which Linux hosts can extract as flat files instead of folders.
+        const tar = path.join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe");
+        execFileSync(tar, ["-a", "-cf", zipPath, ...fs.readdirSync(stagingDir)], { cwd: stagingDir, stdio: "inherit" });
     } else {
         execFileSync("zip", ["-qry", zipPath, "."], { cwd: stagingDir, stdio: "inherit" });
     }

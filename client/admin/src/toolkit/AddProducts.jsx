@@ -5,6 +5,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import api from '../lib/api'
 import { resolveUploadUrl } from "../lib/uploads";
+import { PRODUCT_TYPES } from "./taxQuestions";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import UnderlineExtension from "@tiptap/extension-underline";
@@ -412,6 +413,9 @@ const INITIAL_FORM = {
   specifications: "",
   imageText: "",
   productFlag: "",
+  taxType: "",
+  taxUnits: "",
+  wholesaleCost: "",
 };
 
 const EMPTY_VARIANT = {
@@ -527,6 +531,9 @@ function productToForm(product) {
     specifications: product.specifications || "",
     imageText: product.image_text || "",
     productFlag: product.product_flag || "",
+    taxType: product.tax_type || "",
+    taxUnits: product.tax_units != null ? String(Number(product.tax_units)) : "",
+    wholesaleCost: product.wholesale_cost != null ? String(product.wholesale_cost) : "",
   };
 }
 
@@ -574,6 +581,9 @@ function buildPayload(form, imagePaths, existingId, content) {
     specifications: content.specifications,
     image_text: form.imageText.trim(),
     product_flag: form.productFlag.trim(),
+    tax_type: form.taxType,
+    tax_units: form.taxUnits,
+    wholesale_cost: form.wholesaleCost,
   };
 }
 
@@ -904,6 +914,22 @@ export default function AddProduct({ onCancel, onSave, product }) {
               <TextInput list="product-flag-options" maxLength={40} value={form.productFlag} placeholder="e.g. Bestseller" onChange={event => update("productFlag", event.target.value)} />
               <datalist id="product-flag-options">{["Bestseller", "New Arrival", "Featured", "Limited Edition", "Sale"].map(flag => <option key={flag} value={flag} />)}</datalist>
             </Field>
+          </Card>
+          <Card title="Tax">
+            <div className="flex flex-col gap-4">
+              <Field label="Tax type" hint="Rates for each type are set in the Taxation tab.">
+                <select value={form.taxType} onChange={event => update("taxType", event.target.value)} className="w-full rounded-lg border border-gray-200 bg-admin-panel px-3.5 py-2.5 text-sm text-gray-700 focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-100">
+                  <option value="">Not set</option>
+                  {PRODUCT_TYPES.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+                </select>
+              </Field>
+              <Field label="mL or grams per item" hint="Only for a tax charged per mL or gram.">
+                <TextInput type="number" min="0" step="0.001" value={form.taxUnits} onChange={event => update("taxUnits", event.target.value)} />
+              </Field>
+              <Field label="Wholesale cost ($)" hint="Only for a tax based on cost. Customers never see it.">
+                <TextInput type="number" min="0" step="0.01" value={form.wholesaleCost} onChange={event => update("wholesaleCost", event.target.value)} />
+              </Field>
+            </div>
           </Card>
           <Card title="Product Status">
             <div className="flex flex-col divide-y divide-gray-50">

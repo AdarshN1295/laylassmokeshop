@@ -30,7 +30,7 @@ export default function ProductSearch({ onClose }) {
         error ? <p role="status">Suggestions are unavailable.</p> :
         matches.length ? <ul className="store-search-results" aria-label="Product suggestions">
           {matches.map((product) => <li key={product.id}><Link to={productPath(product)} onClick={onClose}>
-            {product.image && <img src={product.image} alt="" />}
+            {product.image && <img src={product.image} alt={product.name} />}
             <span><strong>{product.name}</strong><small>{product.brand}</small></span>
           </Link></li>)}
         </ul> : <p role="status">No matching products.</p>

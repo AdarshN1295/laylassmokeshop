@@ -7,6 +7,7 @@
 const { randomUUID } = require("crypto");
 const pool = require("../config/db");
 const { getGstSettings, computeTotals } = require("./pricing");
+const { productRule, missingTaxData, parseDetails, salesTaxLabel } = require("./productTax");
 const { resolveDiscount } = require("./discountService");
 const mailer = require("./mailer");
 const { buildOrderConfirmationEmail, buildAdminOrderNotificationEmail } = require("../emails/orderConfirmation");
@@ -62,12 +63,16 @@ function toItem(row, quantity) {
         unit_price: unitPrice,
         quantity: Number(quantity),
         line_total: Math.round(unitPrice * Number(quantity) * 100) / 100,
+        tax_type: row.tax_type || null,
+        tax_units: row.tax_units ?? null,
+        wholesale_cost: row.wholesale_cost ?? null,
     };
 }
 
 async function buildItemsFromCart(db, cartId) {
     const result = await db.query(
         `SELECT ci.product_id, ci.variant_id, ci.quantity, p.title, p.handle, p.images, p.selling_price,
+                p.tax_type, p.tax_units, p.wholesale_cost,
                 p.status, p.available, p.quantity AS stock_quantity,
                 pv.available AS variant_available, pv.quantity AS variant_stock_quantity, pv.title AS variant_title, pv.selling_price AS variant_selling_price, pv.image AS variant_image
          FROM cart_items ci
@@ -119,6 +124,12 @@ async function quoteCart({ cartId, shippingState, paymentMethod, couponCode, cus
     const items = await buildItemsFromCart(db, cartId);
     const gst = taxSettings || await getGstSettings();
 
+    // Refuse rather than charge a wrong amount; the Taxation tab lists these.
+    const incomplete = items.find((item) => missingTaxData(productRule(gst, shippingState, item.tax_type), item));
+    if (incomplete) {
+        throw new HttpError(409, `${incomplete.title} can't be ordered online right now. Please remove it or contact the store.`);
+    }
+
     const subtotal = items.reduce((sum, item) => sum + item.line_total, 0);
     const coupon = await resolveDiscount(db, couponCode, { subtotal, items, customerEmail, customerPhone });
 
@@ -128,10 +139,14 @@ async function quoteCart({ cartId, shippingState, paymentMethod, couponCode, cus
         shippingState,
         paymentMethod,
         discountAmount: coupon.discountAmount,
+        discountProductIds: coupon.productIds,
         shippingFee,
     });
 
-    return { items, totals, coupon };
+    // Wholesale cost is the store's own information: it must not reach the
+    // browser or the saved order, both of which customers can read.
+    const publicItems = items.map(({ wholesale_cost: _cost, tax_units: _units, ...item }) => item);
+    return { items: publicItems, totals, coupon };
 }
 
 /* ------------------------------------------------------------------ */
@@ -355,13 +370,13 @@ async function createOrder(db, order) {
             subtotal_amount, tax_amount, tax_rate, shipping_amount, cod_fee,
             discount_amount, total_amount, currency, shipping_address,
             payment_method, payment_status, status, razorpay_order_id,
-            coupon_code, notes, gift_message
+            coupon_code, notes, gift_message, excise_amount, tax_details
          ) VALUES (
             $1, $2, $3, $4, $5, $6,
             $7, $8, $9, $10, $11,
             $12, $13, $14, $15,
             $16, $17, $18, $19,
-            $20, $21, $22
+            $20, $21, $22, $23, $24
          )`,
         [
             id,
@@ -386,6 +401,8 @@ async function createOrder(db, order) {
             order.couponCode || null,
             order.notes || null,
             order.giftMessage || null,
+            totals.exciseAmount || 0,
+            totals.taxDetails ? JSON.stringify(totals.taxDetails) : null,
         ]
     );
 
@@ -502,6 +519,9 @@ function toPublicOrder(order) {
         subtotal_amount: Number(publicOrder.subtotal_amount),
         tax_amount: Number(publicOrder.tax_amount),
         tax_rate: Number(publicOrder.tax_rate),
+        tax_label: salesTaxLabel(publicOrder.tax_details, publicOrder.tax_rate),
+        tax_details: parseDetails(publicOrder.tax_details),
+        excise_amount: Number(publicOrder.excise_amount || 0),
         shipping_amount: Number(publicOrder.shipping_amount),
         cod_fee: Number(publicOrder.cod_fee),
         discount_amount: Number(publicOrder.discount_amount),

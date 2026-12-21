@@ -462,34 +462,34 @@
           "title": "Instagram gallery",
           "fields": [
             {
-              "key": "social-section.text-1",
+              "key": "social-section.text-6",
               "label": "Heading - first part",
               "type": "text",
-              "default": "FOLLOW THE"
+              "default": "FOLLOW US ON"
             },
             {
-              "key": "social-section.text-2",
+              "key": "social-section.text-7",
               "label": "Heading - highlighted part",
               "type": "text",
-              "default": "SMOKE MOVEMENT"
+              "default": "INSTAGRAM"
             },
             {
-              "key": "social-section.textarea-3",
+              "key": "social-section.textarea-8",
               "label": "Introductory text",
               "type": "textarea",
-              "default": "Real moments. Real people. Share your vibe with #SmokeShop."
+              "default": "Good smoke, good people, good vibes. See more of our posts on Instagram."
             },
             {
               "key": "social-section.url-4",
-              "label": "Button / link destination",
+              "label": "Instagram profile link",
               "type": "url",
               "default": "https://www.instagram.com/"
             },
             {
-              "key": "social-section.text-5",
-              "label": "Link label - ◎ Follow Us",
+              "key": "social-section.text-9",
+              "label": "Button label",
               "type": "text",
-              "default": "◎ Follow Us"
+              "default": "Follow on Instagram"
             }
           ],
           "toggleable": true
@@ -615,12 +615,12 @@
         },
         {
           "key": "instagramImages",
-          "label": "InstagramImages",
+          "label": "Instagram photos (computers show the first 6, phones show all in a carousel)",
           "group": "social-section",
           "type": "array",
           "item": {
             "type": "image",
-            "label": "InstagramImages"
+            "label": "Instagram photo"
           },
           "default": [
             "/website-defaults/cb111032-insta.jpg",
@@ -718,6 +718,53 @@
               "A community that vapes better"
             ]
           ]
+        },
+        {
+          "key": "gridProducts",
+          "label": "Products in this grid",
+          "group": "arrivals",
+          "type": "object",
+          "editor": "productGrid",
+          "fields": [
+            {
+              "name": "productIds",
+              "type": "array",
+              "label": "Picked products",
+              "item": {
+                "type": "text",
+                "label": "Product"
+              }
+            },
+            {
+              "name": "perRow",
+              "type": "number",
+              "label": "Products per row",
+              "optional": true
+            },
+            {
+              "name": "maxProducts",
+              "type": "number",
+              "label": "Maximum products to show",
+              "optional": true
+            },
+            {
+              "name": "rangeEnabled",
+              "type": "boolean",
+              "label": "Fill the rest with the newest products"
+            },
+            {
+              "name": "rangeCategory",
+              "type": "text",
+              "label": "Fill from category"
+            }
+          ],
+          "default": {
+            "productIds": [],
+            "perRow": 4,
+            "maxProducts": 8,
+            "rangeEnabled": true,
+            "rangeCategory": ""
+          }
         }
       ]
     },
@@ -807,67 +854,6 @@
               "label": "Text - Upgrade",
               "type": "text",
               "default": "Upgrade"
-            }
-          ],
-          "toggleable": true
-        },
-        {
-          "id": "aside",
-          "title": "Aside",
-          "fields": [
-            {
-              "key": "aside.text-1",
-              "label": "Section heading - Filters",
-              "type": "text",
-              "default": "Filters"
-            },
-            {
-              "key": "aside.text-2",
-              "label": "Button label - Clear All",
-              "type": "text",
-              "default": "Clear All"
-            },
-            {
-              "key": "aside.text-3",
-              "label": "Accessible title",
-              "type": "text",
-              "default": "Availability"
-            },
-            {
-              "key": "aside.text-4",
-              "label": "Accessible title",
-              "type": "text",
-              "default": "Price"
-            },
-            {
-              "key": "aside.text-5",
-              "label": "Accessible title",
-              "type": "text",
-              "default": "Categories"
-            },
-            {
-              "key": "aside.text-6",
-              "label": "Accessible title",
-              "type": "text",
-              "default": "Brands"
-            },
-            {
-              "key": "aside.text-7",
-              "label": "Input placeholder",
-              "type": "text",
-              "default": "Search brands…"
-            },
-            {
-              "key": "aside.text-8",
-              "label": "Accessible title",
-              "type": "text",
-              "default": "Product Type"
-            },
-            {
-              "key": "aside.text-9",
-              "label": "Accessible title",
-              "type": "text",
-              "default": "Rating"
             }
           ],
           "toggleable": true
@@ -1068,39 +1054,6 @@
         }
       ],
       "lists": [
-        {
-          "key": "aside-items-1",
-          "label": "Aside Items 1",
-          "group": "aside",
-          "type": "array",
-          "item": {
-            "type": "number",
-            "label": "Aside Items 1"
-          },
-          "default": [
-            0,
-            100,
-            250,
-            500
-          ]
-        },
-        {
-          "key": "aside-items-2",
-          "label": "Aside Items 2",
-          "group": "aside",
-          "type": "array",
-          "item": {
-            "type": "number",
-            "label": "Aside Items 2"
-          },
-          "default": [
-            5,
-            4,
-            3,
-            2,
-            1
-          ]
-        },
         {
           "key": "cl-newsletter-items-3",
           "label": "Newsletter Items 3",
@@ -2262,12 +2215,6 @@
               "default": "Products"
             },
             {
-              "key": "general.text-10",
-              "label": "Caption - Al Fakher Crown Bar 8000",
-              "type": "text",
-              "default": "Al Fakher Crown Bar 8000"
-            },
-            {
               "key": "general.text-11",
               "label": "Paragraph - Product video will be available when media is co",
               "type": "text",
@@ -2979,6 +2926,159 @@
             "email": "",
             "hours": "Every day: 9 AM - 12 AM"
           }
+        }
+      ]
+    },
+    "utilities": {
+      "title": "Utility",
+      "url": "/collections/all",
+      "note": "Store-wide settings. For now this holds the filters on the shop page: rename them, show or hide each one, and use the arrows to change their order. Save to publish.",
+      "groups": [
+        {
+          "id": "filters",
+          "title": "Shop page filters",
+          "toggleable": true,
+          "fields": [
+            {
+              "key": "filters.text-1",
+              "label": "Filters heading",
+              "type": "text",
+              "default": "Filters"
+            },
+            {
+              "key": "filters.text-2",
+              "label": "Clear filters button",
+              "type": "text",
+              "default": "Clear All"
+            },
+            {
+              "key": "filters.text-3",
+              "label": "Brand search placeholder",
+              "type": "text",
+              "default": "Search brands…"
+            },
+            {
+              "key": "filters.number-4",
+              "label": "Brands shown before \"Show more\"",
+              "type": "number",
+              "default": 5
+            },
+            {
+              "key": "filters.text-5",
+              "label": "Show more button",
+              "type": "text",
+              "default": "Show more"
+            },
+            {
+              "key": "filters.text-6",
+              "label": "Show less button",
+              "type": "text",
+              "default": "Show less"
+            }
+          ]
+        }
+      ],
+      "lists": [
+        {
+          "key": "filterOrder",
+          "label": "Filters (in the order shown)",
+          "group": "filters",
+          "type": "array",
+          "reorderOnly": true,
+          "itemTitles": {
+            "availability": "Availability",
+            "price": "Price",
+            "categories": "Categories",
+            "brands": "Brands",
+            "type": "Product type",
+            "rating": "Rating"
+          },
+          "item": {
+            "type": "object",
+            "fields": [
+              {
+                "name": "id",
+                "type": "text",
+                "label": "Filter",
+                "readOnly": true
+              },
+              {
+                "name": "title",
+                "type": "text",
+                "label": "Title shown on the website"
+              },
+              {
+                "name": "show",
+                "type": "boolean",
+                "label": "Show this filter"
+              }
+            ]
+          },
+          "default": [
+            {
+              "id": "availability",
+              "title": "Availability",
+              "show": true
+            },
+            {
+              "id": "price",
+              "title": "Price",
+              "show": true
+            },
+            {
+              "id": "categories",
+              "title": "Categories",
+              "show": true
+            },
+            {
+              "id": "brands",
+              "title": "Brands",
+              "show": true
+            },
+            {
+              "id": "type",
+              "title": "Product Type",
+              "show": true
+            },
+            {
+              "id": "rating",
+              "title": "Rating",
+              "show": true
+            }
+          ]
+        },
+        {
+          "key": "pricePresets",
+          "label": "Price filter quick buttons (maximum price in $)",
+          "group": "filters",
+          "type": "array",
+          "item": {
+            "type": "number",
+            "label": "Maximum price"
+          },
+          "default": [
+            0,
+            100,
+            250,
+            500
+          ]
+        },
+        {
+          "key": "ratingOptions",
+          "label": "Rating filter options (stars, 1 to 5)",
+          "group": "filters",
+          "type": "array",
+          "item": {
+            "type": "number",
+            "label": "Stars"
+          },
+          "default": [
+            5,
+            4,
+            3,
+            2,
+            1
+          ]
         }
       ]
     }

@@ -30,6 +30,7 @@ const SECTIONS = [
     "policies",
     "faqs",
     "utility",
+    "utilities",
     "blogs",
     "product-page",
 ];

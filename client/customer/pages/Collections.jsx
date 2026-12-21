@@ -1,10 +1,12 @@
 import SearchField from "../src/components/SearchField.jsx";
-import { useWebsiteContent, cmsText, cmsList, cmsHidden } from "../src/lib/websiteContent.js";
+import { useWebsiteContent, cmsText, cmsList, cmsHidden, cmsNumber, cmsListDefault } from "../src/lib/websiteContent.js";
+import { fixedListEntries } from "../../shared/fixedList.js";
+import { paginationItems } from "../src/lib/pagination.js";
 import { useShopping } from "../src/lib/useShopping.js";
-import { addCart, toggleWishlist } from "../src/lib/shoppingStore.js";
 import StoreHeader from "../src/components/StoreHeader.jsx";
+import ShopProductCard from "../src/components/ShopProductCard.jsx";
 import { useMemo, useState } from "react";
-import { useCatalog, productPath, matchesProductSearch } from "../src/lib/catalog.js";
+import { useCatalog, matchesProductSearch } from "../src/lib/catalog.js";
 import { Link, useSearchParams } from "react-router-dom";
 
 // Tailwind utility groups keep the responsive design beside this page.
@@ -33,7 +35,7 @@ const pageClasses = {
   "cl-breadcrumb":
     "[@layer_r9o]:flex [@layer_r9o]:items-center [@layer_r9o]:[gap:8px] [@layer_r9o]:[font-size:13px] [@layer_r9o]:[color:#c4e1ea] [@layer_r9o]:[margin-bottom:8px] [@layer_r9p]:[&_svg]:[height:13px] [@layer_r9p]:[&_svg]:[width:13px]",
   "cl-category-shortcuts":
-    "[@layer_r9t]:flex [@layer_r9t]:[gap:35px] [@layer_r9t]:[margin-top:27px] [@layer_r9u]:[&_button]:flex [@layer_r9u]:[&_button]:flex-col [@layer_r9u]:[&_button]:items-center [@layer_r9u]:[&_button]:[gap:6px] [@layer_r9u]:[&_button]:[background:none] [@layer_r9u]:[&_button]:[border:0] [@layer_r9u]:[&_button]:[color:#c1e4ee] [@layer_r9u]:[&_button]:[font-size:13px] [@layer_r9u]:[&_button]:[padding:0] [@layer_r9u]:[&_button]:[min-width:46px] [@layer_r9v]:[&_svg]:[height:27px] [@layer_r9v]:[&_svg]:[width:27px] [@layer_r9w]:[&_button.ui-selected]:[color:var(--cl-cyan)] [@layer_r9x]:[&_button:hover]:[color:var(--cl-cyan)] max-[700px]:[@layer_rec]:justify-between max-[700px]:[@layer_rec]:[gap:8px] max-[700px]:[@layer_rec]:[margin-top:24px] max-[700px]:[@layer_rec]:[max-width:480px] max-[700px]:[@layer_red]:[&_button]:[font-size:11px] max-[700px]:[@layer_red]:[&_button]:[min-width:0] max-[700px]:[@layer_ree]:[&_svg]:[width:24px] max-[700px]:[@layer_ree]:[&_svg]:[height:24px] max-[450px]:[@layer_rfr]:[&_button]:[font-size:10px]",
+    "[@layer_r9t]:flex [@layer_r9t]:flex-wrap [@layer_r9t]:[gap:10px] [@layer_r9t]:[margin-top:27px] [@layer_r9t]:[max-width:820px] [@layer_r9u]:[&_button]:[background:rgba(255,255,255,.04)] [@layer_r9u]:[&_button]:[border:1px_solid_rgba(193,228,238,.22)] [@layer_r9u]:[&_button]:[border-radius:999px] [@layer_r9u]:[&_button]:[color:#c1e4ee] [@layer_r9u]:[&_button]:[font-size:13px] [@layer_r9u]:[&_button]:[padding:6px_14px] [@layer_r9u]:[&_button]:whitespace-nowrap [@layer_r9u]:[&_button]:capitalize [@layer_r9w]:[&_button.ui-selected]:[color:var(--cl-cyan)] [@layer_r9w]:[&_button.ui-selected]:[border-color:var(--cl-cyan)] [@layer_r9w]:[&_button.ui-selected]:[background:rgba(8,226,238,.1)] [@layer_r9x]:[&_button:hover]:[color:var(--cl-cyan)] [@layer_r9x]:[&_button:hover]:[border-color:var(--cl-cyan)] max-[700px]:[@layer_rec]:[gap:8px] max-[700px]:[@layer_rec]:[margin-top:24px] max-[700px]:[@layer_red]:[&_button]:[font-size:12px] max-[700px]:[@layer_red]:[&_button]:[padding:5px_12px]",
   "cl-hero-script":
     "[@layer_r9y]:absolute [@layer_r9y]:[right:0] [@layer_r9y]:[top:22px] [@layer_r9y]:[font-family:'Caveat',cursive] [@layer_r9y]:[color:#b9b2cb] [@layer_r9y]:[font-size:49px] [@layer_r9y]:font-normal [@layer_r9y]:[line-height:1.05] [@layer_r9y]:[transform:rotate(-12deg)] max-[900px]:[@layer_rdw]:[font-size:43px] max-[700px]:[@layer_reb]:[font-size:36px] max-[700px]:[@layer_reb]:[right:10px] max-[700px]:[@layer_reb]:[top:35px] max-[700px]:[@layer_reb]:[opacity:.65] max-[450px]:[@layer_rfe]:hidden",
   "cl-catalog":
@@ -68,28 +70,10 @@ const pageClasses = {
     "[@layer_rb2]:[border:1px_solid_#253649] [@layer_rb2]:[background:#08131f] [@layer_rb2]:[color:#8198b0] [@layer_rb2]:[border-radius:6px] [@layer_rb2]:[padding:6px] [@layer_rb2]:flex [@layer_rb2]:items-center [@layer_rb2]:justify-center [@layer_rb5]:hidden max-[700px]:[@layer_rer]:flex max-[700px]:[@layer_rer]:[gap:5px] max-[700px]:[@layer_rer]:[font-size:11px] max-[700px]:[@layer_rer]:[color:#c0dbe6] max-[700px]:[@layer_rer]:[padding:6px_8px] max-[700px]:[@layer_res]:[&_svg]:[width:15px] max-[700px]:[@layer_res]:[&_svg]:[height:15px]",
   "cl-product-grid":
     "[@layer_rb6]:grid [@layer_rb6]:[grid-template-columns:repeat(4,minmax(0,1fr))] [@layer_rb6]:[gap:19px_16px] min-[1400px]:[@layer_rd8]:[gap:20px] max-[1100px]:[@layer_rdd]:[gap:16px_12px] max-[900px]:[@layer_rdo]:[grid-template-columns:repeat(3,minmax(0,1fr))] max-[700px]:[@layer_rej]:[grid-template-columns:repeat(3,minmax(0,1fr))] max-[700px]:[@layer_rej]:[gap:14px_10px] max-[450px]:[@layer_rff]:[grid-template-columns:repeat(2,minmax(0,1fr))] max-[450px]:[@layer_rff]:[gap:14px_11px]",
-  "cl-product-card":
-    "[@layer_rb7]:[min-width:0] [@layer_rb7]:[border:1px_solid_#314052] [@layer_rb7]:[border-radius:9px] [@layer_rb7]:overflow-hidden [@layer_rb7]:[padding:2px] [@layer_rb7]:[background:linear-gradient(145deg,#121622,#040e18)] [@layer_rb7]:[transition:border-color_.2s] [@layer_rb8]:[&:hover]:[border-color:#168597]",
-  "cl-product-image":
-    "[@layer_rb9]:[aspect-ratio:1.15] [@layer_rb9]:relative [@layer_rb9]:[background:radial-gradient(ellipse_at_50%_100%,#343b4d,#181c29_60%,#121620)] [@layer_rb9]:[border-radius:7px] [@layer_rb9]:overflow-hidden [@layer_rba]:[&_img]:[width:100%] [@layer_rba]:[&_img]:[height:100%] [@layer_rba]:[&_img]:[object-fit:cover] min-[1400px]:[@layer_rd4]:[aspect-ratio:1.2] max-[450px]:[@layer_rfg]:[aspect-ratio:1.18]",
-  "cl-image-placeholder":
-    "[@layer_rbb]:absolute [@layer_rbb]:[inset:0] [@layer_rbb]:flex [@layer_rbb]:flex-col [@layer_rbb]:items-center [@layer_rbb]:justify-center [@layer_rbb]:[gap:8px] [@layer_rbb]:[color:#697a92] [@layer_rbc]:[&_svg]:[width:35px] [@layer_rbc]:[&_svg]:[height:35px] [@layer_rbc]:[&_svg]:[stroke-width:1] [@layer_rbd]:[&_span]:[font-size:10px] [@layer_rbd]:[&_span]:[letter-spacing:.5px]",
-  "cl-badge":
-    "[@layer_rbe]:absolute [@layer_rbe]:[left:5px] [@layer_rbe]:[top:5px] [@layer_rbe]:[background:#26f0a4] [@layer_rbe]:[color:#052f25] [@layer_rbe]:[border-radius:5px] [@layer_rbe]:[font-size:11px] [@layer_rbe]:font-semibold [@layer_rbe]:[padding:5px_10px] [@layer_rbf]:[&.ui-cl-sale]:[background:#ff466a] [@layer_rbf]:[&.ui-cl-sale]:[color:#3b0b19] max-[450px]:[@layer_rfm]:[font-size:10px] max-[450px]:[@layer_rfm]:[padding:4px_7px]",
-  "cl-wishlist":
-    "[@layer_rbg]:absolute [@layer_rbg]:[right:7px] [@layer_rbg]:[top:7px] [@layer_rbg]:grid [@layer_rbg]:[place-items:center] [@layer_rbg]:[width:27px] [@layer_rbg]:[height:27px] [@layer_rbg]:[border:0] [@layer_rbg]:[border-radius:50%] [@layer_rbg]:[background:#061019c9] [@layer_rbg]:[color:#c5dbe6] [@layer_rbg]:[padding:5px] [@layer_rbh]:[&_svg]:[height:17px] [@layer_rbh]:[&_svg]:[width:17px] [@layer_rbi]:[&.ui-selected]:[color:var(--cl-cyan)] [@layer_rbj]:[&.ui-selected_svg]:[fill:#00e5ee33]",
-  "cl-product-info":
-    "[@layer_rbk]:[padding:9px_7px_7px] [@layer_rbl]:[&_h3]:[font-size:12px] [@layer_rbl]:[&_h3]:[line-height:1.35] [@layer_rbl]:[&_h3]:font-semibold [@layer_rbl]:[&_h3]:[min-height:17px] [@layer_rbl]:[&_h3]:[overflow-wrap:anywhere] min-[1400px]:[@layer_rd5]:[&_h3]:[font-size:14px] min-[1400px]:[@layer_rd6]:[padding:10px] max-[1100px]:[@layer_rde]:[&_h3]:[font-size:11px] max-[1100px]:[@layer_rde]:[&_h3]:[min-height:30px] max-[700px]:[@layer_rey]:[padding:7px_5px] max-[450px]:[@layer_rfh]:[&_h3]:[font-size:12px] max-[450px]:[@layer_rfh]:[&_h3]:[min-height:32px]",
-  "cl-stars":
-    "[@layer_rbm]:[color:#ffd214] [@layer_rbm]:[font-size:14px] [@layer_rbm]:[line-height:1.35] [@layer_rbm]:whitespace-nowrap [@layer_rbm]:[margin-top:2px] [@layer_rbn]:[&>span]:[color:#8ba1b3] [@layer_rbo]:[&_small]:[color:#b1c0d0] [@layer_rbo]:[&_small]:[font-size:10px] [@layer_rbo]:[&_small]:[margin-left:5px] max-[700px]:[@layer_rf0]:[font-size:12px] max-[700px]:[@layer_rf1]:[&_small]:[font-size:9px]",
-  "cl-product-price":
-    "[@layer_rbp]:flex [@layer_rbp]:[gap:5px] [@layer_rbp]:items-center [@layer_rbp]:[min-height:25px] [@layer_rbp]:[margin-bottom:6px] [@layer_rbq]:[&_strong]:[color:var(--cl-cyan)] [@layer_rbq]:[&_strong]:[font-size:17px] [@layer_rbq]:[&_strong]:font-bold [@layer_rbr]:[&_del]:[font-size:12px] [@layer_rbr]:[&_del]:[color:#c5cbd6] max-[700px]:[@layer_rew]:[&_strong]:[font-size:15px] max-[700px]:[@layer_rez]:[&_del]:[font-size:10px] max-[450px]:[@layer_rfn]:[&_strong]:[font-size:16px]",
-  "cl-add-cart":
-    "[@layer_rbs]:flex [@layer_rbs]:items-center [@layer_rbs]:justify-center [@layer_rbs]:[gap:7px] [@layer_rbs]:[background:#04121b] [@layer_rbs]:[border:1px_solid_#02849b] [@layer_rbs]:[color:var(--cl-cyan)] [@layer_rbs]:[border-radius:5px] [@layer_rbs]:[padding:7px_5px] [@layer_rbs]:[width:100%] [@layer_rbs]:[font-size:12px] [@layer_rbs]:font-semibold [@layer_rbt]:[&:hover]:[background:#0a303c] [@layer_rbu]:[&_svg]:[width:16px] [@layer_rbu]:[&_svg]:[height:16px] max-[700px]:[@layer_rex]:[font-size:11px] max-[700px]:[@layer_rex]:[padding:6px_3px] max-[450px]:[@layer_rfo]:[font-size:12px]",
-  "cl-card-perks":
-    "[@layer_rbv]:flex [@layer_rbv]:items-center [@layer_rbv]:justify-between [@layer_rbv]:[gap:3px] [@layer_rbv]:[margin-top:11px] [@layer_rbv]:[color:#c5d6e5] [@layer_rbv]:[font-size:9px] [@layer_rbv]:font-medium [@layer_rbv]:whitespace-nowrap [@layer_rbw]:[&>span]:flex [@layer_rbw]:[&>span]:[gap:3px] [@layer_rbw]:[&>span]:items-center [@layer_rbx]:[&_svg]:[width:10px] [@layer_rbx]:[&_svg]:[height:10px] min-[1400px]:[@layer_rd7]:[font-size:9px] max-[1100px]:[@layer_rdf]:[font-size:8px] max-[1100px]:[@layer_rdf]:[gap:4px] max-[1100px]:[@layer_rdg]:[&_svg]:[width:9px] max-[1100px]:[@layer_rdg]:[&_svg]:[height:9px] max-[900px]:[@layer_rdq]:flex-col max-[900px]:[@layer_rdq]:items-start max-[900px]:[@layer_rdq]:[gap:4px] max-[900px]:[@layer_rdq]:[font-size:9px] max-[450px]:[@layer_rfi]:flex-wrap max-[450px]:[@layer_rfi]:justify-start max-[450px]:[@layer_rfi]:whitespace-normal max-[450px]:[@layer_rfi]:[gap:5px] max-[450px]:[@layer_rfi]:[font-size:8px] max-[450px]:[@layer_rfi]:[&>span]:[min-width:0]",
+  "cl-page-gap":
+    "[@layer_rby]:[color:#7f93a6] [@layer_rby]:[letter-spacing:2px]",
   "cl-pagination":
-    "[@layer_rby]:flex [@layer_rby]:items-center [@layer_rby]:justify-center [@layer_rby]:[gap:18px] [@layer_rby]:[margin:26px_0_0] [@layer_rbz]:[&_button]:[border:0] [@layer_rbz]:[&_button]:[background:none] [@layer_rbz]:[&_button]:[color:#d6e2ef] [@layer_rbz]:[&_button]:[border-radius:50%] [@layer_rbz]:[&_button]:[width:35px] [@layer_rbz]:[&_button]:[height:35px] [@layer_rbz]:[&_button]:[font-size:15px] [@layer_rc0]:[&_button:first-child]:[font-size:28px] [@layer_rc1]:[&_button:last-child]:[font-size:28px] [@layer_rc2]:[&_button.ui-selected]:[background:#f5ffff] [@layer_rc2]:[&_button.ui-selected]:[color:#102833] [@layer_rc2]:[&_button.ui-selected]:[box-shadow:0_0_20px_#00e5ee70] [@layer_rc3]:[&_button:disabled]:[opacity:.3] [@layer_rc3]:[&_button:disabled]:cursor-default",
+    "max-[480px]:[@layer_rfi]:[gap:8px] [@layer_rby]:flex [@layer_rby]:items-center [@layer_rby]:justify-center [@layer_rby]:[gap:18px] [@layer_rby]:[margin:26px_0_0] [@layer_rbz]:[&_button]:[border:0] [@layer_rbz]:[&_button]:[background:none] [@layer_rbz]:[&_button]:[color:#d6e2ef] [@layer_rbz]:[&_button]:[border-radius:50%] [@layer_rbz]:[&_button]:[width:35px] [@layer_rbz]:[&_button]:[height:35px] [@layer_rbz]:[&_button]:[font-size:15px] [@layer_rc0]:[&_button:first-child]:[font-size:28px] [@layer_rc1]:[&_button:last-child]:[font-size:28px] [@layer_rc2]:[&_button.ui-selected]:[background:#f5ffff] [@layer_rc2]:[&_button.ui-selected]:[color:#102833] [@layer_rc2]:[&_button.ui-selected]:[box-shadow:0_0_20px_#00e5ee70] [@layer_rc3]:[&_button:disabled]:[opacity:.3] [@layer_rc3]:[&_button:disabled]:cursor-default",
   "cl-list-view":
     "[@layer_rc4]:[grid-template-columns:1fr] [@layer_rc5]:[&_.ui-cl-product-card]:grid [@layer_rc5]:[&_.ui-cl-product-card]:[grid-template-columns:160px_1fr] [@layer_rc5]:[&_.ui-cl-product-card]:[gap:20px] [@layer_rc6]:[&_.ui-cl-product-image]:[aspect-ratio:1] [@layer_rc7]:[&_.ui-cl-product-info]:flex [@layer_rc7]:[&_.ui-cl-product-info]:flex-col [@layer_rc7]:[&_.ui-cl-product-info]:justify-center [@layer_rc7]:[&_.ui-cl-product-info]:items-start [@layer_rc8]:[&_.ui-cl-add-cart]:[width:200px] [@layer_rc8]:[&_.ui-cl-add-cart]:[max-width:100%] [@layer_rc9]:[&_.ui-cl-card-perks]:[gap:20px] [@layer_rc9]:[&_.ui-cl-card-perks]:[font-size:9px] max-[700px]:[@layer_rf9]:[grid-template-columns:1fr] max-[700px]:[@layer_rfa]:[&_.ui-cl-product-card]:[grid-template-columns:130px_1fr] max-[700px]:[@layer_rfa]:[&_.ui-cl-product-card]:[gap:10px] max-[700px]:[@layer_rfb]:[&_.ui-cl-card-perks]:flex-row max-[700px]:[@layer_rfc]:[&_.ui-cl-product-info_h3]:[min-height:0] max-[700px]:[@layer_rfd]:[&_.ui-cl-add-cart]:[width:150px] max-[450px]:[@layer_rfy]:[grid-template-columns:1fr] max-[450px]:[@layer_rfz]:[&_.ui-cl-product-card]:[grid-template-columns:115px_1fr] max-[450px]:[@layer_rg0]:[&_.ui-cl-product-info_h3]:[font-size:12px] max-[450px]:[@layer_rg0]:[&_.ui-cl-product-info_h3]:[min-height:0] max-[450px]:[@layer_rg1]:[&_.ui-cl-card-perks]:[font-size:6px] max-[450px]:[@layer_rg1]:[&_.ui-cl-card-perks]:[gap:5px] max-[450px]:[@layer_rg2]:[&_.ui-cl-product-image]:[height:100%] max-[450px]:[@layer_rg2]:[&_.ui-cl-product-image]:[aspect-ratio:auto] max-[450px]:[@layer_rg2]:[&_.ui-cl-product-image]:[min-height:150px]",
   "cl-empty":
@@ -175,6 +159,10 @@ function FilterGroup({ title, children }) {
 }
 export default function Collections() {
   useWebsiteContent("shop-page");
+  useWebsiteContent("utilities");
+  const filterGroups = fixedListEntries(cmsList("utilities", "filterOrder"), cmsListDefault("utilities", "filterOrder")).filter((entry) => entry.show);
+  const filtersHidden = cmsHidden("utilities", "filters") || !filterGroups.length;
+  const brandsShown = Math.max(1, Math.floor(cmsNumber("utilities", "filters.number-4")) || 5);
   
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -223,7 +211,7 @@ export default function Collections() {
       (product) =>
         (!categoryQuery || [product.category, product.type, product.brand, product.name].some(value => String(value || "").toLowerCase().includes(categoryQuery.toLowerCase()))) &&
         product.price <= maxPrice &&
-        (!rating || product.rating === rating) &&
+        (!rating || Math.round(product.rating) === rating) &&
         matchesProductSearch(product, searchQuery) &&
         (!selected.categories.length ||
           selected.categories.includes(product.category)) &&
@@ -242,6 +230,10 @@ export default function Collections() {
   }, [catalog, selected, maxPrice, rating, sort, searchQuery, categoryQuery]);
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
+  const goToPage = (next) => {
+    setPage(next);
+    document.getElementById("cl-results-top")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
   const visible = filtered.slice(
     (currentPage - 1) * PAGE_SIZE,
     currentPage * PAGE_SIZE,
@@ -282,7 +274,7 @@ export default function Collections() {
             <Icon name="chevron" />
             <span>{cmsText("shop-page", "cl-hero.text-3")}</span>
           </div>
-          <h1>{cmsText("shop-page", "cl-hero.text-4")}<span>{cmsText("shop-page", "cl-hero.text-5")}</span>
+          <h1>{cmsText("shop-page", "cl-hero.text-4")}<span>{cmsText("shop-page", "cl-hero.text-5")}</span>{categoryQuery && <span className={tw("cl-sr-only")}>: {categoryQuery}</span>}
           </h1>
           <p>{cmsText("shop-page", "cl-hero.text-6")}</p>
           <div className={tw("cl-category-shortcuts")}>
@@ -295,18 +287,6 @@ export default function Collections() {
                 onClick={() => toggle("categories", category)}
                 aria-pressed={selected.categories.includes(category)}
               >
-                <Icon
-                  name={
-                    {
-                      Vapes: "vape",
-                      Hookah: "hookah",
-                      Tobacco: "tobacco",
-                      Accessories: "accessories",
-                      Rolling: "rolling",
-                      Grinders: "grinder",
-                    }[category]
-                  }
-                />
                 {category}
               </button>
             ))}
@@ -318,106 +298,124 @@ export default function Collections() {
         <aside
           className={tw(`cl-filters ${filtersOpen ? "is-open" : ""}`)}
           aria-label="Product filters"
-         hidden={cmsHidden("shop-page", "aside")}>
+         hidden={filtersHidden}>
           <div className={tw("cl-filter-heading")}>
-            <h2>{cmsText("shop-page", "aside.text-1")}</h2>
-            <button onClick={reset}>{cmsText("shop-page", "aside.text-2")}</button>
+            <h2>{cmsText("utilities", "filters.text-1")}</h2>
+            <button onClick={reset}>{cmsText("utilities", "filters.text-2")}</button>
           </div>
-          <FilterGroup title={cmsText("shop-page", "aside.text-3")}>
-            {checkbox("availability", "In Stock", catalog.filter(item => item.inStock).length)}
-            {checkbox("availability", "Out of Stock", catalog.filter(item => !item.inStock).length)}
-          </FilterGroup>
-          <FilterGroup title={cmsText("shop-page", "aside.text-4")}>
-            <p className={tw("cl-price-caption")}>$0 – ${Number.isFinite(maxPrice) ? maxPrice : priceCeiling}</p>
-            <input
-              className={tw("cl-price-slider")}
-              aria-label="Maximum price"
-              type="range"
-              min="0"
-              max={priceCeiling}
-              value={Number.isFinite(maxPrice) ? maxPrice : priceCeiling}
-              onChange={(event) => {
-                setMaxPrice(Number(event.target.value));
-                setPage(1);
-              }}
-            />
-            <div className={tw("cl-price-presets")}>
-              {cmsList("shop-page", "aside-items-1").map((price) => (
-                <button
-                  key={price}
-                  onClick={() => {
-                    setMaxPrice(price);
+          {filterGroups.map(({ id, title }) => {
+            if (id === "availability") return (
+              <FilterGroup key={id} title={title}>
+                {checkbox("availability", "In Stock", catalog.filter(item => item.inStock).length)}
+                {checkbox("availability", "Out of Stock", catalog.filter(item => !item.inStock).length)}
+              </FilterGroup>
+            );
+            if (id === "price") return (
+              <FilterGroup key={id} title={title}>
+                <p className={tw("cl-price-caption")}>$0 – ${Number.isFinite(maxPrice) ? maxPrice : priceCeiling}</p>
+                <input
+                  className={tw("cl-price-slider")}
+                  aria-label="Maximum price"
+                  type="range"
+                  min="0"
+                  max={priceCeiling}
+                  value={Number.isFinite(maxPrice) ? maxPrice : priceCeiling}
+                  onChange={(event) => {
+                    setMaxPrice(Number(event.target.value));
                     setPage(1);
                   }}
-                >
-                  ${price}
-                </button>
-              ))}
-            </div>
-          </FilterGroup>
-          <FilterGroup title={cmsText("shop-page", "aside.text-5")}>
-            {categoryOptions.map(([label, count]) =>
-              checkbox("categories", label, count),
-            )}
-          </FilterGroup>
-          <div id="cl-brands">
-            <FilterGroup title={cmsText("shop-page", "aside.text-6")}>
-              <div className={tw("cl-brand-search")}>
-                <Icon name="search" />
-                <input
-                  aria-label="Search brands"
-                  placeholder={cmsText("shop-page", "aside.text-7")}
-                  value={brandQuery}
-                  onChange={(event) => setBrandQuery(event.target.value)}
                 />
-              </div>
-              {brandOptions
-                .filter(([label]) =>
-                  label.toLowerCase().includes(brandQuery.toLowerCase()),
-                )
-                .slice(0, moreBrands || brandQuery ? brandOptions.length : 5)
-                .map(([label, count]) => checkbox("brands", label, count))}
-              <button
-                className={tw("cl-show-more")}
-                onClick={() => setMoreBrands(!moreBrands)}
-              >
-                {moreBrands ? "Show less" : "Show more"} ⌄
-              </button>
-            </FilterGroup>
-          </div>
-          <FilterGroup title={cmsText("shop-page", "aside.text-8")}>
-            {types.map((label) => checkbox("types", label))}
-          </FilterGroup>
-          <FilterGroup title={cmsText("shop-page", "aside.text-9")}>
-            {cmsList("shop-page", "aside-items-2").map((value, index) => (
-              <button
-                key={value}
-                className={tw(
-                  `cl-rating-filter ${rating === value ? "selected" : ""}`,
+                <div className={tw("cl-price-presets")}>
+                  {cmsList("utilities", "pricePresets").map((price, index) => (
+                    <button
+                      key={`${price}-${index}`}
+                      onClick={() => {
+                        setMaxPrice(price);
+                        setPage(1);
+                      }}
+                    >
+                      ${price}
+                    </button>
+                  ))}
+                </div>
+              </FilterGroup>
+            );
+            if (id === "categories") return (
+              <FilterGroup key={id} title={title}>
+                {categoryOptions.map(([label, count]) =>
+                  checkbox("categories", label, count),
                 )}
-                onClick={() => {
-                  setRating(rating === value ? null : value);
-                  setPage(1);
-                }}
-                aria-label={`Filter by ${value} star rating`}
-                aria-pressed={rating === value}
-              >
-                <span>
-                  {"★".repeat(value)}
-                  <i>{"☆".repeat(5 - value)}</i>
-                </span>
-                <small>({[56, 28, 12, 6, 2][index]})</small>
-              </button>
-            ))}
-          </FilterGroup>
+              </FilterGroup>
+            );
+            if (id === "brands") return (
+              <div id="cl-brands" key={id}>
+                <FilterGroup title={title}>
+                  <div className={tw("cl-brand-search")}>
+                    <Icon name="search" />
+                    <input
+                      aria-label="Search brands"
+                      placeholder={cmsText("utilities", "filters.text-3")}
+                      value={brandQuery}
+                      onChange={(event) => setBrandQuery(event.target.value)}
+                    />
+                  </div>
+                  {brandOptions
+                    .filter(([label]) =>
+                      label.toLowerCase().includes(brandQuery.toLowerCase()),
+                    )
+                    .slice(0, moreBrands || brandQuery ? brandOptions.length : brandsShown)
+                    .map(([label, count]) => checkbox("brands", label, count))}
+                  {brandOptions.length > brandsShown && !brandQuery && (
+                    <button
+                      className={tw("cl-show-more")}
+                      onClick={() => setMoreBrands(!moreBrands)}
+                    >
+                      {moreBrands ? cmsText("utilities", "filters.text-6") : cmsText("utilities", "filters.text-5")} ⌄
+                    </button>
+                  )}
+                </FilterGroup>
+              </div>
+            );
+            if (id === "type") return (
+              <FilterGroup key={id} title={title}>
+                {types.map((label) => checkbox("types", label))}
+              </FilterGroup>
+            );
+            if (id === "rating") return (
+              <FilterGroup key={id} title={title}>
+                {[...new Set(cmsList("utilities", "ratingOptions"))].map((value) => (
+                  <button
+                    key={value}
+                    className={tw(
+                      `cl-rating-filter ${rating === value ? "selected" : ""}`,
+                    )}
+                    onClick={() => {
+                      setRating(rating === value ? null : value);
+                      setPage(1);
+                    }}
+                    aria-label={`Filter by ${value} star rating`}
+                    aria-pressed={rating === value}
+                  >
+                    <span>
+                      {"★".repeat(value)}
+                      <i>{"☆".repeat(5 - value)}</i>
+                    </span>
+                    <small>({catalog.filter((item) => Math.round(item.rating) === value).length})</small>
+                  </button>
+                ))}
+              </FilterGroup>
+            );
+            return null;
+          })}
         </aside>
-        <section className={tw("cl-results")} aria-label="Products" hidden={cmsHidden("shop-page", "cl-results")}>
+        <section className={tw("cl-results")} id="cl-results-top" aria-label="Products" hidden={cmsHidden("shop-page", "cl-results")}>
           <div className={tw("cl-toolbar")}>
             <p>{cmsText("shop-page", "cl-results.text-1")}{filtered.length ? (currentPage - 1) * PAGE_SIZE + 1 : 0}–
               {Math.min(currentPage * PAGE_SIZE, filtered.length)} of{" "}
               {filtered.length}{cmsText("shop-page", "cl-results.text-2")}</p>
             <div>
               <button
+                hidden={filtersHidden}
                 className={tw("cl-mobile-filter")}
                 onClick={() => setFiltersOpen(!filtersOpen)}
                 aria-expanded={filtersOpen}
@@ -458,6 +456,7 @@ export default function Collections() {
               </button>
             </div>
           </div>
+          <h2 className={tw("cl-sr-only")}>{categoryQuery || "All products"}</h2>
           <div
             className={tw(
               `cl-product-grid ${view === "list" ? "cl-list-view" : ""}`,
@@ -466,72 +465,7 @@ export default function Collections() {
             {loading && <p role="status">{cmsText("shop-page", "cl-results.text-10")}</p>}
             {error && <p role="alert">{error} <button onClick={retry}>{cmsText("shop-page", "cl-results.text-11")}</button></p>}
             {visible.map((product) => (
-              <article className={tw("cl-product-card")} key={product.id}>
-                <div className={tw("cl-product-image")}>
-                  {product.image ? (
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className={tw("cl-image-placeholder")}>
-                      <Icon name="image" />
-                      <span>{cmsText("shop-page", "cl-results.text-12")}</span>
-                    </div>
-                  )}
-                  {product.badge && (
-                    <span
-                      className={tw(
-                        `cl-badge ${product.oldPrice ? "cl-sale" : ""}`,
-                      )}
-                    >
-                      {product.badge}
-                    </span>
-                  )}
-                  <button
-                    className={tw(
-                      `cl-wishlist ${wishlist.includes(product.id) ? "selected" : ""}`,
-                    )}
-                    aria-label={`${wishlist.includes(product.id) ? "Remove" : "Save"} ${product.name} ${wishlist.includes(product.id) ? "from" : "to"} wishlist`}
-                    aria-pressed={wishlist.includes(product.id)}
-                    onClick={() => { toggleWishlist(product.id); }}
-                  >
-                    <Icon name="heart" />
-                  </button>
-                </div>
-                <div className={tw("cl-product-info")}>
-                  <h3><Link to={productPath(product)}>{product.name}</Link></h3>
-                  <div
-                    className={tw("cl-stars")}
-                    aria-label={`${product.rating} out of 5 stars`}
-                  >
-                    {"★".repeat(product.rating)}
-                    <span>{"☆".repeat(5 - product.rating)}</span>
-                    <small>({product.reviews})</small>
-                  </div>
-                  <div className={tw("cl-product-price")}>
-                    {product.oldPrice && (
-                      <del>${product.oldPrice.toFixed(2)}</del>
-                    )}
-                    <strong>${product.price.toFixed(2)}</strong>
-                  </div>
-                  <button
-                    className={tw("cl-add-cart")}
-                    disabled={!product.inStock || shoppingBusy}
-                    onClick={() => { addCart(product.id); }}
-                  >
-                    <Icon name="cart" />
-                    {cart.includes(product.id) ? "Add Another" : "Add to Cart"}
-                  </button>
-                  <div className={tw("cl-card-perks")}>
-                    <span>
-                      <Icon name="truck" />{cmsText("shop-page", "cl-results.text-13")}</span>
-                    <span>
-                      <Icon name="shield" />{cmsText("shop-page", "cl-results.text-14")}</span>
-                  </div>
-                </div>
-              </article>
+              <ShopProductCard key={product.id} product={product} />
             ))}
           </div>
           {!visible.length && (
@@ -546,24 +480,27 @@ export default function Collections() {
             <button
               aria-label="Previous page"
               disabled={currentPage === 1}
-              onClick={() => setPage(currentPage - 1)}
+              onClick={() => goToPage(currentPage - 1)}
             >
               ‹
             </button>
-            {Array.from({ length: pageCount }, (_, index) => (
+            {paginationItems(currentPage, pageCount).map((item) => typeof item === "number" ? (
               <button
-                key={index}
-                aria-current={currentPage === index + 1 ? "page" : undefined}
-                className={tw(currentPage === index + 1 ? "selected" : "")}
-                onClick={() => setPage(index + 1)}
+                key={item}
+                aria-label={`Page ${item}`}
+                aria-current={currentPage === item ? "page" : undefined}
+                className={tw(currentPage === item ? "selected" : "")}
+                onClick={() => goToPage(item)}
               >
-                {index + 1}
+                {item}
               </button>
+            ) : (
+              <span key={item} className={tw("cl-page-gap")} aria-hidden="true">…</span>
             ))}
             <button
               aria-label="Next page"
               disabled={currentPage === pageCount}
-              onClick={() => setPage(currentPage + 1)}
+              onClick={() => goToPage(currentPage + 1)}
             >
               ›
             </button>

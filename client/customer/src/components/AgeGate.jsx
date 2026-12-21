@@ -75,7 +75,7 @@ export default function AgeGate({ children }) {
               <span className="age-gate-badge" aria-label="Ages 18 and up">18+</span>
             </header>
             <section className="age-gate-content">
-              <h1 id="age-gate-title" ref={heading} tabIndex={-1}>{denied ? 'Access restricted' : 'Before you enter'}</h1>
+              <h2 id="age-gate-title" ref={heading} tabIndex={-1}>{denied ? 'Access restricted' : 'Before you enter'}</h2>
               <p id="age-gate-description">
                 {denied ? 'You must be 18 or older to browse this site. You can close this tab.' : 'Enter your date of birth to confirm you are 18 or older.'}
               </p>
